@@ -207,30 +207,32 @@ function hcDemo(b){
 /* ---------- Ce qu'on voit sur la piste ----------
    La zone de chaque boucle (le tour en cours, puis les suivants), les hot cues posés (un fanion numéroté), la fin du
    morceau A, et le hot cue sur lequel B attend. */
-function hcDessine(g, X, b, yA, yB, H, w, hitX){
+function hcDessine(g, X, b, yA, yB, H, w, hitX, V){
   const l = LESSONS[li], h = l.hc, Y = { A: yA, B: yB }, C = { A: COL.a, B: COL.b }, enJeu = k => !!run && deck[k].joue && !!deck[k].per;
   // Où tombe, sur la piste, le temps `s` du morceau d'une platine qui joue
   const piste = (k, s) => b + (s - plPos(k) / deck[k].per) / (deck[k].rate || 1);
   if (h.finA && !(run && deck.A.boucle) && !(run && run.hc && run.hc.finFait)){ const x = X(h.finA); if (x > hitX - 40 && x < w){ g.save(); g.strokeStyle = COL.bad; g.lineWidth = 3; g.beginPath(); g.moveTo(x, yA - 6); g.lineTo(x, yA + H + 6); g.stroke();
     g.fillStyle = COL.bad; g.font = '800 12px ' + COL.font; g.textAlign = 'left'; g.fillText('FIN DE A', x + 6, yA - 8); g.restore(); } }
   if (run && run.hc && run.hc.silence){ g.save(); g.fillStyle = COL.bad; g.font = '800 13px ' + COL.font; g.textAlign = 'left'; g.fillText('A s’est arrêté : silence', hitX + 16, yA + 28); g.restore(); }
-  // La boucle : ce qui était dessiné dessous (la suite du morceau) n'arrivera plus, on l'efface avant de la dessiner
+  // La boucle : ce qui était dessiné dessous (la suite du morceau) n'arrivera plus, on l'efface avant de la dessiner.
+  // Lot 94 : chaque tour montre la forme d'onde du morceau entre le début et la fin de la boucle (le même passage, répété).
   for (const k of ['A', 'B']){ const d = deck[k]; if (!enJeu(k) || !d.boucle) continue;
     // le tour en cours commence en s0 ; les tours d'avant sont redessinés jusqu'à l'endroit où la boucle a été posée
     const y = Y[k], t = d.boucle.temps / (d.rate || 1), s0 = piste(k, d.boucle.s / d.per), dep = run.hc && run.hc.depuis[k] != null ? run.hc.depuis[k] : s0;
     let v0 = s0; while (v0 - t >= dep - .01) v0 -= t;
-    const x0 = Math.max(44, X(v0));
-    g.save(); g.clearRect(x0, y - 2, w - x0, H + 4);
-    for (let v = v0, i = 0; X(v) < w && i < 80; v += t, i++){ const a = X(v), z = X(v + t); g.globalAlpha = Math.abs(v - s0) < .01 ? .85 : .4; g.fillStyle = C[k]; rr(g, a + 1, y, z - a - 2, H, H / 2); g.fill(); }
-    g.globalAlpha = 1; g.fillStyle = COL.ink; g.font = '800 13px ' + COL.font; g.textAlign = 'left';
-    g.fillText(`↻ Boucle de ${d.boucle.temps} temps`, Math.max(X(s0) + 14, hitX + 10), y + 28); g.restore(); }
+    const x0 = Math.max(PISTE.G0, X(v0)), bs = d.boucle.s, be = d.boucle.e;
+    pisteCouloir(g, x0, w, y, H);
+    for (let v = v0, i = 0; X(v) < w && i < 80; v += t, i++){ const vi = v;
+      pisteOnde(g, { a: X(v) + 1, z: X(v + t) - 1, y, H, k, V, alpha: Math.abs(v - s0) < .01 ? 1 : .45, buf: d.buf, son: u => bs + (u - vi) / t * (be - bs) });
+      if (X(v) > PISTE.G0){ g.fillStyle = COL.fg; g.globalAlpha = .3; g.fillRect(Math.round(X(v)), y - 3, 1, H + 6); g.globalAlpha = 1; } }
+    pistePastille(g, Math.max(X(s0) + 6, hitX + 10), y + 4, `↻ Boucle de ${d.boucle.temps} temps`, C[k], w); }
   // Avant de jouer (niveau 3) : B tournera sur sa boucle jusqu'à la phrase, puis son drop, si on sort au bon moment
-  if (!run && h.boucleB){ const t = h.boucleB[1] - h.boucleB[0], x0 = Math.max(44, X(l.launchBeat));
-    g.save(); g.clearRect(x0, yB - 2, w - x0, H + 4); g.fillStyle = COL.b;
-    for (let v = l.launchBeat; v < h.cible; v += t){ const a = X(v), z = X(v + t); g.globalAlpha = .4; rr(g, a + 1, yB, z - a - 2, H, H / 2); g.fill(); }
-    const a = X(h.cible); g.globalAlpha = .9; rr(g, a + 1, yB, w - a + 40, H, H / 2); g.fill(); g.globalAlpha = 1;
-    g.fillStyle = COL.fg; g.font = '600 13px ' + COL.font; g.textAlign = 'left'; g.fillText(`↻ Boucle de ${t} temps`, x0 + 12, yB + 28);
-    g.fillStyle = COL.ink; g.fillText('Drop', a + 12, yB + 28); g.restore(); }
+  if (!run && h.boucleB){ const t = h.boucleB[1] - h.boucleB[0], x0 = Math.max(PISTE.G0, X(l.launchBeat));
+    pisteCouloir(g, x0, w, yB, H);
+    for (let v = l.launchBeat; v < h.cible; v += t) pisteOnde(g, { a: X(v) + 1, z: X(v + t) - 1, y: yB, H, k: 'B', V, alpha: .45, genre: ondeGenre('Intro'), dep: v });
+    const a = X(h.cible); pisteOnde(g, { a: a + 1, z: w, y: yB, H, k: 'B', V, alpha: 1, genre: ondeGenre('Drop', true), dep: h.cible });
+    pistePastille(g, x0 + 6, yB + 4, `↻ Boucle de ${t} temps`, COL.muted, a);
+    pistePastille(g, a + 6, yB + 4, 'Drop', COL.b, w); }
   // Les hot cues posés : là où ils passent sur la piste ; à l'arrêt sur son repère, B partira de là, à l'endroit prévu
   const fanion = (x, y, n, c) => { g.save(); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x, y + H + 2); g.stroke();
     g.fillStyle = c; rr(g, x, y - 22, 18, 16, 4); g.fill(); g.fillStyle = COL.ink; g.font = '800 11px ' + COL.font; g.textAlign = 'center'; g.fillText(String(n), x + 9, y - 10); g.restore(); };
@@ -242,7 +244,7 @@ function hcDessine(g, X, b, yA, yB, H, w, hitX){
       if (v == null) return; const x = X(v); if (x > 44 && x < w) fanion(x, Y[k], i + 1, C[k]); }); }
   if (h.charge && (!run || run.launch === null)){ const t = 'B attend · hot cue 1 posé sur son drop';
     g.save(); g.fillStyle = COL.b; g.font = '800 12px ' + COL.font; g.textAlign = 'left';
-    if (xAttend == null || xAttend > 54 + g.measureText(t).width + 16) g.fillText(t, 54, yB - 10); g.restore(); }
+    if (xAttend == null || xAttend > 54 + g.measureText(t).width + 16) g.fillText(t, 54, yB - 6); g.restore(); }
 }
 
 /* ---------- La note ---------- */

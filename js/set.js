@@ -406,31 +406,32 @@ function encAutomate(S, dt){
    chargé mais pas lancé est dessiné en pointillé là où il tomberait si on le lançait maintenant. */
 function encDessine(g, w, h, hitX, ppb, yA, yB, H){
   const l = LESSONS[li], A = l.set.aides, S = run && run.set, sp = S ? S.sp : encSpecs(l), Y = { A: yA, B: yB };
-  const fit = (t, max) => { t = tr(t); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
   let km = 'A', xm = ENC_FORMES[sp[0].forme].drop, perM = 60 / sp[0].bpm, off = encPhrase(sp[0]);
   if (S){ km = encDeck(S.cur); const d = deck[km]; if (d.buf){ xm = plPos(km) / d.per; perM = d.per / (d.rate || 1); } off = encPhrase(S.sp[S.cur]); }
   // une ligne par mesure, une plus forte par phrase (ENC_PHRASE temps, comptés depuis la fin du morceau en cours)
   if (A.phrases) for (let j = Math.floor(xm - hitX / ppb) - 1; j <= xm + 26; j++){
-    if (j % 4) continue; const x = hitX + (j - xm) * ppb, ph = ((j - off) % ENC_PHRASE + ENC_PHRASE) % ENC_PHRASE === 0;
-    g.strokeStyle = ph ? COL.muted : COL.line; g.globalAlpha = ph ? .9 : .4; g.lineWidth = ph ? 2 : 1; g.beginPath(); g.moveTo(x, 26); g.lineTo(x, h - 30); g.stroke(); g.globalAlpha = 1;
+    if (j % 4) continue; const x = Math.round(hitX + (j - xm) * ppb), ph = ((j - off) % ENC_PHRASE + ENC_PHRASE) % ENC_PHRASE === 0; if (x < PISTE.G0) continue;
+    g.fillStyle = ph ? COL.muted : COL['ecran-grille-fort']; g.globalAlpha = ph ? .7 : .55; g.fillRect(x, 26, ph ? 2 : 1, h - 56); g.globalAlpha = 1;
     if (ph && x > 80){ g.fillStyle = COL.muted; g.font = '800 11px ' + COL.font; g.textAlign = 'center'; g.fillText('PHRASE', x, 16); } }
+  // Lot 94 : chaque morceau, sa forme d'onde (lue dans son son pendant le set) ; pas lancé ou pas entendu : pâle
   for (const k of ['A', 'B']){
     const i = S ? S.en[k] : k === 'A' ? 0 : 1; if (i == null || !sp[i]) continue;
-    const s = sp[i], f = ENC_FORMES[s.forme], d = deck[k], y = Y[k], col = k === 'A' ? COL.a : COL.b;
+    const s = sp[i], f = ENC_FORMES[s.forme], d = deck[k], y = Y[k];
     const enJeu = S ? !!(d.buf && d.joue) : k === 'A', rk = S && d.buf ? d.rate || plVitesseVoulue(k) : 1, pk = 60 / s.bpm;
     // pas lancé : là où il tomberait si on le lançait maintenant (seulement avec les phrases dessinées)
     const xk = enJeu ? (S ? plPos(k) / d.per : f.drop) : 0;
     if (!enJeu && !A.phrases){ g.fillStyle = COL.muted; g.font = '700 13px ' + COL.font; g.textAlign = 'left'; g.fillText(`« ${s.nom} » attend sur la platine ${k}`, 56, y + 28); continue; }
-    const X = v => hitX + (v - xk) * pk / rk / perM * ppb, entend = S ? encVoie(k, S).p > .15 : k === 'A';
+    const echelle = pk / rk / perM * ppb, X = v => hitX + (v - xk) * echelle, Vk = x => xk + (x - hitX) / echelle, entend = S ? encVoie(k, S).p > .15 : k === 'A';
     g.fillStyle = COL.muted; g.font = '700 12px ' + COL.font; g.textAlign = 'left';
     const bpm = A.bpm ? ` · ${(s.bpm * (S ? 1 + plTempoPct(k) : 1)).toFixed(1).replace('.', ',')} BPM` : '';
     g.fillText(`« ${s.nom} »${bpm}${enJeu ? '' : ' · s’il part maintenant'}`, 56, y - 6);
+    const buf = S && d.buf ? d.buf : null;
     for (const [a, z, , nom] of f.p){
-      const xa = X(a), xz = X(z); if (xz < 44 || xa > w) continue; const fort = nom === 'Drop';
-      g.globalAlpha = !enJeu ? .14 : entend ? (fort ? .9 : .32) : .2; g.fillStyle = col; rr(g, xa + 1, y, xz - xa - 2, H, H / 2); g.fill();
-      if (!enJeu || !entend){ g.globalAlpha = .7; g.setLineDash([6, 5]); g.strokeStyle = col; g.lineWidth = 2; rr(g, xa + 2, y + 1, xz - xa - 4, H - 2, H / 2); g.stroke(); g.setLineDash([]); }
-      g.globalAlpha = 1; const lx = Math.max(xa + 12, 56), room = Math.min(xz, w) - lx - 12; g.font = '600 13px ' + COL.font;
-      if (room > 40){ g.fillStyle = fort && entend && enJeu ? COL.ink : COL.fg; g.fillText(fit((S && enJeu && !entend && casque[k] ? '🎧 ' : '') + nom, room), lx, y + 28); }
+      const xa = X(a), xz = X(z); if (xz < PISTE.G0 || xa > w) continue; const fort = nom === 'Drop';
+      pisteOnde(g, { a: xa + 1, z: xz - 1, y, H, k, V: Vk, alpha: !enJeu ? .2 : entend ? (fort ? 1 : .55) : .25,
+        buf, son: buf ? v => v * pk : null, genre: ondeGenre(nom, fort), dep: 0 });
+      if (xa > PISTE.G0 && enJeu){ g.fillStyle = COL.fg; g.globalAlpha = .3; g.fillRect(Math.round(xa), y - 3, 1, H + 6); g.globalAlpha = 1; }
+      pistePastille(g, Math.max(xa + 6, 56), y + 4, (S && enJeu && !entend && casque[k] ? '🎧 ' : '') + tr(nom), fort && entend && enJeu ? (k === 'A' ? COL.a : COL.b) : COL.muted, xz);
     }
   }
   // le décalage du morceau qui entre, quand les deux tournent
@@ -440,7 +441,7 @@ function encDessine(g, w, h, hitX, ppb, yA, yB, H){
     g.fillText(a <= ENC_OK ? `${kn} calé (${a} ms)` : `${kn} en ${ms > 0 ? 'avance' : 'retard'} de ${a} ms`, w - 14, h - 10);
   }
   // le niveau sans aide : la piste s'arrête à MAINTENANT
-  if (!A.phrases){ const gr = g.createLinearGradient(hitX + 6, 0, hitX + 60, 0); gr.addColorStop(0, hexA(COL['panel-2'], 0)); gr.addColorStop(1, hexA(COL['panel-2'], 1)); g.fillStyle = gr; g.fillRect(hitX + 6, 0, w, h); }
+  if (!A.phrases){ const gr = g.createLinearGradient(hitX + 6, 0, hitX + 60, 0); gr.addColorStop(0, hexA(COL.ecran, 0)); gr.addColorStop(1, hexA(COL.ecran, 1)); g.fillStyle = gr; g.fillRect(hitX + 6, 0, w, h); }
 }
 
 /* ---------- La note de fin ---------- */

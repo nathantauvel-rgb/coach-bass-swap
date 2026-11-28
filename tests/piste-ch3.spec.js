@@ -1,5 +1,5 @@
 // Lot 70 : au chapitre 3, la piste montre les mêmes blocs que les autres chapitres (avant : des formes d'onde, que
-// l'utilisateur trouvait différentes du reste du site).
+// l'utilisateur trouvait différentes du reste du site). Lot 94 : tous les chapitres ont maintenant des formes d'onde (les mêmes partout).
 const { test, expect } = require('@playwright/test');
 const { ouvrir } = require('./outils');
 
@@ -61,7 +61,7 @@ test.describe('Piste du chapitre 3', () => {
       expect(phrase).toBeTruthy();
       expect(phrase[2]).toBeLessThan(r.h - 2);
       expect(phrase[2] > 136 + 46).toBe(dessous);   // sous la piste de B sur ordinateur, entre A et B sur téléphone
-      expect(r.ecrits.some(e => e[0] === 'Drop' && e[1] < r.w)).toBe(true);
+      expect(r.ecrits.some(e => e[0] === 'DROP' && e[1] < r.w)).toBe(true);   // lot 94 : le nom de la partie, en capitales dans sa pastille
       expect(erreurs).toEqual([]);
     });
 });

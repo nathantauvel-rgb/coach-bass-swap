@@ -124,24 +124,33 @@
   --tu-zone:#0D1018;
   --tu-rail:#07090E;
   /* Lot 74 : la table en relief (maquette validée le 17 nov. 2026). La lumière vient d'en haut : bords hauts clairs, bords
-     bas sombres, ce qui dépasse fait une ombre dessous, ce qui est creusé a une ombre dedans. */
-  --t-face-1:#20263A; --t-face-2:#131722; --t-face-haut:#353C52; --t-face-bas:#070910;
-  --t-cote:#0B0D13; --t-cote-bord:#1E2333; --t-creux:#080A0F; --t-noir:#05070A; --t-sillon:rgba(0,0,0,.55);
+     bas sombres, ce qui dépasse fait une ombre dessous, ce qui est creusé a une ombre dedans.
+     Lot 94 « La table moderne » (proposition 1 « Logiciel DJ », choisie le 28 nov. 2026) : le même relief, passé du bleu-gris au
+     graphite (noir mat, moins bleu) ; jantes d'aluminium ; plateaux de vinyle ; boutons de fader noirs à trait blanc. */
+  --t-face-1:#1C1F26; --t-face-2:#111317; --t-face-haut:#363A44; --t-face-bas:#050607;
+  --t-cote:#090A0C; --t-cote-bord:#1D2027; --t-creux:#060709; --t-noir:#030405; --t-sillon:rgba(0,0,0,.55);
   --t-lumiere:rgba(255,255,255,.07); --t-lumiere-forte:rgba(255,255,255,.12); --t-lumiere-douce:rgba(255,255,255,.035);
   --t-ombre:rgba(0,0,0,.6); --t-ombre-douce:rgba(0,0,0,.45); --t-ombre-forte:rgba(0,0,0,.9);
-  --t-gomme-1:#323A4F; --t-gomme-2:#1A1F2C; --t-gomme-3:#141823; --t-gomme-bord:#07090D; --t-gomme-cote:#0B0D13; --t-anneau:#343B50;
-  --t-btn-1:#2C3346; --t-btn-2:#1D2231; --t-btn-survol-1:#343C52; --t-btn-survol-2:#222839;
-  --t-pad-1:#363E54; --t-pad-2:#232939; --t-pad-cote:#0E1118;
-  --t-grad:#3A4157; --t-metal-1:#F6F7FA; --t-metal-2:#C9CED7; --t-metal-3:#9EA5B2; --t-metal-cote:#5C6370; --t-metal-bord:#20242C;
-  --t-metal-reflet:#FFFFFF; --t-metal-strie:rgba(0,0,0,.09);
-  --t-ecran:#06080B; --t-ecran-2:#0F121A; --t-vitre:rgba(255,255,255,.05); --t-serig:#8B92A5; --t-eteint:#3B4256;
-  --t-plateau-1:#232940; --t-plateau-2:#141826; --t-plateau-sillon:rgba(255,255,255,.035); --t-plateau-reflet:rgba(255,255,255,.08);
-  --t-jante-1:#596075; --t-jante-2:#2A2F3F; --t-jante-3:#4D5469; --t-jante-4:#262B3A; --t-jante-5:#4A5166; --t-jante-6:#22273A; --t-jante-7:#555C71;
-  --t-jog-cote:#12151D; --t-ecran-bord:#07090D;
-  --t-mix-1:#161A26; --t-mix-2:#0D1017; --t-mix-haut:#2C3246;
+  --t-gomme-1:#2C3039; --t-gomme-2:#181A1F; --t-gomme-3:#111316; --t-gomme-bord:#060708; --t-gomme-cote:#08090B; --t-anneau:#2D3139;
+  --t-btn-1:#272B33; --t-btn-2:#1A1C21; --t-btn-survol-1:#30343D; --t-btn-survol-2:#1F2227;
+  --t-pad-1:#2A2E36; --t-pad-2:#1C1F24; --t-pad-cote:#0A0B0D;
+  --t-grad:#30343D; --t-metal-1:#3A3E47; --t-metal-2:#1B1D22; --t-metal-3:#101114; --t-metal-cote:#050607; --t-metal-bord:#030405;
+  --t-metal-reflet:rgba(255,255,255,.16); --t-metal-strie:rgba(255,255,255,.025); --t-metal-trait:#F2F3F5;
+  --t-ecran:#040506; --t-ecran-2:#0C0E12; --t-vitre:rgba(255,255,255,.05); --t-serig:#8D929C; --t-eteint:#33373F;
+  --t-plateau-1:#17191E; --t-plateau-2:#09090B; --t-plateau-sillon:rgba(255,255,255,.04); --t-plateau-reflet:rgba(255,255,255,.07);
+  --t-jante-1:#B9BEC8; --t-jante-2:#5D626D; --t-jante-3:#D9DDE3; --t-jante-4:#474B55; --t-jante-5:#A3A8B2; --t-jante-6:#5D626D; --t-jante-7:#D9DDE3;
+  --t-jog-cote:#0B0C0E; --t-ecran-bord:#060708; --t-led-eteinte:#23262D; --t-macaron-eteint:#3A3E47; --t-axe:#0B0C0E;
+  --t-macaron-trait:rgba(0,0,0,.28); --t-macaron-anneau:rgba(0,0,0,.22); --t-macaron-bord:rgba(0,0,0,.5);
+  --t-pad-led-a:rgba(255,122,69,.55); --t-pad-led-b:rgba(62,166,255,.55); --t-piste-potard:rgba(255,255,255,.08); --t-ombre-potard:rgba(0,0,0,.35);
+  --t-mix-1:#15171B; --t-mix-2:#0D0E11; --t-mix-haut:#2B2E36;
   --t-vis-1:#9AA1B1; --t-vis-2:#4A5166; --t-vis-3:#151925;
-  --t-jupe-1:#4B5369; --t-jupe-2:#2A3043; --t-jupe-3:#141824; --t-tete-1:#454D64; --t-tete-2:#262C3E; --t-tete-3:#171B27; --t-tete-bord:rgba(255,255,255,.14);
-  --t-vu-eteint:#1E2434;
+  --t-jupe-1:#3E424C; --t-jupe-2:#202329; --t-jupe-3:#101114; --t-tete-1:#3A3E47; --t-tete-2:#202328; --t-tete-3:#141518; --t-tete-bord:rgba(255,255,255,.12);
+  --t-vu-eteint:#1A1C21;
+  /* Lot 94 : l'écran de la piste (fond noir, deux couloirs, la grille des temps, ce qui est déjà joué, les pastilles des
+     parties) et le cœur clair des formes d'onde de A et de B (js/piste.js les lit ici) */
+  --ecran:#05070B; --ecran-bord:#1C2029; --ecran-couloir:rgba(255,255,255,.028); --ecran-grille:rgba(255,255,255,.05);
+  --ecran-grille-fort:rgba(255,255,255,.16); --ecran-joue:rgba(5,7,11,.5); --ecran-pastille:rgba(5,7,11,.82);
+  --a-clair:#FFE3D6; --b-clair:#DDF0FF;
   --t-a-1:#FFB08F; --t-a-3:#E0602E; --t-a-cote:#8A3814;
   --t-b-1:#9FD3FF; --t-b-2:#7CC4FF; --t-b-3:#2B8EE6; --t-b-cote:#1D5F99; --t-b-anneau:#6CBCFF;
   --t-casque-1:#FFC552; --t-casque-cote:#8A5A00; --t-echo-1:#E4E7EC; --t-echo-cote:#6E7480;
@@ -4427,3 +4436,89 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .tavance[open]>summary::before{content:"−"}
 .tavance>summary:hover{color:var(--fg)}
 .tavance-in{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:10px}
+
+/* ---------- Lot 94 « La table moderne » (proposition 1 « Logiciel DJ », choisie par l'utilisateur le 28 nov. 2026) ----------
+   « Je suis toujours pas convaincu par cette partie-là du site visuellement, je trouve que ça fait trop simple et cheap ».
+   Maquettes : captures/maquette-piste-table/ du dossier principal (hors Git). La piste devient l'écran d'un logiciel DJ (fond
+   noir, formes d'onde lues dans le son : js/piste.js) ; la table passe au graphite (les --t-* de :root), un seul bloc sans
+   cadres dans les cadres ; les molettes deviennent des platines vinyle dont le macaron (orange pour A, bleu pour B) tourne avec
+   la musique ; boutons de fader noirs à trait blanc ; plus de vis ; une commande éteinte reste nette, seule sa lumière de
+   couleur s'éteint. Aucun halo, aucun reflet qui bouge, aucun texte en dégradé. Mêmes commandes, mêmes identifiants. */
+/* 1. La piste : l'écran */
+.hw{background:var(--ecran);border-radius:16px;box-shadow:inset 0 0 0 1px var(--ecran-bord),inset 0 10px 24px var(--t-ombre)}
+.stage.demo .hw{box-shadow:inset 0 0 0 2px var(--accent),inset 0 10px 24px var(--t-ombre)}
+.stage>.bar{height:4px;border-radius:2px;background:var(--ecran-bord)}
+.stage>.bar i{background:var(--fg);opacity:.75}
+
+/* 2. La table : un seul bloc graphite, sans cadres dans les cadres, une épaisseur plus fine */
+.table3{border-radius:22px;padding:14px 16px 16px;gap:14px;
+  box-shadow:inset 0 1px 0 var(--t-lumiere),0 5px 0 var(--t-cote),0 5px 0 1px var(--t-cote-bord),0 24px 40px var(--t-ombre-douce)}
+.table3 .pl{border:0;box-shadow:none;padding:6px 8px 4px}
+/* une commande éteinte reste pleine et nette (avant : à moitié transparente, la table avait l'air en panne) */
+.table3 [data-g].eteint{opacity:.7}
+
+/* 3. Les platines vinyle : jante d'aluminium, disque à sillons (son reflet ne bouge pas), macaron qui tourne avec la musique ;
+   l'anneau autour s'allume à la couleur de la platine quand le niveau se sert de la molette */
+.table3 .jog{--led:var(--t-led-eteinte);width:156px;height:156px;margin:12px;border:6px solid transparent;
+  background:conic-gradient(rgba(255,255,255,0) 0deg,var(--t-plateau-reflet) 35deg,rgba(255,255,255,0) 75deg,rgba(255,255,255,0) 180deg,var(--t-plateau-reflet) 215deg,rgba(255,255,255,0) 255deg) padding-box,
+    repeating-radial-gradient(circle,var(--t-plateau-sillon) 0 1px,rgba(255,255,255,0) 1px 3px) padding-box,
+    radial-gradient(circle,var(--t-plateau-1) 0,var(--t-plateau-2) 72%) padding-box,
+    conic-gradient(var(--t-jante-1),var(--t-jante-2) 12%,var(--t-jante-3) 25%,var(--t-jante-4) 40%,var(--t-jante-5) 55%,var(--t-jante-6) 70%,var(--t-jante-7) 86%,var(--t-jante-1)) border-box;
+  box-shadow:0 0 0 1px var(--t-noir),0 0 0 5px var(--t-creux),0 0 0 7px var(--led),0 0 0 8px var(--t-noir),0 14px 22px var(--t-ombre-douce)}
+.table3 .pl .jog,.table3 .pl .jog.tenu{border-color:transparent}
+.table3 .jog::before{content:none}
+.table3 .jog .mk{border-radius:50%}
+.table3 .jog .mk::before{top:6px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--fg);box-shadow:none}
+.table3 .jog .mk::after{content:"";position:absolute;inset:32%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--t-axe) 0 5%,var(--fg) 5.5% 7.5%,rgba(0,0,0,0) 8%),
+    radial-gradient(circle,rgba(0,0,0,0) 0 62%,var(--t-macaron-anneau) 63% 65%,rgba(0,0,0,0) 66%),
+    linear-gradient(180deg,rgba(0,0,0,0) 46%,var(--t-macaron-trait) 46% 54%,rgba(0,0,0,0) 54%),
+    var(--mac,var(--t-macaron-eteint));
+  box-shadow:0 0 0 2px var(--t-macaron-bord)}
+.table3 .plA .jog{--mac:var(--a)} .table3 .plB .jog{--mac:var(--b)}
+.table3 .plA [data-g]:not(.eteint) .jog{--led:var(--a)} .table3 .plB [data-g]:not(.eteint) .jog{--led:var(--b)}
+.table3 .pl [data-g] .jog.tenu{--led:var(--fg)}
+
+/* 4. Les potards : un peu plus grands, la piste de l'arc fine et claire (avant : un croissant noir dessous), arc arrondi */
+.table3 .knob svg{width:40px;height:40px}
+.table3 .knob .trk{stroke:var(--t-piste-potard);stroke-width:3.5;stroke-linecap:round}
+.table3 .knob .arc{stroke-width:4.5;stroke-linecap:round}
+.table3 .knob .ptr{stroke-linecap:round}
+.table3 .knob .ombre{fill:var(--t-ombre-potard)}
+
+/* 5. Les faders : fentes fines, boutons noirs à trait blanc (comme sur la FLX4) */
+.table3 .fader .slot{width:6px;margin-left:-3px;border-radius:3px}
+.table3 .fader .cap2{width:36px;margin-left:-18px;height:20px;border-radius:5px;
+  background:linear-gradient(180deg,var(--t-metal-1),var(--t-metal-2) 45%,var(--t-metal-3));
+  box-shadow:inset 0 1px 0 var(--t-metal-reflet),0 3px 0 var(--t-noir),0 8px 12px var(--t-ombre)}
+.table3 .fader .cap2::after{left:5px;right:5px;height:2px;margin-top:-1px;background:var(--t-metal-trait);border-radius:1px}
+.table3 .fader.xf .cap2{width:20px;margin-left:0;background:linear-gradient(180deg,var(--t-metal-1),var(--t-metal-2) 45%,var(--t-metal-3))}
+.table3 .fader.xf .cap2::after{left:50%;right:auto;top:3px;bottom:3px;width:2px;height:auto;margin:0 0 0 -1px}
+.table3 .fader.xf .slot{height:6px;margin-top:-3px}
+
+/* 6. La table de mixage : une plaque noire mate, sans vis */
+.table3 .mx{border-radius:14px;box-shadow:inset 0 1px 0 var(--t-lumiere-douce),0 2px 0 var(--t-noir),0 10px 18px var(--t-sillon)}
+.table3 .mx::before{content:none}
+
+/* 7. Les pads : gomme noire ; quand le niveau s'en sert, un fin liseré de la couleur de la platine */
+.table3 .pgrid{border-radius:10px}
+.table3 .pad{border-radius:7px;background:linear-gradient(180deg,var(--t-pad-1),var(--t-pad-2));box-shadow:inset 0 1px 0 var(--t-lumiere),0 2px 0 var(--t-noir)}
+.table3 .plA [data-g]:not(.eteint) .pad:not(.pose):not(.live){box-shadow:inset 0 0 0 1px var(--t-pad-led-a),inset 0 1px 0 var(--t-lumiere),0 2px 0 var(--t-noir)}
+.table3 .plB [data-g]:not(.eteint) .pad:not(.pose):not(.live){box-shadow:inset 0 0 0 1px var(--t-pad-led-b),inset 0 1px 0 var(--t-lumiere),0 2px 0 var(--t-noir)}
+
+/* 8. L'écran du BPM : noir, chiffres blancs */
+.table3 .pl-bpm{background:var(--t-ecran);box-shadow:inset 0 2px 6px var(--t-ombre-forte),0 1px 0 var(--t-lumiere-douce)}
+
+/* 9. Mode set et petits écrans : la molette garde ses proportions */
+.stage.estset .table3 .jog{width:130px;height:130px}
+@media (max-width:1039px){ .table3 .jog{width:132px;height:132px} }
+
+/* 10. La petite table dessinée (#onbSvg et ses copies : « Régler ma table », « Avant de jouer », le test des Premiers pas) :
+   le même style (mêmes identifiants qu'avant) : plus de cadres autour des platines ni de vis, la jante d'aluminium (les
+   --t-jante-*), le plateau de vinyle, le macaron à la couleur de la platine, boutons de fader noirs à trait blanc */
+.onb-svg :is(.rl-zone,.rl-zone-lum){display:none}
+.onb-svg :is(.rl-vis,.rl-vis-c){display:none}
+.onb-svg .rl-ecran-bord{fill:var(--t-macaron-bord);stroke:none}
+.onb-svg .rl-ecran{stroke:none}
+.onb-svg .rl-ecran.rl-ledA{fill:var(--a)} .onb-svg .rl-ecran.rl-ledB{fill:var(--b)}
+.rs-mt{stop-color:var(--t-metal-trait)}

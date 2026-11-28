@@ -126,6 +126,13 @@ function tr(s){
   EN_CACHE.set(s, t);
   return t;
 }
+// Lot 94 : un texte traduit, puis mis en capitales (les pastilles de la piste). La version en capitales est retenue comme déjà
+// traduite : écrite sur le canvas (qui retraduit tout ce qu'on y écrit), elle n'est pas prise pour une phrase oubliée.
+function trCapitales(s){
+  const t = tr(s).toUpperCase();
+  if (LANGUE === 'en'){ if (EN_CACHE.size > 5000) EN_CACHE.clear(); EN_CACHE.set(t, t); }
+  return t;
+}
 // Une phrase qui contient des balises (<b>…</b>) : traduite en entier, ou null si le dictionnaire ne l'a pas
 function trHtml(h){
   if (typeof h !== 'string' || !/[A-Za-zÀ-ÿ]{2}/.test(h.replace(/<[^>]*>/g, ''))) return null;

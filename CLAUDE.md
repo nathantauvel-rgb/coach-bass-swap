@@ -32,6 +32,43 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 94 « La table moderne » : EN COURS (28 nov. 2026, « Oui, lance le lot »)**. Sa demande : « Je suis toujours pas
+  convaincu par cette partie-là du site visuellement, je trouve que ça fait trop simple et cheap, j'aimerais un truc un peu
+  plus moderne, agréable à regarder » (capture du chapitre 3 : la piste et la table). Trois maquettes (dossier principal,
+  `captures/maquette-piste-table/`, hors Git) : 1 « Logiciel DJ », 2 « Appli épurée », 3 « Matériel argent » ; **il a choisi
+  la 1**. Copie `Documents\coach-dj-lot94`, branche `lot-94-table-moderne` depuis `origin/main` = `9e90398` ; serveur
+  `coach-dj-lot94` (port 8844, `.claude/launch.json` du dossier principal), tests `DJ_PORT=8845`, captures
+  `captures/lot94/captures.js` (port 8846). Ce qui change :
+  - **La piste** (`js/piste.js`) : l'écran d'un logiciel DJ. Fond noir (`--ecran`), deux couloirs, la grille des temps ; à la
+    place des barres pleines, la **forme d'onde lue dans le son** de chaque morceau (`ondeDe(buf)` : pic, niveau moyen, basses
+    par case de 5 ms, ramenés à leur 98e centile, gardés dans `ondeCache` ; calculée dans `startRun` avant que le son parte) ;
+    la position vient de la vraie platine (`ondeSon(k, t)` = `plPos` en avant, en arrière à la vitesse actuelle), donc le tempo,
+    la molette, les boucles et le calage se voient ; B pas encore lancé : sa forme pâle là où il partirait (`pisteSonB`, sa
+    boucle de sécurité comprise). Avant la partie (son pas chargé) : forme imaginée d'après la partie (`ONDE_GENRE`). Les parties
+    gardent leur rôle (pleine à fond, 55 % ailleurs) et leur nom en **pastille** (`pistePastille`, traduit puis mis en capitales ;
+    se resserre sur un téléphone de 360 px). Ce qui est joué s'assombrit (`--ecran-joue`). MAINTENANT avec deux pointes, dessiné
+    après la marge des lettres. « B partira ici » en pastille, sans nom de partie en plus. Géométrie : `PISTE` (yA 46, yB 124,
+    H 58 : le bas de B reste à 182 comme avant). Les gestes : un trait à travers le couloir + la pastille ronde.
+  - **Chapitre 6** (`hcDessine`, `js/hotcues.js`) : chaque tour de boucle montre le même passage du morceau ; « ↻ Boucle de N
+    temps » et « Drop » en pastilles ; « B attend · hot cue 1… » 4 px plus bas (entre les couloirs). **Chapitre 7**
+    (`encDessine`, `js/set.js`) : formes d'onde des morceaux du set (pâles s'ils ne sont pas lancés ou pas entendus).
+  - **Le chapitre 3** a les mêmes formes que les autres (le lot 70 avait retiré ses formes d'onde parce qu'elles étaient
+    différentes du reste ; maintenant tout est pareil partout). `tests/piste-ch3.spec.js` : « DROP » en capitales.
+  - **La table** (`styles.css`, bloc « Lot 94 » à la fin, couleurs dans `:root`) : les `--t-*` passent du bleu-gris au graphite,
+    jantes d'aluminium (`--t-jante-*`), plateaux de vinyle ; `.jog .mk::after` = le **macaron** orange / bleu qui tourne avec le
+    repère ; l'anneau autour s'allume à la couleur de la platine quand le niveau se sert de la molette ; boutons de fader noirs à
+    trait blanc (`--t-metal-*`, `--t-metal-trait`) ; plus de cadres autour des platines ni de vis ; potards un peu plus grands ;
+    **une commande éteinte : opacité .7 au lieu de .42** ; pads à liseré de couleur quand le niveau s'en sert. La petite table
+    dessinée (`#onbSvg` et ses copies) suit (cadres et vis cachés, macarons de couleur, trait blanc des faders).
+  - **Anglais** : `trCapitales(s)` (`js/langue.js`) traduit puis met en capitales, et retient la version en capitales comme
+    déjà traduite (le canvas retraduit tout ce qu'on y écrit : sans ça, « MAIN PART » était noté dans `__enManque`).
+  - Tests neufs : `tests/table-moderne.spec.js` (10). **Suite complète** (`DJ_PORT=8845`, 4 morceaux,
+    `captures/lot94/suite-N.txt`, hors Git) : 1043 réussis, 9 échecs, tous corrigés depuis (8 tests « en anglais » : les
+    pastilles en capitales, d'où `trCapitales` ; 1 de mes tests mesurait avant que le son parte) ; les 10 fichiers concernés
+    repassés : **181 sur 181**. Deux phrases du chapitre 7 avaient perdu leurs espaces insécables (« ») en réécrivant
+    `encDessine` : remises à l'identique (vérifié : aucune autre perdue dans les fichiers touchés).
+  - Captures : `captures/lot94/planche.png` (avant = copie du lot 93 sur le port 8848, après = cette copie), `apercu.mp4`
+    (12 s du chapitre 3 en mouvement, `video.js`).
 - **Lot 93 « Des quêtes faisables » : PUBLIÉ le 26 nov. 2026** (« oui » ; `cd2cae9`, puis cette note = `origin/main` ;
   production vérifiée en 1366 × 768 et `?lang=en`, statistiques refusées : un Grand débutant sans Pro avec 3 niveaux réussis
   n'a plus « à l'oreille », Mode Expert ni combo dans les quêtes possibles, trois quêtes visibles, aucune erreur, aucune
