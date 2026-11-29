@@ -2,7 +2,7 @@
 // ?lang=en ou par le bouton FR | EN (lot 84 : deux côtés, la langue affichée en évidence).
 // window.__enManque liste les phrases qu'un écran anglais a laissées en français : elle doit rester vide.
 const { test, expect } = require('@playwright/test');
-const { ouvrir, sansBandeau, ouvrirMenu } = require('./outils');
+const { ouvrir, sansBandeau, ouvrirMenu, envoyer } = require('./outils');
 
 const manque = page => page.evaluate(() => [...window.__enManque]);
 const EN = { 'coach-langue': 'en' };
@@ -352,5 +352,32 @@ test.describe('Lot 80 : le reste du site en anglais', () => {
     await page.waitForFunction(() => !document.documentElement.classList.contains('trad'));
     expect(await page.locator('img[src^="img/"]').evaluateAll(l => l.map(i => i.getAttribute('src')).filter(s => /\.jpg$/.test(s)))).toEqual(['img/en/apprendre.jpg', 'img/en/accueil.jpg', 'img/en/vrai.jpg']);
     expect(await manque(page)).toEqual([]);
+  });
+});
+
+// Lot 93 : dans Ma table, « (d'origine) » et « (appris) » restaient en français (« Setting: channel 1, number 15 (d'origine). »)
+test.describe('Lot 93 : le réglage d’une commande, dans Ma table', () => {
+  test('?lang=en : « (default) », « (learned) » et sans rien derrière, même avec un numéro à un chiffre', async ({ page }) => {
+    const erreurs = await ouvrir(page, { onglet: 'accueil', midi: { branchee: true } });
+    await page.goto('/index.html?lang=en#table');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    const commande = id => page.locator(`#tSvg [data-c="${id}"]`), reglage = page.locator('#tPanel .tmap');
+    await commande('lowA').click();
+    await page.locator('#tAvance summary').click();   // « Réglages avancés » (lot 92), gardé ouvert pendant la visite
+    await expect(reglage).toHaveText('Setting: channel 1, number 15 (default).');
+    await commande('hiA').click();
+    await expect(reglage).toHaveText('Setting: channel 1, number 7 (default).');
+    // PLAY B réappris avec un autre bouton
+    await commande('playB').click();
+    await page.locator('#tLearn').click();
+    await envoyer(page, 0x93, 60, 127);
+    await expect(reglage).toHaveText('Setting: channel 4, number 60 (learned).');
+    // le filtre de A, sans réglage d'origine, appris sur un numéro à un chiffre
+    await commande('cfxA').click();
+    await page.locator('#tLearn').click();
+    await envoyer(page, 0xB6, 5, 64);
+    await expect(reglage).toHaveText('Setting: channel 7, number 5.');
+    expect(await manque(page)).toEqual([]);
+    expect(erreurs).toEqual([]); await sansBandeau(page);
   });
 });

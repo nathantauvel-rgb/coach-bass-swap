@@ -620,7 +620,10 @@ enMotif("Table branchée : {=n}, reconnue toute seule. Ses réglages viennent de
 enMotif('Table branchée : {=n} (réglée pas à pas). Bouge une commande pour la voir réagir.', 'Controller plugged in: {n} (set up step by step). Move a control to see it react.');
 enMotif('Table branchée : {=n}. Bouge une commande pour la voir réagir.', 'Controller plugged in: {n}. Move a control to see it react.');
 enMotif(/^Utilisée dans : (.+)\.$/, (m, l) => 'Used in: ' + l.split(' · ').map(x => /^chapitre (\d), (.+)$/.test(x) ? x.replace(/^chapitre (\d), (.+)$/, (y, c, t) => 'chapter ' + c + ', ' + tr(t)) : tr(x)).join(' · ') + '.');
-enMotif('Réglage : canal {#c}, numéro {#n}{=r}.', 'Setting: channel {c}, number {n}{r}.');
+// lot 93 : une phrase par fin (avant, « {=r} » gardait « (d'origine) » et « (appris) » en français)
+enMotif("Réglage : canal {#c}, numéro {#n} (d'origine).", 'Setting: channel {c}, number {n} (default).');
+enMotif('Réglage : canal {#c}, numéro {#n} (appris).', 'Setting: channel {c}, number {n} (learned).');
+enMotif('Réglage : canal {#c}, numéro {#n}.', 'Setting: channel {c}, number {n}.');
 enMotif('Prendre les réglages de la {=n}', 'Use the {n} settings');
 enMotif("Revenir aux réglages d'origine de la {=n}", 'Back to the original {n} settings');
 enMotif('Commande reçue mais pas encore utilisée par le site (potard ou fader, canal {#c}, numéro {#n}).', 'Control received but not used by the site yet (knob or fader, channel {c}, number {n}).');

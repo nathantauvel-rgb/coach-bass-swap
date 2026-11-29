@@ -78,6 +78,28 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
     `encDessine` : remises à l'identique (vérifié : aucune autre perdue dans les fichiers touchés).
   - Captures : `captures/lot94/planche.png` (avant = copie du lot 93 sur le port 8848, après = cette copie), `apercu.mp4`
     (12 s du chapitre 3 en mouvement, `video.js`).
+- **Lot 93, l'anglais de Ma table : PUBLIÉ le 29 nov. 2026** (« Publie » ; `3b85ae7` = `origin/main`, puis cette note).
+  **Le lot 93 a été fait deux fois, sur deux PC** : la session du lot 93 de CE PC (copie `Documents\coach-dj-lot93`, git
+  worktree du clone `Documents\GitHub\coach-bass-swap`) travaillait sur les deux points de la fin de l'entrée « Lot 92 »
+  quand la session de l'autre PC a publié les quêtes (entrée suivante, `cd2cae9`), sans l'anglais, que cette note disait
+  pourtant « fait » (`js/anglais.js` en ligne gardait le motif `{=r}`). Cette session a donc repris depuis `origin/main` =
+  `9e90398` (branche `lot-93-anglais`) et n'a publié que l'anglais : le motif « Réglage : canal {#c}, numéro {#n}{=r}. »
+  devient trois motifs précis (`js/anglais.js`, vers la ligne 623, à sa place : un motif ajouté plus bas ne passait pas
+  avant l'ancien), « (d'origine) » → « (default) », « (appris) » → « (learned) », et sans rien derrière (un numéro à un
+  chiffre sans fin, « numéro 5. », n'était traduit par aucun motif). Test : `tests/anglais.spec.js`, bloc « Lot 93 » (échoue
+  sur l'ancien dictionnaire). **Suite complète : 1044 sur 1044** (`DJ_PORT=8931`, 27 min, `captures/lot93/suite2.txt` de la
+  copie). Gardien (sous-agent avec les consignes de `.claude/agents/gardien.md`, sur la première version de la session, dont
+  ce code anglais est identique) : feu orange, aucun blocage ; les trois motifs essayés contre tout le dictionnaire.
+  **Production vérifiée** en 1366 × 768 et 390 × 844, statistiques refusées avant tout chargement : en français « Réglage :
+  canal 1, numéro 15 (d'origine). » inchangé ; avec `?lang=en`, « … number 15 (default). », « … number 7 (default). »,
+  « … number 60 (learned). » (PLAY B réappris), « Setting: channel 7, number 5. » ; rien d'oublié en anglais, aucune erreur,
+  aucune statistique envoyée (`captures/lot93/production.js` de la copie, captures à côté). **Reste, par lui** : rien.
+  Pour mémoire, pas publié : la première version de cette session (branche locale `lot-93-quetes`, `21d85af`) avait les
+  mêmes règles de quêtes, plus le remplacement d'une quête du jour devenue impossible et pas commencée, et le quiz qui ne
+  compte que les questions des niveaux déjà ouverts. **Petite suite possible** (remarque du gardien) : `qtQuizGratuites`
+  (quetes.js) compte aussi les questions des niveaux du chapitre 1 pas encore ouverts par le parcours (lot 64) ; un Grand
+  débutant bloqué au niveau 6, qui a trouvé tout le reste, peut tirer « Trouve 3 bonnes réponses au quiz », faisable mais pas
+  facile (il faut réussir le niveau 6 puis le 7) ; correction d'une ligne : ajouter `niveauOuvert(i, 1)`.
 - **Lot 93 « Des quêtes faisables » : PUBLIÉ le 26 nov. 2026** (« oui » ; `cd2cae9`, puis cette note = `origin/main` ;
   production vérifiée en 1366 × 768 et `?lang=en`, statistiques refusées : un Grand débutant sans Pro avec 3 niveaux réussis
   n'a plus « à l'oreille », Mode Expert ni combo dans les quêtes possibles, trois quêtes visibles, aucune erreur, aucune
@@ -109,7 +131,8 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   fois sur la page ; Ma table avec « Réglages avancés » replié et la note courte, puis, ouvert, le réglage et la note avec ses
   numéros ; accueil sans quêtes au premier jour, avec les quêtes après un niveau réussi ; aucune erreur, aucune statistique
   envoyée, rien d'oublié en anglais ; script `captures/lot92/production.js` de la copie). **Reste, par lui** : le point 46 de
-  la checklist sur sa FLX4. **Fait au lot 93** : les deux quêtes impossibles pour un Grand débutant à partir du
+  la checklist sur sa FLX4. **Fait au lot 93** (les quêtes le 26 nov., l'anglais le 29 nov. : voir les deux entrées « Lot 93 »
+  plus haut) : les deux quêtes impossibles pour un Grand débutant à partir du
   2e jour (voir la fin de cette entrée) ; en anglais, « (d'origine) » et « (appris) » restent en français dans « Setting:
   channel N, number N (d'origine). » (le `{=r}` du motif « Réglage : canal… » de `js/anglais.js`, d'avant ce lot).
   Ci-dessous, l'entrée d'avant la publication.
