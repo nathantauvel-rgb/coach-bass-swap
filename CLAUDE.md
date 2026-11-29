@@ -32,6 +32,15 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : « quand j'appuie sur C'est parti et que je
+  veux faire la flèche pour revenir en arrière, ça ne me remet pas sur la landing page ». Reproduit sur djingood.fr : la flèche
+  du navigateur quittait le site (« C'est parti » ne posait rien dans l'historique) et la flèche des questions ramenait au
+  bonjour de Vini (`salut`), que la page remplace. Corrigé : `vitrinePart` pose une étape dans l'historique (même adresse,
+  `history.state.djingoodQuestions`) et marque `pp.vitrine` ; `popstate` (vitrine.js) ramène à la question d'avant, et depuis la
+  première question à la page, au même endroit (`vtHaut`) ; la flèche des questions fait pareil sur la première question
+  (`ppRecule` extrait dans premiers.js, `vitrineRetour`). Le groupe « vini » ne change pas. Copie `Documents\coach-dj-lot96`,
+  branche `lot-96-retour` depuis `928b88a` ; serveur `coach-dj-lot96` (port 8960), tests `DJ_PORT=8961`. Petit défaut accepté :
+  après les questions finies, un retour de plus « ne fait rien » (l'étape posée reste dans l'historique).
 - **Lot 95 « La vitrine refaite » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `d05585c` puis cette note = `origin/main`).
   **Production vérifiée** en 1366 × 768, français et `&lang=en`, statistiques refusées (`captures/lot95/production.js`, captures
   `production-fr.png`, `production-en.png`, `-ecoute.png`) : nouveau premier écran, vidéos en `video/mp4`, « Reconnue toute seule »

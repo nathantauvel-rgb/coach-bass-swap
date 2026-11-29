@@ -55,9 +55,47 @@ test.describe('Page d\'accueil (lot 83)', () => {
     // le clic compte une fois, avec le groupe du test
     const envois = await page.evaluate(() => window.__stats);
     expect(envois).toContainEqual(['page-accueil-go', { accueil: 'page' }]);
-    // les questions vont au bout comme avant : Retour ramène au bonjour de Vini
+    // lot 96 : la flèche de la première question ramène à la page (avant : au bonjour de Vini, que la page remplace)
+    await expect(page.locator('#ppBack')).toBeVisible();
     await page.locator('#ppBack').click();
-    expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('salut');
+    await expect(page.locator('#vitrine')).toBeVisible();
+    await expect(page.locator('#pp')).toBeHidden();
+    // et « C'est parti » refait la même chose, une seule fois compté
+    await page.locator('#vtGo').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
+  });
+
+  test('la flèche du navigateur ramène des questions à la page, là où on l\'avait laissée (lot 96)', async ({ page }) => {
+    const erreurs = await ouvrir(page, { onglet: '', stockage: PAGE });
+    const avant = await page.evaluate(() => history.length);
+    await page.locator('#vtGo4').scrollIntoViewIfNeeded();
+    const haut = await page.evaluate(() => $('vitrine').scrollTop);
+    expect(haut).toBeGreaterThan(300);
+    await page.locator('#vtGo4').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => history.length)).toBe(avant + 1);
+    // une question plus loin, la flèche du navigateur ramène à la question d'avant, sans quitter les questions
+    await page.locator('#ppOpts .pp-opt').first().click();
+    await page.locator('#ppGo').click();
+    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('oreille');
+    await page.evaluate(() => history.back());
+    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
+    await expect(page.locator('#pp')).toBeVisible();
+    await expect(page.locator('#vitrine')).toBeHidden();
+    // depuis la première question : la page, au même endroit, sans changer d'adresse
+    await page.evaluate(() => history.back());
+    await expect(page.locator('#vitrine')).toBeVisible();
+    await expect(page.locator('#pp')).toBeHidden();
+    expect(Math.abs(await page.evaluate(() => $('vitrine').scrollTop) - haut)).toBeLessThan(5);
+    expect(new URL(page.url()).hash).toBe('');
+    // la flèche du haut, dans le même cas, recule aussi dans l'historique : un seul retour suffit ensuite pour quitter la page
+    await page.locator('#vtGo').scrollIntoViewIfNeeded();
+    await page.locator('#vtGo').click();
+    await page.locator('#ppBack').click();
+    await expect(page.locator('#vitrine')).toBeVisible();
+    expect(await page.evaluate(() => history.state)).toBeNull();
+    expect(erreurs).toEqual([]);
   });
 
   test('le bouton du bas de la page fait la même chose', async ({ page }) => {

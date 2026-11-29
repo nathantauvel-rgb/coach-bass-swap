@@ -288,10 +288,38 @@ function vitrineFerme(){
 // page est déjà cochée quand Vini en parle.
 function vitrinePart(){
   stat1('page-accueil-go');
+  vtHaut = $('vitrine').scrollTop;
   vitrineFerme();
   openPremiers('niveau');
-  if (vtChoix && pp.on && !pp.rep.table){ pp.rep.table = 'table'; pp.rep.modele = vtChoix; }
+  if (!pp.on) return;
+  pp.vitrine = true;
+  if (vtChoix && !pp.rep.table){ pp.rep.table = 'table'; pp.rep.modele = vtChoix; }
+  vtEtapePose();
 }
+/* ---------- Revenir à la page (lot 96, 29 nov. 2026) ----------
+   Demande de l'utilisateur : « quand j'appuie sur C'est parti et que je veux faire la flèche pour revenir en arrière, ça ne me
+   remet pas sur la landing page » (la flèche du navigateur quittait le site, celle des questions ramenait au bonjour de Vini).
+   « C'est parti » pose une étape dans l'historique du navigateur, à la même adresse : sa flèche de retour (ou le geste retour d'un
+   téléphone) ramène à la question d'avant, et depuis la première question à la page, là où on l'avait laissée. La flèche du
+   haut des questions fait pareil sur la première question (premiers.js). */
+const VT_ETAT = 'djingoodQuestions';
+let vtHaut = 0;   // où l'on en était dans la page au clic sur « C'est parti »
+const vtEtatNotre = () => { try { return !!(history.state && history.state[VT_ETAT]); } catch (e) { return false; } };
+function vtEtapePose(){ try { history.pushState({ [VT_ETAT]: 1 }, ''); } catch (e) {} }
+// Les questions se ferment (rien n'était encore gardé), la page revient où on l'avait laissée
+function vitrineRevient(){
+  if (!pp.on || !pp.vitrine) return;
+  ppClose(); vitrineOuvre();
+  $('vitrine').scrollTop = vtHaut;
+}
+// La flèche du haut, sur la première question : on recule aussi dans l'historique, pour qu'il reste juste
+function vitrineRetour(){ if (vtEtatNotre()) history.back(); else vitrineRevient(); }
+window.addEventListener('popstate', () => {
+  if (!pp.on || !pp.vitrine || vtEtatNotre()) return;
+  if (PP_ETAPES[pp.i] === 'niveau'){ vitrineRevient(); return; }
+  // plus loin : la question d'avant (ou rien, là où la flèche du haut ne recule pas non plus), et on reste dans les questions
+  ppRecule(); vtEtapePose();
+});
 ['vtGo', 'vtGo2', 'vtGo3', 'vtGo4'].forEach(id => $(id).addEventListener('click', vitrinePart));
 $('vtDeja').addEventListener('click', () => { openCompte(); cptVa('entrer'); });
 // Connecté depuis la page (« J'ai déjà un compte ») : la page s'efface. Un compte qui a déjà un parcours est repris par

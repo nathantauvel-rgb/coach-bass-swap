@@ -108,8 +108,9 @@ const ppVide = () => ({ niveau: null, table: null, modele: '', min: null, vue: f
 // entree : l'entrée du premier écran a déjà été jouée ; attente : la bulle attend que Vini ait atterri ; vol : son saut vers le coin ;
 // vh : Vini sur la table du premier écran ; sort : on quitte le premier écran ; fini : « Commencer » a été cliqué
 // mail : l'adresse du compte créé ici ; lien : 'envoi', 'ok' ou 'rate' (le lien pour l'ordinateur) ; envoi : création en cours ;
-// rate : la création a échoué faute de réseau (on peut alors continuer sans compte, pour ne jamais rester coincé)
-const pp = { on: false, i: 0, rep: ppVide(), entree: false, attente: false, vol: null, vh: null, sort: false, fini: false, mail: '', lien: '', envoi: false, rate: false, prenom: '', mailTape: '' };
+// rate : la création a échoué faute de réseau (on peut alors continuer sans compte, pour ne jamais rester coincé) ;
+// vitrine : ouverts par « C'est parti » de la page d'accueil (lot 96 : la flèche de la première question y ramène, vitrine.js)
+const pp = { on: false, i: 0, rep: ppVide(), entree: false, attente: false, vol: null, vh: null, sort: false, fini: false, mail: '', lien: '', envoi: false, rate: false, prenom: '', mailTape: '', vitrine: false };
 const PP_I = id => PP_ETAPES.indexOf(id);
 // Le compte manque encore : Firebase est réglé, personne n'est connecté ici, ni ne l'a été sur ce navigateur
 const ppCompteManque = () => typeof cptOn === 'function' && cptOn() && !(typeof cpt !== 'undefined' && cpt) && !(typeof cptSauve !== 'undefined' && cptSauve);
@@ -129,7 +130,7 @@ function ppAnnule(){
 // directement sur la première question, et la musique part avec ce clic
 function openPremiers(depart){
   if (pp.on) return;
-  Object.assign(pp, { on: true, i: 0, rep: ppVide(), entree: false, sort: false, fini: false, mail: '', lien: '', envoi: false, rate: false, prenom: '', mailTape: '' });
+  Object.assign(pp, { on: true, i: 0, rep: ppVide(), entree: false, sort: false, fini: false, mail: '', lien: '', envoi: false, rate: false, prenom: '', mailTape: '', vitrine: false });
   if (!$('ppVini').firstChild) viniMettre($('ppVini'));
   if (!$('ppFill').firstChild) ppOndeInit();
   $('pp').hidden = false; document.documentElement.classList.add('pp-open');
@@ -531,8 +532,17 @@ $('ppGo').addEventListener('click', () => {
   else if (id === 'envoye') ppTermine();
   else { pp.i++; ppRender(1); }
 });
-// pas de retour depuis « lien envoyé » : le compte existe déjà
-$('ppBack').addEventListener('click', () => { if (pp.i > 0 && PP_ETAPES[pp.i] !== 'envoye' && !pp.fini && !pp.sort && !pp.envoi){ ppOrStop(); pp.i--; ppRender(-1); } });
+// La question d'avant (la flèche du haut, ou celle du navigateur depuis la page d'accueil : vitrine.js). Faux si l'on ne peut pas
+// reculer ; pas de retour depuis « lien envoyé » : le compte existe déjà
+function ppRecule(){
+  if (!(pp.i > 0 && PP_ETAPES[pp.i] !== 'envoye' && !pp.fini && !pp.sort && !pp.envoi)) return false;
+  ppOrStop(); pp.i--; ppRender(-1); return true;
+}
+// lot 96 : ouverts par « C'est parti » de la page d'accueil, la flèche de la première question ramène à la page (avant : au
+// bonjour de Vini, que la page remplace)
+$('ppBack').addEventListener('click', () => {
+  if (pp.vitrine && PP_ETAPES[pp.i] === 'niveau' && typeof vitrineRetour === 'function') vitrineRetour(); else ppRecule();
+});
 // Pour le rapport des testeurs : ce que la personne a répondu en arrivant
 function ppResume(){
   if (!accueil) return 'pas encore faits';
