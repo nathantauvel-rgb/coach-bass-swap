@@ -69,34 +69,43 @@ function ondeImaginee(v, G, graine){
 }
 /* Dessine un morceau entre les x a et z d'un couloir. o : { a, z, y, H, k ('A' ou 'B'), alpha, V (x → temps de piste),
    et soit son (temps de piste → seconde du morceau, ou null) avec buf (le son), soit genre + dep (forme imaginée, temps 0 en dep) } */
-const ondeVals = [0, 0, 0];
+// Un point toutes les ONDE_PX px (gardien du lot 94 : sur un PC très lent, un point par pixel faisait tomber la partie à
+// 32 images par seconde) ; les tableaux sont gardés d'un dessin à l'autre au lieu d'être recréés à chaque image.
+const ONDE_PX = 2, ondeVals = [0, 0, 0];
+let ondeP1 = new Float32Array(1024), ondeP2 = new Float32Array(1024), ondeP3 = new Float32Array(1024);
 function pisteOnde(g, o){
   const w = g.canvas.clientWidth || g.canvas.width, a = Math.max(Math.floor(o.a), PISTE.G0), z = Math.min(Math.ceil(o.z), w); if (z - a < 2 || !(o.alpha > 0)) return;
-  const n = z - a, P1 = new Float32Array(n + 1), P2 = new Float32Array(n + 1), P3 = new Float32Array(n + 1);
+  const n = Math.ceil((z - a) / ONDE_PX), X = i => Math.min(z, a + i * ONDE_PX);
+  if (ondeP1.length < n + 1){ const t = 2 * (n + 1); ondeP1 = new Float32Array(t); ondeP2 = new Float32Array(t); ondeP3 = new Float32Array(t); }
+  const P1 = ondeP1, P2 = ondeP2, P3 = ondeP3;
   const data = o.son && o.buf ? ondeDe(o.buf) : null, graine = o.k === 'A' ? 0 : 50;
   for (let i = 0; i <= n; i++){
-    const v = o.V(a + i);
-    if (data){ const s0 = o.son(v); if (s0 == null) continue; let s1 = o.son(o.V(a + i + 1)); if (s1 == null || Math.abs(s1 - s0) > .25) s1 = s0 + .015;
+    P1[i] = P2[i] = P3[i] = 0;
+    const v = o.V(X(i));
+    if (data){ const s0 = o.son(v); if (s0 == null) continue; let s1 = o.son(o.V(X(i) + ONDE_PX)); if (s1 == null || Math.abs(s1 - s0) > .25) s1 = s0 + .015 * ONDE_PX;
       ondeLit(data, s0, s1, ondeVals); P1[i] = ondeVals[0]; P2[i] = Math.min(ondeVals[0], ondeVals[1] * .82); P3[i] = ondeVals[2] * .5; }
     else if (o.genre){ const x = ondeImaginee(v - (o.dep || 0), o.genre, graine); P1[i] = x; P2[i] = x * .74; P3[i] = x * .3; }
   }
   const mid = o.y + o.H / 2, half = o.H / 2, col = o.k === 'A' ? COL.a : COL.b, clair = o.k === 'A' ? COL['a-clair'] : COL['b-clair'];
   const couche = (T, fill, al) => { g.globalAlpha = al * o.alpha; g.fillStyle = fill; g.beginPath(); g.moveTo(a, mid);
-    for (let i = 0; i <= n; i++) g.lineTo(a + i, mid - T[i] * half);
-    for (let i = n; i >= 0; i--) g.lineTo(a + i, mid + T[i] * half); g.closePath(); g.fill(); };
+    for (let i = 0; i <= n; i++) g.lineTo(X(i), mid - T[i] * half);
+    for (let i = n; i >= 0; i--) g.lineTo(X(i), mid + T[i] * half); g.closePath(); g.fill(); };
   couche(P1, col, .32); couche(P2, col, 1); couche(P3, clair, .95);
   g.globalAlpha = 1;
 }
 // Le nom d'une partie, dans une petite pastille en haut à gauche de la partie (rien s'il n'y a pas la place). Traduit avant
 // d'être mis en capitales (langue.js traduit le texte écrit sur le canvas, mais pas une fois en capitales). Peu de place
 // (téléphone de 360 px, lot 71 : « Drop » doit se lire) : les lettres se resserrent, et une partie coupée par le bord droit
-// peut aller jusqu'au bord.
-function pistePastille(g, x, y, t, col, xMax){
+// peut aller jusqu'au bord. Une pastille qui tomberait sur la ligne MAINTENANT passe juste après elle (gardien du lot 94 : sur
+// téléphone, la ligne traversait « CORPS »).
+let pisteNow = null;   // le x de la ligne MAINTENANT du dessin en cours (drawHighway)
+function pistePastille(g, x0, y, t, col, xMax){
   const w = g.canvas.clientWidth || g.canvas.width, ls = 'letterSpacing' in g, fin = Math.min(xMax, w) - (xMax > w ? 1 : 4);
   g.font = '800 10px ' + COL.font; t = trCapitales(t);
   for (const [esp, marge] of [[1, 7], [0, 5]]){
     if (ls) g.letterSpacing = esp + 'px';
     const tw = g.measureText(t).width + marge * 2;
+    const x = pisteNow != null && x0 < pisteNow && x0 + tw > pisteNow - 4 ? pisteNow + 8 : x0;
     if (x + tw <= fin){ g.fillStyle = COL['ecran-pastille']; rr(g, x, y, tw, 18, 5); g.fill(); g.fillStyle = col; g.textAlign = 'left'; g.fillText(t, x + marge, y + 13); break; }
   }
   if (ls) g.letterSpacing = '0px';
@@ -113,6 +122,7 @@ function drawHighway(b){
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const hitX = Math.max(90, w * .22), ppb = (w - hitX) / 22, X = v => hitX + (v - b) * ppb, V = x => b + (x - hitX) / ppb;
+  pisteNow = hitX;
   const { yA, yB, H, G0 } = PISTE, ls = 'letterSpacing' in g;
   const l = LESSONS[li];
   // les deux couloirs

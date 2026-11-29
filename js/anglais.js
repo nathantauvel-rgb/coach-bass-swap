@@ -1767,7 +1767,7 @@ enDe({
   "Coupe les basses du morceau qui entre (LOW à gauche) tant que l'autre a les siennes.": "Cut the lows of the incoming track (LOW to the left) while the other one still has its own.",
   "Monte le morceau qui entre avant de baisser celui qui sort.": "Bring up the incoming track before pulling down the outgoing one.",
   "Lance le morceau suivant avant la fin de celui qui joue : regarde où finit son outro sur la piste.": "Start the next track before the one playing ends: look where its outro ends on the track view.",
-  "Lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue : regarde où il tomberait, en pointillé sur la piste. Attention aux intros courtes et aux breaks.": "Start the next track so its drop lands right at the end of the one playing: look where it would land, dotted on the track view. Watch out for short intros and breaks.",
+  "Lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue : regarde où il tomberait, en pâle sur la piste. Attention aux intros courtes et aux breaks.": "Start the next track so its drop lands right at the end of the one playing: look where it would land, faded on the track view. Watch out for short intros and breaks.",
   "Compte les mesures : lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue (une intro courte part plus tard).": "Count the bars: start the next track so its drop lands right at the end of the one playing (a short intro starts later).",
   "Échange les basses au début d'une phrase.": "Swap the lows at the start of a phrase.",
   "Allume CUE 🎧 du morceau qui entre, et cale-le avant de monter son fader.": "Turn on the incoming track's CUE 🎧, and sync it before bringing up its fader.",
@@ -2541,8 +2541,8 @@ enMotif("« {x} » n'est pas parti au bon moment", '"{x}" didn\'t start at the r
 enMotif('« {x} » termine le set : laisse-le jouer.', '"{x}" ends the set: let it play.');
 enMotif('« {x} » joue seul. Le morceau suivant arrive sur la platine {=k}.', '"{x}" is playing alone. The next track is coming on deck {k}.');
 enMotif("« {x} » est dans son break : ce n'est pas la fin, il va repartir. Attends avant de lancer « {y} ».", '"{x}" is in its break: it\'s not the end, it will come back. Wait before starting "{y}".');
-enMotif(/^Lance « (.+?) » sur la platine ([AB]) pour que son drop tombe pile à la fin de « (.+?) »( \(regarde où il tomberait, en pointillé\))?(, fader en bas et CUE 🎧 allumé)?\.$/,
-  (m, n, k, c, p, q) => `Start "${tr(n)}" on deck ${k} so its drop lands right at the end of "${tr(c)}"${p ? ' (look where it would land, dotted)' : ''}${q ? ', fader down and CUE 🎧 on' : ''}.`);
+enMotif(/^Lance « (.+?) » sur la platine ([AB]) pour que son drop tombe pile à la fin de « (.+?) »( \(regarde où il tomberait, en pâle\))?(, fader en bas et CUE 🎧 allumé)?\.$/,
+  (m, n, k, c, p, q) => `Start "${tr(n)}" on deck ${k} so its drop lands right at the end of "${tr(c)}"${p ? ' (look where it would land, faded)' : ''}${q ? ', fader down and CUE 🎧 on' : ''}.`);
 enMotif('« {x} » est calé : monte son fader sur une phrase.', '"{x}" is in sync: bring up its fader on a phrase.');
 enMotif('Cale « {x} » au casque (tempo, puis molette), puis monte son fader.', 'Sync "{x}" in your headphones (tempo, then jog wheel), then bring up its fader.');
 enMotif('Cale « {x} » (tempo, puis molette), puis monte son fader sur une phrase.', 'Sync "{x}" (tempo, then jog wheel), then bring up its fader on a phrase.');
@@ -3093,7 +3093,7 @@ enMotif('Série de {#n} jour', '{n}-day streak');
 
 /* ---------- Lot 86 « Comment faire, en court » : les « Comment faire ? » des chapitres 3 à 7, la note de S'entraîner ---------- */
 enDe({
-  "B n'a que 16 temps d'intro : lance-le quand son drop en pointillé s'aligne sur la fin de A.": "B has only a 16-beat intro: start it when its dotted drop lines up with the end of A.",
+  "B n'a que 16 temps d'intro : lance-le quand son drop pâle s'aligne sur la fin de A.": "B has only a 16-beat intro: start it when its faded drop lines up with the end of A.",
   "Le break n'est pas la fin : lance B pour que son drop tombe quand A s'arrête vraiment.": "The break isn't the end: start B so its drop lands when A really stops.",
   "Quand la mélodie de B commence, coupe le MID de A : jamais deux mélodies ensemble.": "When B's melody starts, cut A's MID: never two melodies at once.",
   "Les longueurs changent à chaque partie : lis la piste, puis lance B pour que son drop tombe à la fin de A.": "The lengths change every game: read the track, then start B so its drop lands at the end of A.",

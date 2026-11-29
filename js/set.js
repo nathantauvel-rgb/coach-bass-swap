@@ -161,6 +161,7 @@ function encNoteTexte(l){
 function encCharge(k, song, s){
   const d = deck[k]; stop(k);
   if (!song.buf){ song.buf = bufferOf(song); song.L = song.R = null; }
+  ondeDe(song.buf);   // lot 94 : sa forme d'onde pour la piste, calculée au chargement (pas pendant un dessin)
   Object.assign(d, { buf: song.buf, per: 60 / s.bpm, bend: 0, secu: null, boucle: null, cue: 0, cues: [null, null, null, null], ancP: 0, ancT: ac.currentTime, joue: false });
   d.rate = plVitesseVoulue(k); renderPads(k);
 }
@@ -345,7 +346,7 @@ function encConseil(S, vm, vn, km, kn){
   if (S.en[kn] !== n) return `« ${cur} » joue seul. Le morceau suivant arrive sur la platine ${kn}.`;
   // pendant un break, Vini prévient : ce n'est pas la fin (avant, il disait de lancer sur la phrase, en plein piège : gardien)
   if (!deck[kn].joue && vm.joue && (vm.f.p.find(([a, z]) => vm.x >= a && vm.x < z) || [])[3] === 'Break') return `« ${cur} » est dans son break : ce n’est pas la fin, il va repartir. Attends avant de lancer « ${nom} ».`;
-  if (!deck[kn].joue) return `Lance « ${nom} » sur la platine ${kn} pour que son drop tombe pile à la fin de « ${cur} »${l.set.aides.phrases ? ' (regarde où il tomberait, en pointillé)' : ''}${l.set.casque ? ', fader en bas et CUE 🎧 allumé' : ''}.`;
+  if (!deck[kn].joue) return `Lance « ${nom} » sur la platine ${kn} pour que son drop tombe pile à la fin de « ${cur} »${l.set.aides.phrases ? ' (regarde où il tomberait, en pâle)' : ''}${l.set.casque ? ', fader en bas et CUE 🎧 allumé' : ''}.`;
   if (vn.p <= .15){
     if (l.set.aides.decal && S.decal != null && Math.abs(S.decal) <= ENC_OK) return `« ${nom} » est calé : monte son fader sur une phrase.`;
     return l.set.casque ? `Cale « ${nom} » au casque (tempo, puis molette), puis monte son fader.` : `Cale « ${nom} » (tempo, puis molette), puis monte son fader sur une phrase.`;
@@ -403,7 +404,7 @@ function encAutomate(S, dt){
 /* ---------- La piste du set ----------
    Chaque platine montre les parties de son morceau, placées selon sa vraie position et sa vitesse : quand les tempos
    diffèrent, les deux couloirs ne défilent pas à la même vitesse. Les phrases sont celles du morceau en cours. Un morceau
-   chargé mais pas lancé est dessiné en pointillé là où il tomberait si on le lançait maintenant. */
+   chargé mais pas lancé est dessiné en pâle (lot 94 ; avant : en pointillé) là où il tomberait si on le lançait maintenant. */
 function encDessine(g, w, h, hitX, ppb, yA, yB, H){
   const l = LESSONS[li], A = l.set.aides, S = run && run.set, sp = S ? S.sp : encSpecs(l), Y = { A: yA, B: yB };
   let km = 'A', xm = ENC_FORMES[sp[0].forme].drop, perM = 60 / sp[0].bpm, off = encPhrase(sp[0]);
@@ -452,7 +453,7 @@ function encTexte(S, p){
     case 'basses': return [`Deux basses en même temps pendant ${Math.round(q.temps)} temps, entre « ${a} » et « ${b} ».`, 'Coupe les basses du morceau qui entre (LOW à gauche) tant que l’autre a les siennes.'];
     case 'volume': return [q.seul ? `Le son de « ${q.nom} » a baissé pendant ${Math.round(q.temps)} temps.` : `Le son a baissé pendant ${Math.round(q.temps)} temps, entre « ${a} » et « ${b} ».`, 'Monte le morceau qui entre avant de baisser celui qui sort.'];
     case 'blanc': return [`La musique s’est arrêtée après « ${q.nom || a} ».`, 'Lance le morceau suivant avant la fin de celui qui joue : regarde où finit son outro sur la piste.'];
-    case 'entree': return [`« ${b} » n’est pas parti au bon moment (${q.d} temps ${q.sens}) : son drop doit tomber pile à la fin de « ${a} ».`, l.set.aides.phrases ? 'Lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue : regarde où il tomberait, en pointillé sur la piste. Attention aux intros courtes et aux breaks.' : 'Compte les mesures : lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue (une intro courte part plus tard).'];
+    case 'entree': return [`« ${b} » n’est pas parti au bon moment (${q.d} temps ${q.sens}) : son drop doit tomber pile à la fin de « ${a} ».`, l.set.aides.phrases ? 'Lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue : regarde où il tomberait, en pâle sur la piste. Attention aux intros courtes et aux breaks.' : 'Compte les mesures : lance le morceau suivant pour que son drop tombe pile à la fin de celui qui joue (une intro courte part plus tard).'];
     case 'swap': return [`Les basses sont passées de « ${a} » à « ${b} » ${q.d} temps à côté d’une phrase.`, 'Échange les basses au début d’une phrase.'];
     case 'consigne': return [`Entre « ${a} » et « ${b} », il fallait ${ENC_TECH[q.tech]}.`, ENC_TECH_COMMENT[q.tech]];
     case 'casque': return [`« ${b} » est entré sans avoir été écouté au casque.`, 'Allume CUE 🎧 du morceau qui entre, et cale-le avant de monter son fader.'];

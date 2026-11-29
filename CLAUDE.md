@@ -32,7 +32,16 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
-- **Lot 94 « La table moderne » : EN COURS (28 nov. 2026, « Oui, lance le lot »)**. Sa demande : « Je suis toujours pas
+- **Lot 94 « La table moderne » : FAIT, NON PUBLIÉ (28-29 nov. 2026, « Oui, lance le lot »)**. Planche envoyée : « bcp
+  mieux ». **Gardien (29 nov.) : feu rouge, 1052 tests sur 1052** : trois phrases parlaient encore de B « en pointillé »
+  (chapitre 3 niveau 1 « Comment faire ? », bulle de Vini et conseil après une entrée ratée au chapitre 7) → « pâle », en
+  français et en anglais. Ses remarques non bloquantes corrigées aussi : la forme d'onde dessinée un point tous les 2 px avec
+  des tableaux gardés (un PC très lent tombait à 32 images/s), calculée au chargement d'un morceau du set (`encCharge`), une
+  pastille ne passe plus sous la ligne MAINTENANT (téléphone : « CORPS »), ligne 47 de `tests/CHECKLIST-FLX4.md`. Laissées :
+  au chapitre 5, B pas encore lancé est dessiné au tempo de A (l'écart se voit une fois lancé) ; « Morceau 1 sur 3 » en
+  français en anglais (déjà en ligne) ; les images du site (`img/demo-apercu.jpg`, captures de la présentation, vidéo de
+  l'accueil) montrent encore l'ancienne table, à refaire plus tard. **Attend : son accord pour publier.**
+  Historique : EN COURS le 28 nov. Sa demande : « Je suis toujours pas
   convaincu par cette partie-là du site visuellement, je trouve que ça fait trop simple et cheap, j'aimerais un truc un peu
   plus moderne, agréable à regarder » (capture du chapitre 3 : la piste et la table). Trois maquettes (dossier principal,
   `captures/maquette-piste-table/`, hors Git) : 1 « Logiciel DJ », 2 « Appli épurée », 3 « Matériel argent » ; **il a choisi

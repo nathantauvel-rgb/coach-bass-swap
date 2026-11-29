@@ -36,7 +36,7 @@ const FULL = ['k', 'b', 'h', 'c', 'cl'], CH3_INIT = { faderA: 1, faderB: 0, lowA
 // la note tombe dès le geste. Le break a été resserré (break, 16 temps de A, puis son outro) pour garder le piège.
 const CH3_LESSONS = [
   { kind: 'shortintro', wave: true, title: 'L\'intro courte', goal: 'Lance B pour que son drop tombe pile quand A s\'arrête.',
-    how: 'B n\'a que 16 temps d\'intro : lance-le quand son drop en pointillé s\'aligne sur la fin de A.',
+    how: 'B n\'a que 16 temps d\'intro : lance-le quand son drop pâle s\'aligne sur la fin de A.',
     show: ['gPlay'], autoLaunch: false, init: CH3_INIT, user: [], start: 16, end: 44,
     A: [[0, 16, FULL], [16, 48, ['k', 'b', 'h']]], aEnd: 48, B: [[0, 16, ['k', 'h']], [16, 80, FULL]], bIntro: 16, bLoop: [16, 80], launchBeat: 32,
     targets: [[32, 'LANCE B', 'B']], caps: [[16, 'A entre dans son outro'], [32, 'B lancé : 16 temps avant la fin de A'], [38, 'Son drop tombera pile à la fin de A']] },

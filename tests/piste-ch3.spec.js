@@ -37,7 +37,7 @@ test.describe('Piste du chapitre 3', () => {
     await expect(page.locator('#hint')).not.toContainText('forme');
     await page.locator('#startBtn').click();
     await page.waitForFunction(() => run && beatNow() >= 20, null, { timeout: 60000 });
-    // B pas encore lancé : il est dessiné en pointillé là où il tomberait, sans repère du bon moment
+    // B pas encore lancé : il est dessiné pâle (lot 94 ; avant : en pointillé) là où il tomberait, sans repère du bon moment
     expect(await page.evaluate(() => run.launch)).toBe(null);
     await page.evaluate(() => stopRun());
     expect(await page.evaluate(() => [...document.querySelectorAll('.chap, #chapBtn, .chapters *')].some(e => /Formes d'onde/.test(e.textContent)))).toBe(false);
@@ -46,7 +46,7 @@ test.describe('Piste du chapitre 3', () => {
   // Lot 71 : sur téléphone (piste de 190 px), « B si tu le lances maintenant » était écrit sous le bas de la piste, et
   // « Drop » ne tenait pas sur un écran de 360 px
   for (const [nom, vp, dessous] of [['ordinateur', { width: 1366, height: 768 }, true], ['téléphone de 390 px', { width: 390, height: 844 }, false], ['téléphone de 360 px', { width: 360, height: 780 }, false]])
-    test(`${nom} : les textes de B en pointillé restent dans la piste`, async ({ page }) => {
+    test(`${nom} : les textes de B pas encore lancé restent dans la piste`, async ({ page }) => {
       test.setTimeout(90000);
       await page.setViewportSize(vp);
       const erreurs = await ouvrir(page, { stockage: CH3 });
