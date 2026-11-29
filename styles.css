@@ -4586,8 +4586,8 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .ct-choix-vt:focus-visible{outline-offset:2px}
 .ct-choix-vt .ct-choix-txt b{font-size:16.5px}
 .ct-choix-vt.ct-choisie{background:var(--vt-panneau);border-color:var(--vt-trait)}
-.ct-choix-vt.ct-avec-photo{padding:12px 14px 12px 12px;gap:14px}
-.ct-choix-vt .ct-photo{width:150px}
+.ct-choix-vt.ct-avec-photo{padding:12px 14px 12px 12px;gap:12px}
+.ct-choix-vt .ct-photo{width:132px}
 .ct-choix-vt .ct-pastille{font-size:13.5px}
 .ct-choix-vt .ct-change{font-size:0;padding:0;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center}
 .ct-choix-vt .ct-change::after{content:"";width:9px;height:9px;border-right:2.6px solid var(--fg);border-top:2.6px solid var(--fg);transform:translateX(-2px) rotate(45deg);border-radius:1px}
