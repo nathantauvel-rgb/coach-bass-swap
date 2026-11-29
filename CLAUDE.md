@@ -53,9 +53,20 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   (pastille au lieu de `#ppStatut` pour une table reconnue ou à régler), `vitrine.spec.js` (`label[for="vtChoixTable"]`, largeur du
   bouton sur téléphone). Copie `Documents\coach-dj-lot97`, branche `lot-97-choix-table` depuis `49cd3dc` (= `origin/main`, lot 96
   compris) ; serveur `coach-dj-lot97` (port 8970), tests `DJ_PORT=8971` ; captures `captures/lot97/` (`captures.js`, port 8972,
-  `planche.js`). **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
+  `planche.js`). **Gardien 1 : feu rouge** (1071 sur 1071) : sur téléphone la barre des onglets disparaissait après la
+  fenêtre (`role="dialog"` était sur le panneau, pas sur le fond qui prend `hidden` : règle du lot 90) et les pastilles longues
+  (« Son mode MIDI, puis 30 secondes de réglage ») sortaient de la carte → corrigés ; en plus, le retour du navigateur / du
+  téléphone ferme seulement la fenêtre (`ctOuvre` pose une étape `ctFenetre` dans l'historique, `ctFerme` la retire ; avant, il
+  ramenait à la page d'accueil ou quittait le site). `origin/main` = `e5eeabc` (note du lot 96 publié) fusionné. **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
   Wikimedia Commons, ou lui) ; il suffira de les poser dans `img/tables/` et de les ajouter à `CT_PHOTOS`.
-- **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : « quand j'appuie sur C'est parti et que je
+- **Lot 96 « Le retour à la page » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `49cd3dc` puis cette note = `origin/main`).
+  Second gardien avant : feu orange, aucun blocage, 1064 tests sur 1064. **Production vérifiée** en 1366 × 768, français et
+  `&lang=en` (djingood.fr/?accueil=page) : « C'est parti » / « Let's go », puis la flèche du haut → la page ; « C'est parti »,
+  une réponse, puis la flèche du navigateur → la page, adresse inchangée, aucune erreur. Journal Notion : pas d'accès dans
+  cette session (Notion demande une autorisation par /mcp). **Reste, par lui** : essayer le geste retour sur un vrai téléphone
+  (Android et iPhone). À savoir : avant le plan, revenir à la page efface les réponses déjà données (après le plan, elles
+  restent). Ci-dessous, l'entrée d'avant la publication.
+- **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026).** Sa demande : « quand j'appuie sur C'est parti et que je
   veux faire la flèche pour revenir en arrière, ça ne me remet pas sur la landing page ». Reproduit sur djingood.fr : la flèche
   du navigateur quittait le site (« C'est parti » ne posait rien dans l'historique) et la flèche des questions ramenait au
   bonjour de Vini (`salut`), que la page remplace. Corrigé : `vitrinePart` pose **une seule** étape dans l'historique (même
