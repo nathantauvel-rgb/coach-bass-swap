@@ -53,8 +53,9 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   - **« Ta table est reconnue ? »** : un menu (`#vtModele`) = `PP_LISTE` des Premiers pas rangée par marque + « Une autre
     table » ; la réponse en quelques mots (titre de `ppStatutDe` + icône `PP_ST_IC`) ; comptée une fois (`page-accueil-table`,
     avec `table`) ; « C'est parti » coche ensuite cette table dans les Premiers pas (`pp.rep.table` / `modele`).
-  - **« Écoute la différence »** (à la place de l'onde décorative et des repères 1-2-3) : `img/vitrine/ecoute-a.mp3` (les 16
-    derniers temps de « Luxury Life ») et `ecoute-b.mp3` (les 16 premiers de « Fashion Diva House »), mélangés par la page
+  - **« Écoute la différence »** (à la place de l'onde décorative et des repères 1-2-3) : `musique/vitrine-ecoute-a.mp3` (les
+    16 derniers temps de « Luxury Life ») et `vitrine-ecoute-b.mp3` (les 16 premiers de « Fashion Diva House » ; refaits par
+    `node tests/video-vitrine.js ecoute`), mélangés par la page
     (Web Audio) : ratée = B un tiers de temps en retard, deux basses ; réussie = B calé au temps 4, LOW de B coupé, swap au
     temps 12, A sort au temps 16. Piste dessinée avec `pisteOnde` / `pistePastille` du jeu (pastille DÉCALÉ / CALÉ, SWAP,
     MAINTENANT) ; Vini écoute, puis grimace ou saute ; comptée une fois (`page-accueil-ecoute`, avec `version`).
@@ -66,7 +67,15 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
     pour le bouton et Vini ; la table de Vini de la fin en graphite (variables `--ps-*` redéfinies dans `.vt-fin`, platine B
     bleue au lieu de violette).
   - Anglais : bloc « Lot 83 » de `js/anglais.js` complété. `STATISTIQUES.md` : les deux nouvelles étapes.
-  - Tests : `tests/vitrine.spec.js` mis à jour + bloc « Page d'accueil refaite (lot 95) » (8 tests) : 27 sur 27.
+  - Tests : `tests/vitrine.spec.js` mis à jour + bloc « Page d'accueil refaite (lot 95) » (9 tests). **Suite complète 1061 sur
+    1061** (`DJ_PORT=8961`, un quart à la fois : deux suites en parallèle avaient été tuées faute de mémoire). **Gardien : feu
+    orange, aucun blocage** ; ses remarques corrigées (`git log`) : extraits rangés dans `musique/` et refaits par
+    `node tests/video-vitrine.js ecoute`, lecteur de son suspendu quand la page se ferme, couleurs « vidéo » des mp4
+    (`--reencode`), en « moins d'animations » un clic sur une étape lance sa vidéo ; `tests/vitrine.spec.js` 28 sur 28, anglais
+    29 sur 29. Laissé : la vidéo anglaise fait 1120 × 874 (rognée de quelques pixels) ; « Regarde d'abord » et « Arrêter » se
+    voient dans la vidéo ; `table-choisie` montera un peu dans le groupe « page » (la table choisie sur la page est déjà cochée
+    chez Vini) : à garder en tête en lisant le test moitié / moitié. **Attend : son accord pour publier.** Après : vérifier la
+    production en 1366 × 768 (`?accueil=page`, puis `&lang=en`) et sur un vrai téléphone (vidéo et son des deux boutons).
 - **Lot 94 « La table moderne » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `origin/main` avait reçu entre-temps l'anglais de
   Ma table (`32ecec1`, autre session) : fusionné (`e6acce3`, conflit CLAUDE.md seulement, les deux entrées gardées), tests
   anglais / lot 94 / Ma table / chapitre 3 : 61 sur 61 ; `e6acce3` puis cette note = `origin/main`). **Production vérifiée** en

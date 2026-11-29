@@ -2,17 +2,20 @@
 // Rien n'est tourné à la caméra : un « joueur parfait » joue le niveau comme le site le ferait lui-même (ses courbes idéales
 // `ideal()`), l'horloge est tenue (le temps du jeu suit la vidéo, les animations avancent d'une image à chaque image), le son
 // est coupé. Méthode reprise de la fabrique des vidéos TikTok (marketing/video/fabrique/captures.js, hors Git).
-// Usage : node tests/video-vitrine.js [jeu|table|tout] [en] [--essai]
+// Usage : node tests/video-vitrine.js [jeu|table|tout|ecoute] [en] [--essai] [--reencode]
 //   jeu   → jeu.mp4 (le premier écran : le swap des basses, la piste et la table, puis la carte « Parfait »), piste.mp4 (la piste
 //           de près) et note.mp4 (la carte de résultat de près), chacune avec son image d'attente .jpg
 //   table → table.mp4 (les Premiers pas : la DDJ-FLX4 branchée, on bouge le fader de gauche, le dessin suit)
 //   en    → les mêmes, le site en anglais, dans img/vitrine/en/
 //   --essai → quelques images entières dans captures/lot95/essai/, pour régler le cadrage
+//   --reencode → refait seulement les mp4 à partir des images déjà filmées (captures/lot95/video[-en]/)
+//   ecoute → musique/vitrine-ecoute-a.mp3 (les 16 derniers temps de niv-luxury-a) et vitrine-ecoute-b.mp3 (les 16 premiers de
+//            niv-diva-b1), pour « Écoute la différence » (124 BPM : les extraits de musique/ sont coupés pile sur un temps)
 // Demande ffmpeg (installé avec winget). Le serveur de test est lancé tout seul sur un port libre.
 const { chromium } = require('@playwright/test'), path = require('path'), fs = require('fs'), net = require('net');
 const { spawn, execFileSync } = require('child_process');
 const ARGS = process.argv.slice(2), EN = ARGS.includes('en'), ESSAI = ARGS.includes('--essai');
-const QUOI = ARGS.find(a => ['jeu', 'table', 'tout'].includes(a)) || 'tout';
+const QUOI = ARGS.find(a => ['jeu', 'table', 'tout', 'ecoute'].includes(a)) || 'tout', REENC = ARGS.includes('--reencode');
 const RACINE = path.join(__dirname, '..'), OUT = path.join(RACINE, 'img', 'vitrine', EN ? 'en' : '');
 const TRAV = path.join(RACINE, 'captures', 'lot95', 'video' + (EN ? '-en' : '')), ESSAIS = path.join(RACINE, 'captures', 'lot95', 'essai');
 const FPS = 30, DSF = 2;
@@ -28,7 +31,7 @@ const STOCK = { 'umami.disabled': '1', 'coach-guide-vu': '1', 'coach-fiches': S(
 function encoder(dos, nom, w, poster){
   const sortie = path.join(OUT, nom + '.mp4');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', path.join(dos, '%04d.jpg'),
-    '-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', sortie]);
+    '-vf', `scale=${w}:-2:flags=lanczos:out_range=tv,format=yuv420p`, '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', sortie]);
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(dos, String(poster).padStart(4, '0') + '.jpg'), '-vf', `scale=${w}:-2:flags=lanczos`, '-q:v', '4', path.join(OUT, nom + '.jpg')]);
   console.log(path.relative(RACINE, sortie), (fs.statSync(sortie).size / 1024).toFixed(0) + ' Ko');
 }
@@ -186,8 +189,30 @@ async function filmeTable(nav, base){
   if (!ESSAI) encoder(dos, 'table', 960, N - 6);   // l'image d'attente : « Ta table répond ! », la bulle écrite
 }
 
+// Les deux extraits d'« Écoute la différence » : 16 temps chacun, avec 4 ms de fondu aux bouts (pas de clic)
+function ecoute(){
+  const T = 60 / 124, D = (16 * T).toFixed(6), fin = (16 * T - .004).toFixed(6), M = path.join(RACINE, 'musique');
+  for (const [src, debut, nom] of [['niv-luxury-a', 120 * T, 'vitrine-ecoute-a'], ['niv-diva-b1', 0, 'vitrine-ecoute-b']]){
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(M, src + '.mp3'), '-af', `atrim=start=${debut.toFixed(6)}:duration=${D},asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st=${fin}:d=0.004`,
+      '-c:a', 'libmp3lame', '-b:a', '128k', path.join(M, nom + '.mp3')]);
+    console.log('musique/' + nom + '.mp3');
+  }
+}
+// Refait les mp4 depuis les images déjà filmées (mêmes images d'attente que le film)
+function reencode(){
+  const j = JSON.parse(fs.readFileSync(path.join(OUT, 'jeu.json'), 'utf8')), swap = Math.round(j.swap * FPS);
+  const n = d => fs.readdirSync(path.join(TRAV, d)).filter(f => f.endsWith('.jpg')).length;
+  encoder(path.join(TRAV, 'jeu'), 'jeu', 1120, swap + Math.round(FPS * .4));
+  encoder(path.join(TRAV, 'piste'), 'piste', 960, Math.max(0, swap - Math.round(FPS * 1.5)));
+  encoder(path.join(TRAV, 'note'), 'note', 960, Math.min(n('note') - 1, Math.round(FPS * 1.2)));
+  encoder(path.join(TRAV, 'table'), 'table', 960, n('table') - 6);
+}
+
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); if (ESSAI) vider(ESSAIS);
+  if (QUOI === 'ecoute'){ ecoute(); return; }
+  fs.mkdirSync(OUT, { recursive: true });
+  if (REENC){ reencode(); return; }
+  if (ESSAI) vider(ESSAIS);
   let port = 0; for (let q = 8960 + Math.floor(Math.random() * 30); q < 9060; q++) if (await libre(q)){ port = q; break; }
   const srv = spawn(process.execPath, [path.join(__dirname, 'serveur.js'), '--tests'], { stdio: 'ignore', env: Object.assign({}, process.env, { DJ_PORT: String(port) }) });
   await new Promise(r => setTimeout(r, 900));

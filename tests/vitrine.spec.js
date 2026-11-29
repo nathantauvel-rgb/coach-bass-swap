@@ -324,6 +324,8 @@ test.describe('Page d\'accueil refaite (lot 95)', () => {
     await page.waitForFunction(() => vtEc.jeu === true, null, { timeout: 15000 });
     await page.evaluate(() => vitrinePart());
     expect(await page.evaluate(() => [vtEc.jeu, vtEc.sons])).toEqual([false, null]);
+    // gardien : le lecteur de son de la page est mis en pause pendant le jeu
+    await page.waitForFunction(() => vtEc.ac.state === 'suspended');
     expect(erreurs).toEqual([]);
   });
 
@@ -358,6 +360,22 @@ test.describe('Page d\'accueil refaite (lot 95)', () => {
     await expect(page.locator('#vtEt2')).toBeFocused();
   });
 
+  test('moins d\'animations : les étapes ne partent pas toutes seules, un clic lance la vidéo choisie (gardien)', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce', locale: 'fr-FR' });
+    const page = await ctx.newPage();
+    await ouvrir(page, { onglet: '', stockage: PAGE, avant: `window.__lus = []; HTMLMediaElement.prototype.play = function(){ window.__lus.push(this.id); return Promise.resolve(); };` });
+    await page.locator('.vt-comment').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => window.__lus)).toEqual([]);
+    await page.locator('#vtEt2').click();
+    expect(await page.evaluate(() => window.__lus)).toEqual(['vtEtVideo']);
+    // la vidéo finie, l'étape suivante se montre sans partir
+    await page.evaluate(() => $('vtEtVideo').dispatchEvent(new Event('ended')));
+    await expect(page.locator('#vtEt3')).toHaveAttribute('aria-selected', 'true');
+    expect(await page.evaluate(() => window.__lus)).toEqual(['vtEtVideo']);
+    await ctx.close();
+  });
+
   test('Vini saute de joie quand le swap tombe dans la vidéo du jeu', async ({ page }) => {
     await ouvrir(page, { onglet: '', stockage: PAGE });
     await expect(page.locator('#vtViniHeros')).not.toHaveClass(/vn-parfait/);
@@ -387,7 +405,7 @@ test.describe('Page d\'accueil refaite (lot 95)', () => {
     const manque = await page.evaluate(async () => {
       const f = [];
       for (const d of ['img/vitrine/', 'img/vitrine/en/']) for (const n of ['jeu', 'table', 'piste', 'note']) f.push(d + n + '.mp4', d + n + '.jpg');
-      f.push('img/vitrine/ecoute-a.mp3', 'img/vitrine/ecoute-b.mp3');
+      f.push('musique/vitrine-ecoute-a.mp3', 'musique/vitrine-ecoute-b.mp3');
       const r = await Promise.all(f.map(u => fetch(u, { method: 'HEAD' }).then(x => x.ok ? null : u)));
       return r.filter(Boolean);
     });

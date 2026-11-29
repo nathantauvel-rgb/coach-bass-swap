@@ -86,8 +86,9 @@ $('vtModele').addEventListener('change', () => {
 });
 
 /* ---------- Écoute la différence ----------
-   Deux extraits des morceaux du site (img/vitrine/ecoute-a.mp3 : les 16 derniers temps de « Luxury Life » ; ecoute-b.mp3 : les
-   16 premiers de « Fashion Diva House », avec ses basses ; 124 BPM, coupés pile sur un temps), mélangés ici :
+   Deux extraits des morceaux du site (musique/vitrine-ecoute-a.mp3 : les 16 derniers temps de « Luxury Life » ;
+   vitrine-ecoute-b.mp3 : les 16 premiers de « Fashion Diva House », avec ses basses ; 124 BPM, coupés pile sur un temps par
+   `node tests/video-vitrine.js ecoute`), mélangés ici :
    - ratée : B part un tiers de temps en retard (les grosses caisses galopent), les deux basses ensemble, A coupé net ;
    - réussie : B part pile sur le temps 4, LOW de B coupé, les basses échangées au temps 12 (le swap), A sort au temps 16.
    La piste est dessinée comme celle du jeu (pisteOnde, js/piste.js) : A en haut, B en bas, la grille des temps, MAINTENANT. */
@@ -96,7 +97,7 @@ const vtEc = { a: null, b: null, charge: null, ac: null, sons: null, t0: 0, v: '
 function vtEcouteCharge(){
   if (vtEc.charge) return vtEc.charge;
   const un = f => fetch(f).then(r => { if (!r.ok) throw quiet('ecoute ' + r.status); return r.arrayBuffer(); }).then(vraiDecode);
-  vtEc.charge = Promise.all([un('img/vitrine/ecoute-a.mp3'), un('img/vitrine/ecoute-b.mp3')])
+  vtEc.charge = Promise.all([un('musique/vitrine-ecoute-a.mp3'), un('musique/vitrine-ecoute-b.mp3')])
     .then(([a, b]) => { vtEc.a = a; vtEc.b = b; vtEcouteDessine(); })
     .catch(e => { vtEc.charge = null; throw e; });
   vtEc.charge.catch(() => {});
@@ -206,18 +207,18 @@ addEventListener('resize', () => { if (!$('vitrine').hidden && !vtEc.jeu) vtEcou
 /* ---------- Comment ça marche : trois vidéos qui s'enchaînent (un clic en choisit une) ---------- */
 const VT_ETAPES = ['vtEt1', 'vtEt2', 'vtEt3'];
 let vtEt = 0, vtEtVu = false;
-function vtEtMontre(i, jouer){
+function vtEtMontre(i, jouer, clic){
   vtEt = i;
   VT_ETAPES.forEach((id, k) => { $(id).setAttribute('aria-selected', String(k === i)); $(id).tabIndex = k === i ? 0 : -1; $(id).querySelector('.vt-avance').style.width = '0'; });
   const b = $(VT_ETAPES[i]), vid = $('vtEtVideo'), nom = b.dataset.media;
   if (vid.dataset.media !== nom){ vid.dataset.media = nom; vid.poster = vtMedia(nom, '.jpg'); vid.src = vtMedia(nom, '.mp4'); }
   vid.setAttribute('aria-label', b.querySelector('span').textContent);
-  if (jouer && !REDUCED){ try { vid.currentTime = 0; } catch (e) {} const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
+  if (jouer && (!REDUCED || clic)){ try { vid.currentTime = 0; } catch (e) {} const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
 }
 VT_ETAPES.forEach((id, k) => {
-  $(id).addEventListener('click', () => vtEtMontre(k, true));
+  $(id).addEventListener('click', () => vtEtMontre(k, true, true));   // moins d'animations : la vidéo ne part que sur ce clic
   $(id).addEventListener('keydown', e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!d) return; e.preventDefault(); const n = (k + d + 3) % 3; vtEtMontre(n, true); $(VT_ETAPES[n]).focus(); });
+    if (!d) return; e.preventDefault(); const n = (k + d + 3) % 3; vtEtMontre(n, true, true); $(VT_ETAPES[n]).focus(); });
 });
 $('vtEtVideo').addEventListener('timeupdate', () => { const v = $('vtEtVideo'); if (v.duration > 0) $(VT_ETAPES[vtEt]).querySelector('.vt-avance').style.width = Math.min(100, v.currentTime / v.duration * 100) + '%'; });
 $('vtEtVideo').addEventListener('ended', () => vtEtMontre((vtEt + 1) % 3, true));
@@ -279,6 +280,7 @@ function vitrineFerme(){
   v.hidden = true; document.documentElement.classList.remove('vitrine-open');
   for (const id of ['vtVideo', 'vtEtVideo']){ try { $(id).pause(); } catch (e) {} }
   vtEcouteStop(false);
+  if (vtEc.ac && vtEc.ac.state === 'running' && vtEc.ac.suspend) vtEc.ac.suspend().catch(() => {});   // gardien : pas de lecteur de son en plus pendant le jeu
   if (vitrineObs){ vitrineObs.disconnect(); vitrineObs = null; }
   if (vtVues){ vtVues.disconnect(); vtVues = null; }
 }
