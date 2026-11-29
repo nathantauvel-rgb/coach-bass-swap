@@ -32,7 +32,14 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
-- **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : « quand j'appuie sur C'est parti et que je
+- **Lot 96 « Le retour à la page » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `49cd3dc` puis cette note = `origin/main`).
+  Second gardien avant : feu orange, aucun blocage, 1064 tests sur 1064. **Production vérifiée** en 1366 × 768, français et
+  `&lang=en` (djingood.fr/?accueil=page) : « C'est parti » / « Let's go », puis la flèche du haut → la page ; « C'est parti »,
+  une réponse, puis la flèche du navigateur → la page, adresse inchangée, aucune erreur. Journal Notion : pas d'accès dans
+  cette session (Notion demande une autorisation par /mcp). **Reste, par lui** : essayer le geste retour sur un vrai téléphone
+  (Android et iPhone). À savoir : avant le plan, revenir à la page efface les réponses déjà données (après le plan, elles
+  restent). Ci-dessous, l'entrée d'avant la publication.
+- **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026).** Sa demande : « quand j'appuie sur C'est parti et que je
   veux faire la flèche pour revenir en arrière, ça ne me remet pas sur la landing page ». Reproduit sur djingood.fr : la flèche
   du navigateur quittait le site (« C'est parti » ne posait rien dans l'historique) et la flèche des questions ramenait au
   bonjour de Vini (`salut`), que la page remplace. Corrigé : `vitrinePart` pose **une seule** étape dans l'historique (même
