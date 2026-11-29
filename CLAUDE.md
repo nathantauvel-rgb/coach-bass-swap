@@ -32,6 +32,29 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 97 « Choisis ta table » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : le menu déroulant de Windows qui s'ouvre sur
+  « Choisis ta table » (Premiers pas `#ppModele`, page d'accueil `#vtModele`) « ressemble à rien, ça donne pas envie ». Maquette
+  `captures/maquette-choix-table/` du dossier principal : v1 (un dessin par table) refusée (« je veux pas que tu me fasses une
+  table pour chaque choix »), v2 validée (« Oui, lance le lot »). Fait : nouveau fichier `js/choix-table.js`, chargé **avant**
+  `premiers.js` (rien ne s'y exécute au chargement ; PP_LISTE lue au premier bouton posé). `ctBouton(sel, { id, cls, sous, cache,
+  apresAutre })` pose un bouton à la place du menu ; le `<select>` reste dans la page, caché (`.ct-cache`, `aria-hidden`,
+  `tabIndex = -1`) et garde la réponse : la fenêtre change sa valeur et déclenche son `change`, donc Vini, ppMaj, les stats et les
+  tests marchent comme avant (`selectOption('#ppModele', …)` aussi). La fenêtre `#ctFond` (une seule, faite à la 1re ouverture) :
+  recherche `#ctCherche` (sans majuscules / tirets / espaces, Entrée = la 1re trouvée), marques `#ctMarques` (« Toutes » + les
+  marques, plus courantes d'abord : `CT_MARQUES`), une carte de texte par table (`CT_ORDRE` : tables de débutant d'abord), « Une
+  autre table » en pointillé ; Échap, clic à côté, flèche du navigateur ferment ; Tab reste dedans ; sur téléphone elle monte du
+  bas, 2 colonnes, sans clavier qui surgit. Table choisie : sa photo (`CT_PHOTOS`, **seulement la FLX4** : `img/tables/flx4.webp`,
+  sa propre table tirée de `Desktop\Rushes TikTok\flx_tameimpala.mov`, détourée par `captures/maquette-choix-table/detoure.js` du
+  dossier principal), sinon le petit dessin d'une table ; marque, nom court (`ctCourt`), pastille de ppStatutDe, « Changer ». La
+  carte `#ppStatut` n'est plus montrée que si elle dit quoi faire (`ppStatutUtile` : mode MIDI, pas compatible, tout-en-un, une
+  autre table). Page d'accueil : `#vtChoixTable`, nommé par `aria-labelledby="vtTableT vtChoixTable"` (le `<label>` pointe sur
+  lui), `#vtStatut` gardé hors de la vue pour les lecteurs d'écran. Anglais : bloc « Lot 97 » de `js/anglais.js` ; marques et noms
+  courts gardés tels quels par `ctListe` (enPareil). Tests : `tests/choix-table.spec.js` (6) ; mis à jour : `table-debut.spec.js`
+  (pastille au lieu de `#ppStatut` pour une table reconnue ou à régler), `vitrine.spec.js` (`label[for="vtChoixTable"]`, largeur du
+  bouton sur téléphone). Copie `Documents\coach-dj-lot97`, branche `lot-97-choix-table` depuis `49cd3dc` (= `origin/main`, lot 96
+  compris) ; serveur `coach-dj-lot97` (port 8970), tests `DJ_PORT=8971` ; captures `captures/lot97/` (`captures.js`, port 8972,
+  `planche.js`). **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
+  Wikimedia Commons, ou lui) ; il suffira de les poser dans `img/tables/` et de les ajouter à `CT_PHOTOS`.
 - **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : « quand j'appuie sur C'est parti et que je
   veux faire la flèche pour revenir en arrière, ça ne me remet pas sur la landing page ». Reproduit sur djingood.fr : la flèche
   du navigateur quittait le site (« C'est parti » ne posait rien dans l'historique) et la flèche des questions ramenait au
@@ -3783,7 +3806,7 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   la même portée** (scripts classiques, pas des modules) et **l'ordre de chargement compte** :
   `erreurs` (bandeau d'erreur) → `langue` (français ou anglais, `tr()`, lots 53 et 80) → `anglais` (le dictionnaire anglais, chargé seulement en anglais) → `stats` (statistiques Umami, lot 46) → `pro-pret` (l’interrupteur de Pro, `PRO_PRET`, lot 68 ; aussi lu par `presentation.html`) → `morceaux` (outils communs `$`, `SR`, moteur de production, Workers) →
   `audio` → `platines` (position, tempo, molette, CUE, hot cues, boucles, casque) → `vrais` (vraie musique) → `sons` (sons du jeu) → `controles` → `commandes` (table complète à l'écran) → `combos` (chapitre 4) → `calage` (chapitre 5) → `hotcues` (chapitre 6, lot 41) → `set` (chapitre 7 « Le set », lot 44) → `niveaux` (niveaux, progression, partie, notation) → `piste` → `expert` (Mode Expert) → `tables` (fiches des tables reconnues) → `midi` →
-  `placement` → `entrainement` → `rekordbox` → `guide` → `objectif` (objectif du jour) → `quiz` (quiz et badges) → `parcours` (accueil, les trois parcours) → `vini` (la mascotte) → `premiers` (Premiers pas) → `quetes` (quêtes du jour) → `comprendre` (leçons sans table, lot 48) → `tutos` (l'onglet « Tutos », lot 56) →
+  `placement` → `entrainement` → `rekordbox` → `guide` → `objectif` (objectif du jour) → `quiz` (quiz et badges) → `parcours` (accueil, les trois parcours) → `vini` (la mascotte) → `choix-table` (la fenêtre « Choisis ta table », lot 97) → `premiers` (Premiers pas) → `quetes` (quêtes du jour) → `comprendre` (leçons sans table, lot 48) → `tutos` (l'onglet « Tutos », lot 56) →
   `table` (page « Ma table ») → `reglage` (régler une autre table pas à pas) → `verif` (vérifier ma table pas à pas) → `avis` (avis des testeurs, rapport) → `mails` (les mails de Vini, lot 54) → `compte` (se connecter avec Google) → `entete` (le menu de l’en-tête : son, langue, « Mon avis », guide, lot 90) → `pro` (DJingood Pro, lot 59) →
   `vitrine` (la page d'accueil du test moitié / moitié, lot 83) → `demarrage` (démarrage et onglets).
   Conséquences : un nom déclaré dans un fichier existe dans tous les autres (chercher avant de nommer) ;

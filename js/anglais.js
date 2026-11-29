@@ -3190,4 +3190,17 @@ enDe({
 });
 /* ---------- Lot 92 : fin ---------- */
 
+/* ---------- Lot 97 : début (« Choisis ta table » : la fenêtre et la table choisie) ---------- */
+// les marques et les noms courts des tables (« DDJ-FLX4 », « Inpulse 200 MK2 ») sont gardés tels quels par choix-table.js
+enDe({
+  'Si tu ne peux pas la brancher maintenant': "If you can't plug it in right now",
+  'Cherche : FLX4, Inpulse, Mixtrack…': 'Search: FLX4, Inpulse, Mixtrack…',
+  'Cherche ta table': 'Search for your controller',
+  'Les marques': 'Brands',
+  'Pas dans la liste': 'Not in the list',
+  'Pas dans la liste ?': 'Not in the list?',
+  'Changer': 'Change'
+});
+/* ---------- Lot 97 : fin ---------- */
+
 trPage();

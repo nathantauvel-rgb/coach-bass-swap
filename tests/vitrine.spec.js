@@ -212,7 +212,7 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await expect(page.locator('.vt-ecoute h2')).toHaveText('Hear the difference');
     await expect(page.locator('#vtRate')).toHaveText('Botched transition');
     await expect(page.locator('#vtBien')).toHaveText('Clean transition');
-    await expect(page.locator('label[for="vtModele"]')).toHaveText('Is your controller recognized?');
+    await expect(page.locator('label[for="vtChoixTable"]')).toHaveText('Is your controller recognized?');
     await expect(page.locator('#vtGo4')).toHaveText('Start for free');
     await expect(page.locator('.vt-etape span').first()).toHaveText('Plug in your controller');
     await expect(page.locator('.vt-etapes')).toHaveAttribute('aria-label', 'How it works');
@@ -300,7 +300,7 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await expect(page.locator('#vtColle')).toHaveClass(/vt-vu/);
     // aucune ligne ne dépasse sur le côté (la liste des tables non plus)
     expect(await page.locator('#vitrine').evaluate(v => v.scrollWidth <= v.clientWidth)).toBe(true);
-    const sel = await page.locator('#vtModele').boundingBox();
+    const sel = await page.locator('#vtChoixTable').boundingBox();   // lot 97 : le bouton qui remplace le menu
     expect(sel.x + sel.width).toBeLessThanOrEqual(390 - 16);
     await page.locator('#vtGo3').click();
     await expect(page.locator('#pp')).toBeVisible();

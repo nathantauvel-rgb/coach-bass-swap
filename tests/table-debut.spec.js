@@ -207,9 +207,12 @@ test.describe('Ta table, dès le début : aux Premiers pas', () => {
       'Pioneer DDJ-FLX4', 'Pioneer DDJ-FLX6', 'Pioneer DDJ-FLX10', 'Pioneer DDJ-REV1', 'Pioneer DDJ-SB3', 'Pioneer XDJ-AZ', 'Pioneer XDJ-RR', 'Pioneer XDJ-RX3']);
     await expect(page.locator('#ppStatut')).toBeHidden();
     await page.locator('#ppModele').selectOption('flx4');
-    await expect(page.locator('#ppStatut')).toContainText('Reconnue toute seule');
+    // lot 97 : pour une table reconnue ou à régler, la pastille du bouton le dit, et la carte de statut ne se montre pas
+    await expect(page.locator('#ppChoixTable .ct-pastille')).toHaveText('Reconnue toute seule');
+    await expect(page.locator('#ppStatut')).toBeHidden();
     await page.locator('#ppModele').selectOption('ddjflx2');
-    await expect(page.locator('#ppStatut')).toContainText('30 secondes de réglage');
+    await expect(page.locator('#ppChoixTable .ct-pastille')).toHaveText('30 secondes de réglage');
+    await expect(page.locator('#ppStatut')).toBeHidden();
     await expect(page.locator('#ppAsk')).toHaveText('La Pioneer DDJ-FLX2 ! Je ne la connais pas encore : quand tu la brancheras, on la réglera ensemble, en 30 secondes.');
     await page.locator('#ppModele').selectOption('xdjaz');
     await expect(page.locator('#ppStatut')).toContainText('mode ordinateur');
@@ -239,7 +242,7 @@ test.describe('Ta table, dès le début : aux Premiers pas', () => {
     await ecranTable(page);
     await choix(page, 0);
     await page.locator('#ppModele').selectOption('ddjflx2');
-    await expect(page.locator('#ppStatut')).toContainText('30 secondes de réglage sur ton ordi');
+    await expect(page.locator('#ppChoixTable .ct-pastille')).toHaveText('30 secondes de réglage sur ton ordi');   // lot 97
     await expect(page.locator('#ppAsk')).toHaveText('La Pioneer DDJ-FLX2 ! On la réglera ensemble sur ton ordinateur : 30 secondes.');
     await expect(page.locator('#ppTest')).toHaveCount(0);
     await expect(page.locator('#ppGo')).toBeEnabled();
@@ -409,7 +412,7 @@ test.describe('Ta table, dès le début : en anglais', () => {
     await choix(page, 0);
     for (const [id, titre] of [['ddjflx2', '30 seconds of setup'], ['traktors2mk3', 'Its MIDI mode, then 30 seconds of setup'], ['traktors4mk3', 'Not compatible yet'], ['xdjrr', 'Recognized on its own'], ['autre', "I'll guide you through setting it up"]]){
       await page.locator('#ppModele').selectOption(id);
-      await expect(page.locator('#ppStatut')).toContainText(titre);
+      await expect(page.locator('#ppChoixTable .ct-pastille')).toHaveText(titre);   // lot 97 : la pastille du bouton
     }
     await expect(page.locator('#ppAutreNom')).toHaveAttribute('placeholder', 'Its brand and model, for example Denon MC7000');
     await expect(page.locator('#ppAutreNom')).toHaveAttribute('aria-label', "Your controller's brand and model");

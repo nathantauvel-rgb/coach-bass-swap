@@ -186,6 +186,7 @@ const ppPret = () => { const r = pp.rep, id = PP_ETAPES[pp.i];
    sinon « J'ai une table » ouvre la liste par marque, qui sert seulement à savoir si DJingood la connaît déjà. */
 function ppTableOpts(add){
   const r = pp.rep, b = ppBranchee();
+  ctFerme(false);   // lot 97 : l'écran est refait (une table vient d'être branchée…) : la fenêtre « Choisis ta table » ne reste pas ouverte
   if (b){ r.table = 'table'; r.modele = b.id; r.vue = true;
     add({ v: 'table', txt: b.nom, sub: ppTableSous(b), ic: ppMiniTable(), big: true, pick: () => {} });
     ppTestBloc();   // lot 73 : le test de 5 secondes, ou le réglage des 3 premiers boutons
@@ -204,6 +205,10 @@ function ppTableOpts(add){
   sel.value = r.modele || '';
   sel.addEventListener('change', () => { r.modele = sel.value; ppMaj(); ppSautille(); });
   box.append(t, sel); $('ppOpts').appendChild(box);
+  // lot 97 : à la place du menu déroulant, un bouton qui ouvre la fenêtre « Choisis ta table », puis montre la table choisie
+  // (choix-table.js) ; le menu reste caché dessous, c'est lui qui garde la réponse
+  $('ppOpts').appendChild(ctBouton(sel, { id: 'ppChoixTable', cls: 'ct-choix-pp', cache: box, sous: tel ? '' : 'Si tu ne peux pas la brancher maintenant',
+    apresAutre: () => { const a = $('ppAutreNom'); if (a && !a.hidden) a.focus(); } }));
   // lot 73 : son nom quand elle n'est pas dans la liste, puis ce qui attend la table choisie
   const au = document.createElement('input'); au.type = 'text'; au.id = 'ppAutreNom'; au.className = 'pp-autre'; au.maxLength = 40; au.autocomplete = 'off';
   au.setAttribute('placeholder', 'Sa marque et son modèle, par exemple Denon MC7000'); au.setAttribute('aria-label', 'La marque et le modèle de ta table'); au.value = r.autre || '';
@@ -265,6 +270,9 @@ function ppStatutDe(id){
   if (t.statut === 'non') return ['non', 'Pas encore compatible', 'Elle n’envoie pas de MIDI, le langage des tables DJ : ton navigateur ne peut pas me la montrer. Tous les exercices marchent ' + (tel ? 'au doigt et ' : '') + 'à la souris en attendant.'];
   return ['regler', '30 secondes de réglage' + (tel ? ' sur ton ordi' : ''), 'La première fois que tu la branches, je te guide bouton par bouton.' + tout];
 }
+// Lot 97 : la carte sous le bouton n'est gardée que quand elle dit quoi faire : le mode MIDI, pas compatible, une table
+// tout-en-un (à mettre en mode ordinateur), une autre table (dis-moi laquelle)
+const ppStatutUtile = id => { if (id === 'autre') return true; const t = PP_LISTE.find(x => x.id === id); return !!t && (!!t.tout || t.statut === 'midi' || t.statut === 'non'); };
 function ppStatutRemplir(box, id){
   const s = ppStatutDe(id); box.textContent = ''; if (!s){ box.hidden = true; return; }
   box.className = 'pp-statut pp-st-' + s[0];
@@ -501,10 +509,12 @@ function ppMaj(){
   const sel = { niveau: r.niveau, table: r.table, objectif: r.min }[id];
   $('ppOpts').querySelectorAll('.pp-opt').forEach(b => b.setAttribute('aria-pressed', String(sel !== null && sel !== undefined && String(sel) === b.dataset.v)));
   const liste = $('ppListe'); if (liste) liste.hidden = r.table !== 'table';
+  const choix = $('ppChoixTable'); if (choix) choix.hidden = r.table !== 'table';   // lot 97
   const aide = $('ppAide'); if (aide) aide.hidden = !ppAideVue(r);
   // lot 73 : le nom d'une table qui n'est pas dans la liste, et ce qui attend la table choisie
+  // lot 97 : la carte seulement quand elle dit quoi faire ; sinon la pastille du bouton (« Reconnue toute seule »…) suffit
   const autre = $('ppAutreNom'); if (autre) autre.hidden = !(r.table === 'table' && r.modele === 'autre');
-  const stt = $('ppStatut'); if (stt){ stt.hidden = !(r.table === 'table' && r.modele); if (!stt.hidden) ppStatutRemplir(stt, r.modele); }
+  const stt = $('ppStatut'); if (stt){ stt.hidden = !(r.table === 'table' && r.modele && ppStatutUtile(r.modele)); if (!stt.hidden) ppStatutRemplir(stt, r.modele); }
   const texte = id === 'salut' ? 'Salut, moi c’est Vini ! Je vais t’apprendre à mixer. En une minute, je te fais ton plan.'
     : id === 'niveau' ? (r.niveau === null ? 'Tu en es où avec le mix ?' : PP_NIVEAUX.find(x => x[0] === r.niveau)[3])
     : id === 'oreille' ? ppOrTexte()

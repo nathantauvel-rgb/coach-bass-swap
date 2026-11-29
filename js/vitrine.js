@@ -70,6 +70,9 @@ function vtTableRemplir(){
   PP_LISTE.forEach(x => { if (!grp || grp.label !== ppMarque(x.nom)){ grp = document.createElement('optgroup'); grp.label = ppMarque(x.nom); sel.appendChild(grp); }
     const o = document.createElement('option'); o.value = x.id; o.textContent = x.nom; grp.appendChild(o); });
   const autre = document.createElement('option'); autre.value = 'autre'; autre.textContent = 'Une autre table'; sel.appendChild(autre);
+  // lot 97 : le bouton qui ouvre la fenêtre « Choisis ta table » (choix-table.js), à la place du menu déroulant ; son nom :
+  // « Ta table est reconnue ? » puis ce qu'il montre (la table choisie et ce qui l'attend)
+  if (!$('vtChoixTable')){ const b = ctBouton(sel, { id: 'vtChoixTable', cls: 'ct-choix-vt' }); b.setAttribute('aria-labelledby', 'vtTableT vtChoixTable'); sel.after(b); }
 }
 function vtTableDit(id){
   const box = $('vtStatut'), s = id ? ppStatutDe(id) : null;
