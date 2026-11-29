@@ -532,8 +532,8 @@ $('ppGo').addEventListener('click', () => {
   else if (id === 'envoye') ppTermine();
   else { pp.i++; ppRender(1); }
 });
-// La question d'avant (la flèche du haut, ou celle du navigateur depuis la page d'accueil : vitrine.js). Faux si l'on ne peut pas
-// reculer ; pas de retour depuis « lien envoyé » : le compte existe déjà
+// La question d'avant (la flèche du haut). Faux si l'on ne peut pas reculer ; pas de retour depuis « lien envoyé » : le compte
+// existe déjà
 function ppRecule(){
   if (!(pp.i > 0 && PP_ETAPES[pp.i] !== 'envoye' && !pp.fini && !pp.sort && !pp.envoi)) return false;
   ppOrStop(); pp.i--; ppRender(-1); return true;

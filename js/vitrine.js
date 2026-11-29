@@ -299,13 +299,16 @@ function vitrinePart(){
 /* ---------- Revenir à la page (lot 96, 29 nov. 2026) ----------
    Demande de l'utilisateur : « quand j'appuie sur C'est parti et que je veux faire la flèche pour revenir en arrière, ça ne me
    remet pas sur la landing page » (la flèche du navigateur quittait le site, celle des questions ramenait au bonjour de Vini).
-   « C'est parti » pose une étape dans l'historique du navigateur, à la même adresse : sa flèche de retour (ou le geste retour d'un
-   téléphone) ramène à la question d'avant, et depuis la première question à la page, là où on l'avait laissée. La flèche du
-   haut des questions fait pareil sur la première question (premiers.js). */
+   « C'est parti » pose une seule étape dans l'historique du navigateur, à la même adresse : sa flèche de retour (ou le geste
+   retour d'un téléphone) ramène à la page depuis n'importe quelle question, là où on l'avait laissée. La flèche du haut des
+   questions recule d'une question, et depuis la première ramène aussi à la page (premiers.js).
+   Gardien : jamais d'étape ajoutée pendant un retour. Chrome (et Android) sautent au « retour » suivant une étape où l'on n'a
+   rien cliqué : reposer une étape pour rester dans les questions faisait quitter le site au deuxième retour. */
 const VT_ETAT = 'djingoodQuestions';
 let vtHaut = 0;   // où l'on en était dans la page au clic sur « C'est parti »
 const vtEtatNotre = () => { try { return !!(history.state && history.state[VT_ETAT]); } catch (e) { return false; } };
-function vtEtapePose(){ try { history.pushState({ [VT_ETAT]: 1 }, ''); } catch (e) {} }
+// déjà sur notre étape (la page rechargée pendant les questions la garde) : on la reprend au lieu d'en empiler une deuxième
+function vtEtapePose(){ try { if (vtEtatNotre()) history.replaceState({ [VT_ETAT]: 1 }, ''); else history.pushState({ [VT_ETAT]: 1 }, ''); } catch (e) {} }
 // Les questions se ferment (rien n'était encore gardé), la page revient où on l'avait laissée
 function vitrineRevient(){
   if (!pp.on || !pp.vitrine) return;
@@ -314,11 +317,12 @@ function vitrineRevient(){
 }
 // La flèche du haut, sur la première question : on recule aussi dans l'historique, pour qu'il reste juste
 function vitrineRetour(){ if (vtEtatNotre()) history.back(); else vitrineRevient(); }
+// La flèche du navigateur : la page, de n'importe quelle question. Sauf pendant le saut vers le plan, la création du compte, ou
+// une fois le lien envoyé (le compte existe déjà) : les questions restent, comme avec la flèche du haut
 window.addEventListener('popstate', () => {
   if (!pp.on || !pp.vitrine || vtEtatNotre()) return;
-  if (PP_ETAPES[pp.i] === 'niveau'){ vitrineRevient(); return; }
-  // plus loin : la question d'avant (ou rien, là où la flèche du haut ne recule pas non plus), et on reste dans les questions
-  ppRecule(); vtEtapePose();
+  if (pp.sort || pp.envoi || pp.fini || PP_ETAPES[pp.i] === 'envoye') return;
+  vitrineRevient();
 });
 ['vtGo', 'vtGo2', 'vtGo3', 'vtGo4'].forEach(id => $(id).addEventListener('click', vitrinePart));
 $('vtDeja').addEventListener('click', () => { openCompte(); cptVa('entrer'); });

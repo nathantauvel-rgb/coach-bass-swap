@@ -75,27 +75,44 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await page.locator('#vtGo4').click();
     await expect(page.locator('#pp')).toBeVisible();
     expect(await page.evaluate(() => history.length)).toBe(avant + 1);
-    // une question plus loin, la flèche du navigateur ramène à la question d'avant, sans quitter les questions
+    // une question plus loin, la flèche du navigateur ramène tout droit à la page, au même endroit, sans changer d'adresse
     await page.locator('#ppOpts .pp-opt').first().click();
     await page.locator('#ppGo').click();
     await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('oreille');
-    await page.evaluate(() => history.back());
-    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
-    await expect(page.locator('#pp')).toBeVisible();
-    await expect(page.locator('#vitrine')).toBeHidden();
-    // depuis la première question : la page, au même endroit, sans changer d'adresse
     await page.evaluate(() => history.back());
     await expect(page.locator('#vitrine')).toBeVisible();
     await expect(page.locator('#pp')).toBeHidden();
     expect(Math.abs(await page.evaluate(() => $('vitrine').scrollTop) - haut)).toBeLessThan(5);
     expect(new URL(page.url()).hash).toBe('');
-    // la flèche du haut, dans le même cas, recule aussi dans l'historique : un seul retour suffit ensuite pour quitter la page
+    expect(await page.evaluate(() => history.length)).toBe(avant + 1);
+    // la flèche du haut recule d'une question, et depuis la première recule aussi dans l'historique : on revient au départ
     await page.locator('#vtGo').scrollIntoViewIfNeeded();
     await page.locator('#vtGo').click();
+    await page.locator('#ppOpts .pp-opt').first().click();
+    await page.locator('#ppGo').click();
+    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('oreille');
+    await page.locator('#ppBack').click();
+    expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
     await page.locator('#ppBack').click();
     await expect(page.locator('#vitrine')).toBeVisible();
     expect(await page.evaluate(() => history.state)).toBeNull();
+    expect(await page.evaluate(() => history.length)).toBe(avant + 1);
     expect(erreurs).toEqual([]);
+  });
+
+  test('page rechargée pendant les questions : « C\'est parti » ne pose pas une deuxième étape, un seul retour suffit (gardien)', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    await page.locator('#vtGo').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    const pose = await page.evaluate(() => history.length);
+    await page.reload();
+    await expect(page.locator('#vitrine')).toBeVisible();
+    await page.locator('#vtGo').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => history.length)).toBe(pose);
+    await page.evaluate(() => history.back());
+    await expect(page.locator('#vitrine')).toBeVisible();
+    await expect(page.locator('#pp')).toBeHidden();
   });
 
   test('le bouton du bas de la page fait la même chose', async ({ page }) => {

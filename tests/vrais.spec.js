@@ -113,8 +113,11 @@ test.describe('Les fichiers de musique', () => {
     const cites = await page.evaluate(() => [...new Set(VRAIS.flatMap(v => Object.values(v)))].map(n => n + '.mp3').sort());
     // Les extraits des tutos (lot 56) vivent dans le même dossier : ils sont cités par TU_PARTIES
     const tutos = await page.evaluate(() => Object.keys(TU_PARTIES).map(n => n + '.mp3'));
+    // et les deux extraits d'« Écoute la différence » de la page d'accueil (lot 95, js/vitrine.js)
+    const vitrine = ['vitrine-ecoute-a.mp3', 'vitrine-ecoute-b.mp3'];
+    expect(fs.readFileSync(path.join(__dirname, '..', 'js', 'vitrine.js'), 'utf8')).toContain("'musique/vitrine-ecoute-a.mp3'");
     const dossier = path.join(__dirname, '..', 'musique'), presents = fs.readdirSync(dossier).filter(f => f.endsWith('.mp3')).sort();
-    expect(presents).toEqual([...new Set([...cites, ...tutos])].sort());
+    expect(presents).toEqual([...new Set([...cites, ...tutos, ...vitrine])].sort());
     for (const f of presents) expect(fs.statSync(path.join(dossier, f)).size).toBeLessThan(1.5e6);
     expect(await page.evaluate(() => Object.keys(VRAIS_TITRES).sort())).toEqual(cites.map(f => f.replace('.mp3', '')));
   });

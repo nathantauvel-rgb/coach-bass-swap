@@ -35,12 +35,17 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - **Lot 96 « Le retour à la page » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : « quand j'appuie sur C'est parti et que je
   veux faire la flèche pour revenir en arrière, ça ne me remet pas sur la landing page ». Reproduit sur djingood.fr : la flèche
   du navigateur quittait le site (« C'est parti » ne posait rien dans l'historique) et la flèche des questions ramenait au
-  bonjour de Vini (`salut`), que la page remplace. Corrigé : `vitrinePart` pose une étape dans l'historique (même adresse,
-  `history.state.djingoodQuestions`) et marque `pp.vitrine` ; `popstate` (vitrine.js) ramène à la question d'avant, et depuis la
-  première question à la page, au même endroit (`vtHaut`) ; la flèche des questions fait pareil sur la première question
-  (`ppRecule` extrait dans premiers.js, `vitrineRetour`). Le groupe « vini » ne change pas. Copie `Documents\coach-dj-lot96`,
-  branche `lot-96-retour` depuis `928b88a` ; serveur `coach-dj-lot96` (port 8960), tests `DJ_PORT=8961`. Petit défaut accepté :
-  après les questions finies, un retour de plus « ne fait rien » (l'étape posée reste dans l'historique).
+  bonjour de Vini (`salut`), que la page remplace. Corrigé : `vitrinePart` pose **une seule** étape dans l'historique (même
+  adresse, `history.state.djingoodQuestions` ; reprise par `replaceState` si la page a été rechargée dessus) et marque
+  `pp.vitrine` ; `popstate` (vitrine.js) ramène à la page depuis n'importe quelle question, au même endroit (`vtHaut`), sauf
+  pendant le saut vers le plan, la création du compte ou après « lien envoyé » ; la flèche du haut recule d'une question et, sur
+  la première, ramène à la page par `history.back()` (`ppRecule` extrait dans premiers.js, `vitrineRetour`). Le groupe « vini »
+  ne change pas. **Gardien 1 : feu rouge** : la première version reposait une étape pendant un retour pour rester dans les
+  questions ; Chrome / Android sautent au retour suivant une étape sans clic → le 2e retour quittait le site (vu avec le vrai
+  bouton retour, essai du gardien : extension `chrome.tabs.goBack` dans le scratchpad de la session) → d'où « la page tout
+  droit ». Aussi corrigé : `tests/vrais.spec.js` cassé depuis le lot 95 (les deux extraits `vitrine-ecoute-*.mp3` de `musique/`).
+  Copie `Documents\coach-dj-lot96`, branche `lot-96-retour` depuis `928b88a` ; serveur `coach-dj-lot96` (port 8960), tests
+  `DJ_PORT=8961`. Petit défaut accepté : après les questions finies, un retour de plus « ne fait rien » (l'étape posée reste).
 - **Lot 95 « La vitrine refaite » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `d05585c` puis cette note = `origin/main`).
   **Production vérifiée** en 1366 × 768, français et `&lang=en`, statistiques refusées (`captures/lot95/production.js`, captures
   `production-fr.png`, `production-en.png`, `-ecoute.png`) : nouveau premier écran, vidéos en `video/mp4`, « Reconnue toute seule »
