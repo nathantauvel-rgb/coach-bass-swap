@@ -32,7 +32,12 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
-- **Lot 97 « Choisis ta table » : FAIT (29 nov. 2026), NON PUBLIÉ.** Sa demande : le menu déroulant de Windows qui s'ouvre sur
+- **Lot 97 « Choisis ta table » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `60c9953` puis cette note = `origin/main`).
+  **Production vérifiée** en 1366 × 768, français et `&lang=en` (djingood.fr/?accueil=page) : la fenêtre s'ouvre (30 cartes),
+  la FLX4 choisie montre sa photo et « Reconnue toute seule », reprise par Vini aux questions, aucune erreur, aucune phrase
+  restée en français. **Reste, par lui** : le geste retour sur un vrai téléphone, fenêtre ouverte (Android et iPhone) ; les
+  photos des 28 autres tables. Ci-dessous, l'entrée d'avant la publication.
+- **Lot 97 « Choisis ta table » : FAIT (29 nov. 2026).** Sa demande : le menu déroulant de Windows qui s'ouvre sur
   « Choisis ta table » (Premiers pas `#ppModele`, page d'accueil `#vtModele`) « ressemble à rien, ça donne pas envie ». Maquette
   `captures/maquette-choix-table/` du dossier principal : v1 (un dessin par table) refusée (« je veux pas que tu me fasses une
   table pour chaque choix »), v2 validée (« Oui, lance le lot »). Fait : nouveau fichier `js/choix-table.js`, chargé **avant**
@@ -60,7 +65,7 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   ramenait à la page d'accueil ou quittait le site). `origin/main` = `e5eeabc` (note du lot 96 publié) fusionné. Photo de la page d'accueil à 132 px (« Reconnue toute seule » sur une ligne). **Second gardien : feu
   orange, aucun blocage** (1074 sur 1074 sur `e8e1f8e` ; lot 96 essayé avec le vrai bouton retour de Chrome : un retour ferme la
   fenêtre, le suivant ramène à la page d'accueil). Détail accepté : page rechargée pendant que la fenêtre est ouverte aux
-  questions → un retour « pour rien » de plus. **Attend : son accord pour publier.** **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
+  questions → un retour « pour rien » de plus. **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
   Wikimedia Commons, ou lui) ; il suffira de les poser dans `img/tables/` et de les ajouter à `CT_PHOTOS`.
 - **Lot 96 « Le retour à la page » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `49cd3dc` puis cette note = `origin/main`).
   Second gardien avant : feu orange, aucun blocage, 1064 tests sur 1064. **Production vérifiée** en 1366 × 768, français et
