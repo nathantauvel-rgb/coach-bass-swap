@@ -32,7 +32,14 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
-- **Lot 95 « La vitrine refaite » : FAIT, NON PUBLIÉ (29 nov. 2026)**. Sa demande : un diagnostic complet de la page d'accueil
+- **Lot 95 « La vitrine refaite » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `d05585c` puis cette note = `origin/main`).
+  **Production vérifiée** en 1366 × 768, français et `&lang=en`, statistiques refusées (`captures/lot95/production.js`, captures
+  `production-fr.png`, `production-en.png`, `-ecoute.png`) : nouveau premier écran, vidéos en `video/mp4`, « Reconnue toute seule »
+  / « Recognized on its own », « Écoute la différence » qui charge ses extraits et joue, aucune erreur. Journal Notion : pas
+  d'accès dans cette session. **Reste, par lui** : ouvrir djingood.fr/?accueil=page sur un vrai téléphone (la vidéo tourne, les
+  deux boutons d'écoute font du son) ; suivre le test moitié / moitié en comptant à partir du 29 nov. pour la nouvelle page.
+  Ci-dessous, l'entrée d'avant la publication.
+- **Lot 95 « La vitrine refaite » : FAIT (29 nov. 2026)**. Sa demande : un diagnostic complet de la page d'accueil
   (« je veux pas que ce soit trop IA »), rendu dans la page https://claude.ai/artifact/MMZXGJxDZQhqMx7h68RhEq (source et captures
   de production : `captures/diag-accueil/` du dossier principal), puis « je trouve tout ce que tu dis très pertinent, fais-moi le
   changement de tout ce que tu m'as dit ». Les points 1 à 6 du diagnostic sont faits ; le 7 (une preuve) attend d'en avoir une
@@ -74,7 +81,7 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
     (`--reencode`), en « moins d'animations » un clic sur une étape lance sa vidéo ; `tests/vitrine.spec.js` 28 sur 28, anglais
     29 sur 29. Laissé : la vidéo anglaise fait 1120 × 874 (rognée de quelques pixels) ; « Regarde d'abord » et « Arrêter » se
     voient dans la vidéo ; `table-choisie` montera un peu dans le groupe « page » (la table choisie sur la page est déjà cochée
-    chez Vini) : à garder en tête en lisant le test moitié / moitié. **Attend : son accord pour publier.** Après : vérifier la
+    chez Vini) : à garder en tête en lisant le test moitié / moitié. Après la publication : vérifier la
     production en 1366 × 768 (`?accueil=page`, puis `&lang=en`) et sur un vrai téléphone (vidéo et son des deux boutons).
 - **Lot 94 « La table moderne » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `origin/main` avait reçu entre-temps l'anglais de
   Ma table (`32ecec1`, autre session) : fusionné (`e6acce3`, conflit CLAUDE.md seulement, les deux entrées gardées), tests
