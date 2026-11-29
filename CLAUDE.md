@@ -49,7 +49,7 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   carte `#ppStatut` n'est plus montrée que si elle dit quoi faire (`ppStatutUtile` : mode MIDI, pas compatible, tout-en-un, une
   autre table). Page d'accueil : `#vtChoixTable`, nommé par `aria-labelledby="vtTableT vtChoixTable"` (le `<label>` pointe sur
   lui), `#vtStatut` gardé hors de la vue pour les lecteurs d'écran. Anglais : bloc « Lot 97 » de `js/anglais.js` ; marques et noms
-  courts gardés tels quels par `ctListe` (enPareil). Tests : `tests/choix-table.spec.js` (6) ; mis à jour : `table-debut.spec.js`
+  courts gardés tels quels par `ctListe` (enPareil). Tests : `tests/choix-table.spec.js` ; mis à jour : `table-debut.spec.js`
   (pastille au lieu de `#ppStatut` pour une table reconnue ou à régler), `vitrine.spec.js` (`label[for="vtChoixTable"]`, largeur du
   bouton sur téléphone). Copie `Documents\coach-dj-lot97`, branche `lot-97-choix-table` depuis `49cd3dc` (= `origin/main`, lot 96
   compris) ; serveur `coach-dj-lot97` (port 8970), tests `DJ_PORT=8971` ; captures `captures/lot97/` (`captures.js`, port 8972,

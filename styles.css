@@ -4568,8 +4568,8 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .ct-fleche{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ct-puce);color:var(--fg)}
 .ct-fleche svg{width:18px;height:18px}
 .ct-change{flex:none;font-size:14.5px;font-weight:800;color:var(--fg);padding:8px 14px;border-radius:999px;background:var(--ct-puce);border:1px solid var(--ct-bord)}
-.ct-pastille{display:inline-flex;align-items:center;gap:7px;margin-top:4px;font-size:14.5px;font-weight:800;align-self:flex-start;white-space:nowrap}
-.ct-pastille i{width:18px;height:18px;flex:none;display:grid;place-items:center} .ct-pastille svg{width:100%;height:100%}
+.ct-pastille{display:inline-flex;align-items:flex-start;gap:7px;margin-top:4px;font-size:14.5px;font-weight:800;line-height:1.3;align-self:flex-start}
+.ct-pastille i{width:18px;height:18px;flex:none;display:grid;place-items:center;margin-top:.5px} .ct-pastille svg{width:100%;height:100%}
 .ct-st-ok{color:var(--ok-ink)} .ct-st-regler,.ct-st-autre{color:var(--brand-light)} .ct-st-midi,.ct-st-non{color:var(--mid)}
 .ct-choix.ct-choisie{border-color:var(--ct-bord-fort);background:linear-gradient(180deg,var(--ct-panneau-1),var(--ct-panneau-2))}
 /* la photo de la table choisie */

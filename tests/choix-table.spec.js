@@ -204,6 +204,70 @@ test.describe('Choisis ta table : la fenêtre (lot 97)', () => {
     expect(erreurs).toEqual([]); await sansBandeau(page);
   });
 
+  test('sur un téléphone : la barre des onglets revient après la fenêtre, et une pastille longue passe à la ligne (gardien)', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
+    const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: { branchee: false } });
+    await ecranTable(page);
+    await page.locator('#ppChoixTable').click();
+    await expect(fenetre(page)).toBeVisible();
+    await page.locator('#ctListe .ct-carte[data-id="traktors2mk3"]').click();
+    await expect(fenetre(page)).toBeHidden();
+    // « Son mode MIDI, puis 30 secondes de réglage » reste dans la carte, et la carte dans l'écran
+    const carte = await page.locator('#ppChoixTable').boundingBox(), pastille = await page.locator('#ppChoixTable .ct-pastille').boundingBox();
+    expect(pastille.x + pastille.width).toBeLessThanOrEqual(carte.x + carte.width);
+    expect(carte.x + carte.width).toBeLessThanOrEqual(390);
+    // la fenêtre fermée ne cache plus la barre des onglets (lot 90 : elle se cache tant qu'une fenêtre est ouverte)
+    await page.evaluate(() => { ppClose(); location.hash = '#progres'; });
+    await expect(page.locator('.app > .top .tabs')).toBeVisible();
+    expect(await page.evaluate(() => document.querySelectorAll('[role="dialog"]:not([hidden])').length)).toBe(0);
+    expect(erreurs).toEqual([]);
+    await ctx.close();
+  });
+
+  test('la page d\'accueil sur un téléphone : une pastille longue reste dans le cadre', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
+    const erreurs = await ouvrir(page, { onglet: '', stockage: PAGE });
+    await page.locator('#vtChoixTable').click();
+    await page.locator('#ctListe .ct-carte[data-id="traktors3"]').click();
+    await expect(page.locator('#vtModele')).toHaveValue('traktors3');
+    const carte = await page.locator('#vtChoixTable').boundingBox(), pastille = await page.locator('#vtChoixTable .ct-pastille').boundingBox();
+    expect(pastille.x + pastille.width).toBeLessThanOrEqual(carte.x + carte.width);
+    expect(await page.locator('#vitrine').evaluate(v => v.scrollWidth <= v.clientWidth)).toBe(true);
+    expect(erreurs).toEqual([]);
+    await ctx.close();
+  });
+
+  test('le retour du navigateur (ou du téléphone) ferme seulement la fenêtre', async ({ page }) => {
+    const erreurs = await ouvrir(page, { onglet: '', stockage: PAGE });
+    // sur la page d'accueil : la page reste
+    await page.locator('#vtChoixTable').click();
+    await expect(fenetre(page)).toBeVisible();
+    await page.evaluate(() => history.back());
+    await expect(fenetre(page)).toBeHidden();
+    await expect(page.locator('#vitrine')).toBeVisible();
+    // une table choisie : l'étape de la fenêtre est retirée, rien ne reste dans l'historique
+    await page.locator('#vtChoixTable').click();
+    await page.locator('#ctListe .ct-carte[data-id="flx4"]').click();
+    await expect.poll(() => page.evaluate(() => !!(history.state && history.state.ctFenetre))).toBe(false);
+    // « C'est parti », puis la fenêtre aux Premiers pas : le retour la ferme, les questions restent (lot 96 : avant, il ramenait
+    // à la page d'accueil)
+    await page.locator('#vtGo').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
+    await expect(page.locator('#ppAsk')).not.toHaveText(/^Ton oreille/);
+    expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('table');
+    await page.locator('#ppChoixTable').click();
+    await expect(fenetre(page)).toBeVisible();
+    await page.evaluate(() => history.back());
+    await expect(fenetre(page)).toBeHidden();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => [PP_ETAPES[pp.i], pp.rep.modele])).toEqual(['table', 'flx4']);
+    // et le retour suivant ramène bien à la page d'accueil (lot 96)
+    await page.evaluate(() => history.back());
+    await expect(page.locator('#vitrine')).toBeVisible();
+    expect(erreurs).toEqual([]); await sansBandeau(page);
+  });
+
   test('la table branchée pendant que la fenêtre est ouverte : la fenêtre se ferme, la table est reconnue', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: { branchee: false } });
     await ecranTable(page);

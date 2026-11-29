@@ -32,6 +32,9 @@ const CT_IC = {
   coche: ctSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3.4),
   plus: ctSvg('<path d="M12 5v14M5 12h14"/>', 2.6)
 };
+// La seule chose faite au chargement : une page rechargée pendant que la fenêtre était ouverte retrouve l'étape de la fenêtre
+// dans l'historique, sans fenêtre : on la retire (le prochain retour ne doit pas « ne rien faire »)
+try { if (history.state && history.state.ctFenetre){ const e = Object.assign({}, history.state); delete e.ctFenetre; history.replaceState(e, ''); } } catch (e) {}
 let ctTables = null;   // PP_LISTE rangée, calculée une fois
 function ctListe(){
   if (ctTables) return ctTables;
@@ -51,8 +54,11 @@ function ctFenetre(){
   const fond = document.createElement('div'), pan = document.createElement('div'), tete = document.createElement('div'), h = document.createElement('h2');
   const ferme = document.createElement('button'), cherche = document.createElement('label'), loupe = document.createElement('span'), champ = document.createElement('input');
   const marques = document.createElement('div'), liste = document.createElement('div');
+  // role="dialog" sur le fond, celui qui prend hidden : la barre des onglets du téléphone se cache tant qu'une fenêtre est
+  // ouverte (lot 90, styles.css), et revient quand elle se ferme
   fond.className = 'ct-fond'; fond.id = 'ctFond'; fond.hidden = true;
-  pan.className = 'ct-panneau'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-modal', 'true'); pan.setAttribute('aria-labelledby', 'ctTitre');
+  fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true'); fond.setAttribute('aria-labelledby', 'ctTitre');
+  pan.className = 'ct-panneau';
   tete.className = 'ct-tete'; h.id = 'ctTitre'; h.textContent = 'Choisis ta table';
   ferme.type = 'button'; ferme.className = 'ct-ferme'; ferme.id = 'ctFerme'; ferme.setAttribute('aria-label', 'Fermer'); ferme.innerHTML = CT_IC.croix;
   cherche.className = 'ct-cherche'; loupe.className = 'ct-loupe'; loupe.setAttribute('aria-hidden', 'true'); loupe.innerHTML = CT_IC.loupe;
@@ -82,8 +88,9 @@ function ctFenetre(){
     if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
   }, true);
-  // la flèche du navigateur (lot 96) ferme la fenêtre, sans laisser une fenêtre ouverte sur un écran qui a changé
-  window.addEventListener('popstate', () => { if (!fond.hidden) ctFerme(false); });
+  // la flèche du navigateur, ou le geste retour d'un téléphone, ferme la fenêtre et rien d'autre : l'ouverture pose une étape
+  // dans l'historique (ctOuvre), que ce retour enlève
+  window.addEventListener('popstate', () => { if (!fond.hidden) ctFerme(false, true); });
   ctF = { fond, pan, liste, cherche: champ, marques };
   return ctF;
 }
@@ -125,6 +132,9 @@ function ctOuvre(c){
   const f = ctFenetre();
   ctCible = c; ctMarque = ''; f.cherche.value = '';
   ctRemplir(); f.fond.hidden = false; document.documentElement.classList.add('ct-ouvert');
+  // une étape dans l'historique (sur un clic : Chrome et Android la gardent, lot 96), avec ce qu'il y avait déjà (l'étape des
+  // questions de la page d'accueil, vitrine.js)
+  try { history.pushState(Object.assign({}, history.state, { ctFenetre: 1 }), ''); } catch (e) {}
   requestAnimationFrame(() => {
     f.fond.classList.add('ct-la');
     const choisie = f.liste.querySelector('.ct-carte[aria-pressed="true"]'); if (choisie) choisie.scrollIntoView({ block: 'nearest' });
@@ -132,10 +142,12 @@ function ctOuvre(c){
     if (matchMedia('(pointer:coarse)').matches) (choisie || f.pan.querySelector('.ct-ferme')).focus(); else f.cherche.focus();
   });
 }
-// rendre : redonner la main au bouton qui a ouvert la fenêtre (false : l'écran a changé, il n'y est peut-être plus)
-function ctFerme(rendre = true){
+// rendre : redonner la main au bouton qui a ouvert la fenêtre (false : l'écran a changé, il n'y est peut-être plus) ;
+// parRetour : fermée par la flèche du navigateur, qui a déjà enlevé l'étape de la fenêtre (sinon on l'enlève ici)
+function ctFerme(rendre = true, parRetour = false){
   if (!ctF || ctF.fond.hidden) return;
   ctF.fond.classList.remove('ct-la'); ctF.fond.hidden = true; document.documentElement.classList.remove('ct-ouvert');
+  if (!parRetour){ try { if (history.state && history.state.ctFenetre) history.back(); } catch (e) {} }
   const c = ctCible; ctCible = null;
   if (rendre && c && c.b.isConnected) c.b.focus();
 }
