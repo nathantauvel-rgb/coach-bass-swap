@@ -32,6 +32,16 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 94 « La table moderne » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `origin/main` avait reçu entre-temps l'anglais de
+  Ma table (`32ecec1`, autre session) : fusionné (`e6acce3`, conflit CLAUDE.md seulement, les deux entrées gardées), tests
+  anglais / lot 94 / Ma table / chapitre 3 : 61 sur 61 ; `e6acce3` puis cette note = `origin/main`). **Production vérifiée** en
+  1366 × 768, français et `?lang=en`, statistiques refusées (`captures/lot94/production.js`, captures `production.png` et
+  `production-en.png`) : écran noir de la piste, formes d'onde de A et de B calculées avant le départ du son, pastilles
+  (CORPS, OUTRO, B PARTIRA ICI / MAIN PART, OUTRO, B WILL START HERE), commande éteinte à .7, macaron orange, une partie du
+  niveau 1 jouée, aucune erreur, aucune statistique envoyée. En anglais, seule la ligne des titres des morceaux (« Filter
+  House » puis « House - July ») est notée comme non traduite : c'est la ligne des crédits, pas touchée par ce lot. Journal
+  Notion : pas d'accès dans cette session (ligne donnée à l'utilisateur). **Reste, par lui** : ligne 47 de la checklist FLX4
+  (et points 23, 27, 29, 30, 32, 37, 41). Ci-dessous, l'entrée d'avant la publication.
 - **Lot 94 « La table moderne » : FAIT, NON PUBLIÉ (28-29 nov. 2026, « Oui, lance le lot »)**. Planche envoyée : « bcp
   mieux ». **Gardien (29 nov.) : feu rouge, 1052 tests sur 1052** : trois phrases parlaient encore de B « en pointillé »
   (chapitre 3 niveau 1 « Comment faire ? », bulle de Vini et conseil après une entrée ratée au chapitre 7) → « pâle », en
