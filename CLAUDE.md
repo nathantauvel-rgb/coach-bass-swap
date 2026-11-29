@@ -57,7 +57,10 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   fenêtre (`role="dialog"` était sur le panneau, pas sur le fond qui prend `hidden` : règle du lot 90) et les pastilles longues
   (« Son mode MIDI, puis 30 secondes de réglage ») sortaient de la carte → corrigés ; en plus, le retour du navigateur / du
   téléphone ferme seulement la fenêtre (`ctOuvre` pose une étape `ctFenetre` dans l'historique, `ctFerme` la retire ; avant, il
-  ramenait à la page d'accueil ou quittait le site). `origin/main` = `e5eeabc` (note du lot 96 publié) fusionné. **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
+  ramenait à la page d'accueil ou quittait le site). `origin/main` = `e5eeabc` (note du lot 96 publié) fusionné. Photo de la page d'accueil à 132 px (« Reconnue toute seule » sur une ligne). **Second gardien : feu
+  orange, aucun blocage** (1074 sur 1074 sur `e8e1f8e` ; lot 96 essayé avec le vrai bouton retour de Chrome : un retour ferme la
+  fenêtre, le suivant ramène à la page d'accueil). Détail accepté : page rechargée pendant que la fenêtre est ouverte aux
+  questions → un retour « pour rien » de plus. **Attend : son accord pour publier.** **Reste** : les photos des 28 autres tables (d'où elles viennent, droits à vérifier : photos des marques,
   Wikimedia Commons, ou lui) ; il suffira de les poser dans `img/tables/` et de les ajouter à `CT_PHOTOS`.
 - **Lot 96 « Le retour à la page » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `49cd3dc` puis cette note = `origin/main`).
   Second gardien avant : feu orange, aucun blocage, 1064 tests sur 1064. **Production vérifiée** en 1366 × 768, français et
