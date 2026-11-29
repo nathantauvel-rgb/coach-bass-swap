@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 // Le SVG n'est pas deviné par le navigateur comme le JPEG : sans son type, une image SVG ne s'affiche pas du tout.
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.xml': 'application/xml', '.mp3': 'audio/mpeg', '.json': 'application/json',
-  '.svg': 'image/svg+xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+  '.svg': 'image/svg+xml; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 const TESTS = process.argv.includes('--tests');
 const PRO_PRET_RE = /const PRO_PRET = (true|false);/;   // tests/decoupe.spec.js vérifie que js/pro-pret.js garde cette forme
 const ML_PRET_RE = /const ML_PRET = (true|false);/;     // lot 76 : pareil pour les mails de Vini (tests/mails.spec.js)

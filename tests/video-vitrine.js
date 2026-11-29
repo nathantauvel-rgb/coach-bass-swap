@@ -1,0 +1,200 @@
+// Lot 95 « La vitrine refaite » : les vidéos de la page d'accueil (img/vitrine/), filmées dans le VRAI site, image par image.
+// Rien n'est tourné à la caméra : un « joueur parfait » joue le niveau comme le site le ferait lui-même (ses courbes idéales
+// `ideal()`), l'horloge est tenue (le temps du jeu suit la vidéo, les animations avancent d'une image à chaque image), le son
+// est coupé. Méthode reprise de la fabrique des vidéos TikTok (marketing/video/fabrique/captures.js, hors Git).
+// Usage : node tests/video-vitrine.js [jeu|table|tout] [en] [--essai]
+//   jeu   → jeu.mp4 (le premier écran : le swap des basses, la piste et la table, puis la carte « Parfait »), piste.mp4 (la piste
+//           de près) et note.mp4 (la carte de résultat de près), chacune avec son image d'attente .jpg
+//   table → table.mp4 (les Premiers pas : la DDJ-FLX4 branchée, on bouge le fader de gauche, le dessin suit)
+//   en    → les mêmes, le site en anglais, dans img/vitrine/en/
+//   --essai → quelques images entières dans captures/lot95/essai/, pour régler le cadrage
+// Demande ffmpeg (installé avec winget). Le serveur de test est lancé tout seul sur un port libre.
+const { chromium } = require('@playwright/test'), path = require('path'), fs = require('fs'), net = require('net');
+const { spawn, execFileSync } = require('child_process');
+const ARGS = process.argv.slice(2), EN = ARGS.includes('en'), ESSAI = ARGS.includes('--essai');
+const QUOI = ARGS.find(a => ['jeu', 'table', 'tout'].includes(a)) || 'tout';
+const RACINE = path.join(__dirname, '..'), OUT = path.join(RACINE, 'img', 'vitrine', EN ? 'en' : '');
+const TRAV = path.join(RACINE, 'captures', 'lot95', 'video' + (EN ? '-en' : '')), ESSAIS = path.join(RACINE, 'captures', 'lot95', 'essai');
+const FPS = 30, DSF = 2;
+const S = o => JSON.stringify(o);
+const libre = p => new Promise(ok => { const s = net.createServer(); s.once('error', () => ok(false)); s.listen(p, () => s.close(() => ok(true))); });
+const vider = d => { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); };
+
+// Le joueur : chapitres déjà vus, sans guide ni fiches, sans statistiques ni compte
+const STOCK = { 'umami.disabled': '1', 'coach-guide-vu': '1', 'coach-fiches': S(['play', 'fader', 'low', 'cfx', 'echo', 'mid']), 'coach-ordre': '2',
+  'coach-accueil': S({ passe: true, fini: '2026-10-16' }), 'coach-parcours': 'apprenti', 'coach-sons': '0', 'coach-chapitre': '1' };
+
+// Encode des images numérotées en mp4 (H.264, lisible partout), à la largeur `w`, et garde une image d'attente
+function encoder(dos, nom, w, poster){
+  const sortie = path.join(OUT, nom + '.mp4');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', path.join(dos, '%04d.jpg'),
+    '-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', sortie]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(dos, String(poster).padStart(4, '0') + '.jpg'), '-vf', `scale=${w}:-2:flags=lanczos`, '-q:v', '4', path.join(OUT, nom + '.jpg')]);
+  console.log(path.relative(RACINE, sortie), (fs.statSync(sortie).size / 1024).toFixed(0) + ' Ko');
+}
+
+// Tient l'horloge d'une page : `pas()` avance d'une image (le temps des animations CSS compris)
+async function tenir(p){
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 50));
+  await p.evaluate(() => { window.__nes = new WeakMap(); });
+  let t = 0;
+  return async () => {
+    t += 1000 / FPS;
+    await p.clock.runFor(Math.round(1000 / FPS));
+    await p.evaluate(ms => { for (const an of document.getAnimations()){ if (!window.__nes.has(an)) window.__nes.set(an, ms); try { an.pause(); an.currentTime = Math.max(0, ms - window.__nes.get(an)); } catch (x) {} } }, t);
+  };
+}
+
+async function nouvellePage(nav, base, stock, adresse, haut = 768){
+  const ctx = await nav.newContext({ viewport: { width: 1366, height: haut }, deviceScaleFactor: DSF, locale: EN ? 'en-US' : 'fr-FR' });
+  await ctx.route(/umami|posthog|googletagmanager|firebase|gstatic\.com\/firebasejs|stripe/i, r => r.abort());
+  await ctx.addInitScript(d => { window.DJINGOOD_LIBRE = true; if (!sessionStorage.getItem('__pret')){ localStorage.clear(); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); sessionStorage.setItem('__pret', '1'); } },
+    Object.assign(EN ? { 'coach-langue': 'en' } : {}, stock));
+  const p = await ctx.newPage(), erreurs = []; p.on('pageerror', e => erreurs.push(String(e)));
+  await p.clock.install();
+  await p.goto(base + adresse);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(() => !document.documentElement.classList.contains('trad'), null, { timeout: 15000 });
+  p.__erreurs = erreurs;
+  return p;
+}
+
+/* ---------- Le jeu : « Le swap des basses » (chapitre 1, niveau 6), du temps 52 à la carte de résultat ---------- */
+const JEU = { niveau: 5, debut: 52, fin: 72, apres: 3.6 };   // apres : secondes de carte « Parfait » à la fin
+async function filmeJeu(nav, base){
+  // un écran un peu plus haut que 768 px : la table tient en entier sous la piste
+  const p = await nouvellePage(nav, base, STOCK, '/index.html?tout=1#apprendre', 820);
+  await p.locator('.node').first().waitFor(); await p.waitForTimeout(800);
+  await p.evaluate(i => { setChapter(1); selectLesson(i); }, JEU.niveau); await p.waitForTimeout(800);
+  const titre = await p.evaluate(() => LESSONS[li].title);
+  await p.evaluate(({ s, e }) => { const l = LESSONS[li]; l.start = s; l.end = e; START = s; END = e; }, { s: JEU.debut, e: JEU.fin });
+  // la carte de résultat réduite à l'essentiel (Vini, les étoiles, « Parfait », les deux boutons) : ni badges, ni compte, ni détail
+  await p.addStyleTag({ content: '#result .rclose,#result .rplus,#result .rmeta,#result .rcompte,#result .rtout,#result .clair{display:none!important} #lcredit{visibility:hidden}' });
+  await p.locator('#startBtn').click();
+  await p.waitForFunction(() => typeof run !== 'undefined' && run && !run.demo, null, { timeout: 60000 });
+  let y0 = -1, stable = 0;
+  for (let n = 0; n < 40 && stable < 4; n++){ await p.waitForTimeout(100); const y = await p.evaluate(() => scrollY); stable = y === y0 ? stable + 1 : 0; y0 = y; }
+  const pas = await tenir(p);
+  await p.evaluate(() => {
+    const g = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime').get;
+    window.__faux = null;
+    Object.defineProperty(ac, 'currentTime', { configurable: true, get(){ return window.__faux == null ? g.call(this) : window.__faux; } });
+    ac.getOutputTimestamp = () => ({ contextTime: ac.currentTime, performanceTime: performance.now() });
+    try { master.gain.value = 0; } catch (e) {}
+  });
+  const P = await p.evaluate(() => P);
+  const N = Math.round(((JEU.fin - JEU.debut) * P + JEU.apres) * FPS);
+  const dos = path.join(TRAV, 'jeu'); vider(dos);
+  // les cadres, lus une fois la partie en route : l'écran du jeu (de la bulle de Vini au bas de la table), la piste, la carte
+  let cadre = null, cadrePiste = null, swapImg = null, carteImg = null, carte = null;
+  // une demi-seconde d'élan avant la première image : la page a fini de se placer quand on mesure les cadres
+  for (let i = -15; i < N; i++){
+    const b = JEU.debut + i / FPS / P;
+    await p.evaluate(b => {
+      if (!run) return;
+      window.__faux = run.t0 + (b - START) * P;
+      const L = LESSONS[li]; if (b < START) return;
+      let ch = false;
+      for (const k of L.user || []){ const v = ideal(k, b); if (Math.abs(ctrl[k] - v) > 1e-4){ ctrl[k] = v; ch = true; } }
+      if (ch) applyCtrl();
+    }, b);
+    await pas();
+    if (i < 0) continue;
+    if (!cadre){
+      cadre = await p.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect();
+        const app = r('#stage'), haut = Math.min(r('#tip').top, r('#lvlVini').top) - 14, bas = Math.min(r('.deck').bottom + 14, r('#lcredit').top || 1e9);   // la ligne des morceaux, sous la table, reste hors de l'image
+        const piste = r('#hw');
+        return { jeu: { x: app.left, y: Math.max(0, haut), width: app.width, height: Math.min(innerHeight, bas) - Math.max(0, haut) }, piste };
+      });
+      // la piste de près : 16:9, de la bulle de Vini au haut de la table, centrée sur la ligne MAINTENANT
+      const pz = cadre.piste, w = Math.round(pz.width * .66), h = Math.round(w * 9 / 16);
+      const nowX = pz.left + Math.max(90, pz.width * .22);
+      cadrePiste = { x: Math.max(cadre.jeu.x, Math.min(nowX - w * .32, cadre.jeu.x + cadre.jeu.width - w)), y: Math.max(0, pz.bottom - h + 10), width: w, height: h };
+      console.log('cadres', S(cadre.jeu), S(cadrePiste));
+    }
+    if (swapImg == null && b >= 64) swapImg = i;
+    const fini = await p.evaluate(() => !document.getElementById('result').hidden);
+    if (fini && carteImg == null){ carteImg = i; }
+    if (fini && !carte){
+      carte = await p.evaluate(() => { const c = document.querySelector('#result .rcard').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect();
+        return { left: c.left, top: c.top, right: c.right, bottom: Math.max(n.bottom, c.bottom) }; });
+    }
+    if (ESSAI){ if (i % 45 === 0 || i === N - 1) await p.screenshot({ path: path.join(ESSAIS, `jeu-${String(i).padStart(4, '0')}.png`) }); continue; }
+    await p.screenshot({ path: path.join(dos, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92, clip: cadre.jeu });
+    if (!fini) await p.screenshot({ path: path.join(dos, 'p' + String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92, clip: cadrePiste });   // la piste s'arrête à la carte
+    if (fini){
+      const w = Math.round((carte.right - carte.left) + 120), h = Math.round(w * 9 / 16), cx = (carte.left + carte.right) / 2, cy = (carte.top + carte.bottom) / 2;
+      const hh = Math.max(h, carte.bottom - carte.top + 60), ww = Math.max(w, Math.round(hh * 16 / 9));
+      await p.screenshot({ path: path.join(dos, 'c' + String(i - carteImg).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92,
+        clip: { x: Math.max(0, cx - ww / 2), y: Math.max(0, cy - hh / 2), width: ww, height: hh } });
+    }
+    if (i % 60 === 0) process.stdout.write(`  image ${i}/${N} · temps ${b.toFixed(2)}\n`);
+  }
+  console.log(`« ${titre} » : ${N} images, swap à l'image ${swapImg} (${(swapImg / FPS).toFixed(2)} s), carte à l'image ${carteImg} (${carteImg != null ? (carteImg / FPS).toFixed(2) : '?'} s) ; erreurs : ${p.__erreurs.length ? p.__erreurs.join(' | ') : 'aucune'}`);
+  await p.context().close();
+  if (ESSAI) return;
+  // les images de la piste et de la carte, renumérotées pour ffmpeg
+  const dp = path.join(TRAV, 'piste'), dc = path.join(TRAV, 'note'); vider(dp); vider(dc);
+  for (const f of fs.readdirSync(dos)){
+    if (f.startsWith('p')) fs.renameSync(path.join(dos, f), path.join(dp, f.slice(1)));
+    else if (f.startsWith('c')) fs.renameSync(path.join(dos, f), path.join(dc, f.slice(1)));
+  }
+  encoder(dos, 'jeu', 1120, swapImg + Math.round(FPS * .4));
+  encoder(dp, 'piste', 960, Math.max(0, swapImg - Math.round(FPS * 1.5)));
+  encoder(dc, 'note', 960, Math.min(fs.readdirSync(dc).length - 1, Math.round(FPS * 1.2)));
+  fs.writeFileSync(path.join(OUT, 'jeu.json'), S({ swap: +(swapImg / FPS).toFixed(2), carte: +(carteImg / FPS).toFixed(2), duree: +(N / FPS).toFixed(2) }) + '\n');
+}
+
+/* ---------- La table : les Premiers pas, la DDJ-FLX4 branchée, le fader de gauche qui monte et redescend ---------- */
+const fausseTable = () => { const inputs = new Map([['1', { id: '1', name: 'DDJ-FLX4', onmidimessage: null }]]); navigator.requestMIDIAccess = () => Promise.resolve({ inputs, outputs: new Map(), onstatechange: null });
+  window.__midi = { envoyer: (...d) => { for (const i of inputs.values()) if (i.onmidimessage) i.onmidimessage({ data: d }); } }; };
+async function filmeTable(nav, base){
+  const p = await nouvellePage(nav, base, {}, '/index.html#accueil');
+  await p.addInitScript(fausseTable);
+  // la fausse table doit être là avant le chargement : on recharge avec elle
+  await p.reload(); await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(() => !document.documentElement.classList.contains('trad'), null, { timeout: 15000 });
+  await p.evaluate(() => { pp.rep.niveau = 'debut'; pp.entree = true; pp.i = PP_I('table'); ppRender(0); });
+  await p.waitForSelector('#ppTest svg');
+  const pas = await tenir(p);
+  // l'écran a fini d'arriver et la bulle de Vini de s'écrire avant la première image
+  for (let i = 0; i < FPS * 3; i++) await pas();
+  const dos = path.join(TRAV, 'table'); vider(dos);
+  const DUREE = 6.5, N = Math.round(DUREE * FPS);
+  let cadre = null;
+  // le fader de gauche : en bas, monte, redescend (comme on le demande), deux fois ; message MIDI du fader de la voie 1 de la FLX4
+  const fader = await p.evaluate(() => { const m = (typeof DEFAULT_MAP !== 'undefined' && DEFAULT_MAP.faderA) || null; return m; });
+  for (let i = 0; i < N; i++){
+    // immobile 1,2 s (Vini attend), puis le fader monte et redescend, deux fois
+    const t = i / FPS, u = t - 1.2, v = u < 0 ? 0 : Math.round(127 * Math.abs(Math.sin(Math.min(u, 4.4) / 2.2 * Math.PI)));
+    if (fader) await p.evaluate(([f, v]) => { const st = 0xB0 + (f.ch != null ? f.ch : 0); window.__midi.envoyer(st, f.cc != null ? f.cc : f.n, v); }, [fader, v]);
+    await pas();
+    if (!cadre){
+      cadre = await p.evaluate(() => { const a = document.getElementById('ppOpts').getBoundingClientRect(), z = document.querySelector('#ppTest svg').getBoundingClientRect(), b = document.querySelector('#pp .pp-bubble, .pp-bubble');
+        const bb = b ? b.getBoundingClientRect() : a;
+        const x = Math.min(a.left, z.left) - 24, r = Math.max(a.right, z.right) + 24, y = Math.min(bb.top, a.top) - 16, bas = z.bottom + 16;
+        let w = r - x, h = bas - y; if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
+        const cx = (x + r) / 2; return { x: Math.max(0, cx - w / 2), y: Math.max(0, y), width: Math.min(w, innerWidth), height: Math.min(h, innerHeight - Math.max(0, y)) }; });
+      console.log('cadre table', S(cadre), 'fader', S(fader));
+    }
+    if (ESSAI){ if (i % 40 === 0) await p.screenshot({ path: path.join(ESSAIS, `table-${String(i).padStart(4, '0')}.png`) }); continue; }
+    await p.screenshot({ path: path.join(dos, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92, clip: cadre });
+  }
+  console.log(`table : ${N} images ; erreurs : ${p.__erreurs.length ? p.__erreurs.join(' | ') : 'aucune'}`);
+  await p.context().close();
+  if (!ESSAI) encoder(dos, 'table', 960, N - 6);   // l'image d'attente : « Ta table répond ! », la bulle écrite
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true }); if (ESSAI) vider(ESSAIS);
+  let port = 0; for (let q = 8960 + Math.floor(Math.random() * 30); q < 9060; q++) if (await libre(q)){ port = q; break; }
+  const srv = spawn(process.execPath, [path.join(__dirname, 'serveur.js'), '--tests'], { stdio: 'ignore', env: Object.assign({}, process.env, { DJ_PORT: String(port) }) });
+  await new Promise(r => setTimeout(r, 900));
+  const nav = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const base = 'http://localhost:' + port;
+    if (QUOI === 'jeu' || QUOI === 'tout') await filmeJeu(nav, base);
+    if (QUOI === 'table' || QUOI === 'tout') await filmeTable(nav, base);
+  } finally { await nav.close(); srv.kill(); }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -32,6 +32,41 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 95 « La vitrine refaite » : FAIT, NON PUBLIÉ (29 nov. 2026)**. Sa demande : un diagnostic complet de la page d'accueil
+  (« je veux pas que ce soit trop IA »), rendu dans la page https://claude.ai/artifact/MMZXGJxDZQhqMx7h68RhEq (source et captures
+  de production : `captures/diag-accueil/` du dossier principal), puis « je trouve tout ce que tu dis très pertinent, fais-moi le
+  changement de tout ce que tu m'as dit ». Les points 1 à 6 du diagnostic sont faits ; le 7 (une preuve) attend d'en avoir une
+  vraie. Copie `Documents\coach-dj-lot95`, branche `lot-95-vitrine` depuis `origin/main` = `fb6400f` ; tests `DJ_PORT=8951`
+  (fichier) et `8961` / `8962` (suite) ; captures `captures/lot95/` (hors Git : `captures.js [dossier] [en]`, `planche.js` →
+  `planche.png`). Ce qui change (`index.html` bloc `#vitrine`, `js/vitrine.js`, bloc « Lot 83 » de `styles.css` réécrit,
+  jetons `--vt-*` dans `:root`) :
+  - **Le jeu d'aujourd'hui à la place de la vidéo filmée** : `img/vitrine/jeu.mp4` (13,3 s, 1120 × 890) = le vrai site joué image
+    par image par `tests/video-vitrine.js` (méthode de la fabrique TikTok : horloge tenue, « joueur parfait » qui suit `ideal()`,
+    son coupé) sur « Le swap des basses » (chapitre 1, niveau 6, temps 52 → 72) puis la carte « Parfait » réduite à l'essentiel ;
+    aussi `piste.mp4` (la piste de près), `note.mp4` (la carte), `table.mp4` (les Premiers pas, la FLX4 branchée, le fader de
+    gauche qui bouge, « Ta table répond ! »), chacune avec son `.jpg`, et les mêmes en anglais dans `img/vitrine/en/`.
+    `node tests/video-vitrine.js [jeu|table|tout] [en] [--essai]` les refait (ffmpeg). `img/vitrine/partie.*`, `branche.jpg`,
+    `etoiles.jpg` (et `en/`) et `tests/images-vitrine.js` sont retirés, `EN_IMAGES` (langue.js) aussi pour eux.
+  - **Premier écran** : titre + « C'est parti » + « Ta table est reconnue ? » à gauche, le jeu net à droite (au-dessus du titre
+    sur téléphone) ; plus de voile violet. Vini debout sur le bord de l'écran du jeu, il saute de joie quand le swap tombe dans
+    la vidéo puis sur la carte (`VT_JOIES` = 5,83 et 9,7 s, lus dans `img/vitrine/jeu.json`) ; caché sur téléphone.
+  - **« Ta table est reconnue ? »** : un menu (`#vtModele`) = `PP_LISTE` des Premiers pas rangée par marque + « Une autre
+    table » ; la réponse en quelques mots (titre de `ppStatutDe` + icône `PP_ST_IC`) ; comptée une fois (`page-accueil-table`,
+    avec `table`) ; « C'est parti » coche ensuite cette table dans les Premiers pas (`pp.rep.table` / `modele`).
+  - **« Écoute la différence »** (à la place de l'onde décorative et des repères 1-2-3) : `img/vitrine/ecoute-a.mp3` (les 16
+    derniers temps de « Luxury Life ») et `ecoute-b.mp3` (les 16 premiers de « Fashion Diva House »), mélangés par la page
+    (Web Audio) : ratée = B un tiers de temps en retard, deux basses ; réussie = B calé au temps 4, LOW de B coupé, swap au
+    temps 12, A sort au temps 16. Piste dessinée avec `pisteOnde` / `pistePastille` du jeu (pastille DÉCALÉ / CALÉ, SWAP,
+    MAINTENANT) ; Vini écoute, puis grimace ou saute ; comptée une fois (`page-accueil-ecoute`, avec `version`).
+  - **Comment ça marche** : 3 onglets (`.vt-etape`, flèches du clavier) + une vidéo qui change et s'enchaîne à la fin de chacune,
+    barre d'avancement ; jouées seulement quand on les voit ; immobiles en « moins d'animations ».
+  - **Prix** : coches simples, carte Pro et pastille « 7 jours gratuits » sans violet, « Commencer gratuitement » (`#vtGo4`)
+    dessous ; « Gratuit pour commencer » sans point. **Questions** : titre normal à la place de l'étiquette « QUESTIONS ».
+  - **Couleurs** : fond graphite `--vt-fond` #0D0E11, panneaux `--vt-panneau(-2)`, orange / bleu des platines, violet seulement
+    pour le bouton et Vini ; la table de Vini de la fin en graphite (variables `--ps-*` redéfinies dans `.vt-fin`, platine B
+    bleue au lieu de violette).
+  - Anglais : bloc « Lot 83 » de `js/anglais.js` complété. `STATISTIQUES.md` : les deux nouvelles étapes.
+  - Tests : `tests/vitrine.spec.js` mis à jour + bloc « Page d'accueil refaite (lot 95) » (8 tests) : 27 sur 27.
 - **Lot 94 « La table moderne » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `origin/main` avait reçu entre-temps l'anglais de
   Ma table (`32ecec1`, autre session) : fusionné (`e6acce3`, conflit CLAUDE.md seulement, les deux entrées gardées), tests
   anglais / lot 94 / Ma table / chapitre 3 : 61 sur 61 ; `e6acce3` puis cette note = `origin/main`). **Production vérifiée** en

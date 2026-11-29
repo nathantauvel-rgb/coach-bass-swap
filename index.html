@@ -43,46 +43,63 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <!-- Lot 83 « La page d'accueil » : une page d'accueil montrée à un nouveau venu à la place du premier écran de Vini, pour la
      moitié des nouveaux visiteurs (test moitié / moitié, js/vitrine.js). « C'est parti » ouvre directement la première question
-     des Premiers pas. Habillage « moins IA » (maquette v2, 23 nov.) : vidéo bord à bord, onde à deux platines, Vini partout. -->
+     des Premiers pas. Lot 95 « La vitrine refaite » (diagnostic du 29 nov. 2026, « fais-moi le changement de tout ») : le vrai
+     jeu filmé image par image à côté du titre (plus de vidéo violette sous un voile), « Ta table est reconnue ? », « Écoute la
+     différence », les trois étapes en vidéos, un bouton sous les prix, graphite + orange / bleu, le violet pour le bouton et Vini. -->
 <div class="vt" id="vitrine" hidden>
-  <!-- 1. Le premier écran : la vidéo d'une vraie partie d'un bord à l'autre, le titre posé dessus -->
+  <!-- 1. Le premier écran : le titre, le bouton et la table à gauche ; le jeu, net, à droite (tests/video-vitrine.js) -->
   <section class="vt-heros">
-    <video id="vtVideo" muted loop playsinline preload="metadata" poster="img/vitrine/partie.jpg" aria-label="Une vraie partie : les gestes sur la table, le jeu à l'écran"></video>
-    <div class="vt-voile" aria-hidden="true"></div>
     <div class="vt-heros-in">
       <header class="vt-haut">
         <span class="vt-logo"><img src="img/vini-logo.svg" alt="" width="34" height="34"><span><span class="dj">DJ</span>ingood</span></span>
         <span class="vt-haut-d"><span class="langbtn" id="vtLang"></span><button type="button" class="vt-pill" id="vtDeja">J'ai déjà un compte</button></span>
       </header>
-      <div class="vt-texte">
-        <h1 id="vtTitre">Apprends <span class="vt-ensemble">à mixer</span><br>sur ta table,<br>en jouant</h1>
-        <button type="button" class="vt-go" id="vtGo">C'est parti</button>
-        <p class="vt-apres">Gratuit · rien à installer</p>
-        <button type="button" class="vt-pill vt-lecture" id="vtLecture" hidden>Voir la vidéo</button>
-        <p class="vt-tel">Commence ici, joue avec ta table sur l'ordi.</p>
+      <div class="vt-une">
+        <div class="vt-texte">
+          <h1 id="vtTitre">Apprends <span class="vt-ensemble">à mixer</span><br>sur ta table,<br>en jouant</h1>
+          <button type="button" class="vt-go" id="vtGo">C'est parti</button>
+          <p class="vt-apres">Gratuit · rien à installer</p>
+          <p class="vt-tel">Commence ici, joue avec ta table sur l'ordi.</p>
+          <div class="vt-table">
+            <label for="vtModele">Ta table est reconnue ?</label>
+            <select id="vtModele"></select>
+            <p class="vt-statut" id="vtStatut" role="status" hidden></p>
+          </div>
+        </div>
+        <div class="vt-ecran">
+          <video id="vtVideo" muted loop playsinline preload="metadata" aria-label="Une partie : le swap des basses sur la piste et la table, puis Vini donne trois étoiles"></video>
+          <button type="button" class="vt-pill vt-lecture" id="vtLecture" hidden>Voir la vidéo</button>
+          <div class="vt-vini-heros" id="vtViniHeros"></div>
+        </div>
       </div>
     </div>
-    <div class="vt-vini-heros" id="vtViniHeros"></div>
   </section>
   <div class="vt-col">
-    <!-- 2. Les 3 étapes sur une forme d'onde : la platine A (orange) s'en va, la platine B (bleu) arrive ; 3 repères de CUE -->
-    <section class="vt-sec">
-      <p class="vt-label">Comment ça marche</p>
-      <div class="vt-onde" aria-hidden="true">
-        <svg id="vtOnde" viewBox="0 0 1180 150" preserveAspectRatio="none" focusable="false"></svg>
-        <span class="vt-deck vt-deck-a">A</span><span class="vt-deck vt-deck-b">B</span>
-        <span class="vt-cue vt-cue-1"><b>1</b></span><span class="vt-cue vt-cue-2"><b>2</b></span><span class="vt-cue vt-cue-3"><b>3</b></span>
-        <div class="vt-vini-onde" id="vtViniOnde"></div>
-      </div>
-      <div class="vt-etapes">
-        <div class="vt-etape"><img src="img/vitrine/branche.jpg" alt="Le site reconnaît la table branchée" loading="lazy"><h3 data-n="1">Branche ta table</h3></div>
-        <div class="vt-etape"><img src="img/apprendre.jpg" alt="Une partie : la piste qui défile et la table à l'écran" loading="lazy"><h3 data-n="2">Suis la piste</h3></div>
-        <div class="vt-etape vt-contient"><img src="img/vitrine/etoiles.jpg" alt="Parfait, transition de pro !" loading="lazy"><h3 data-n="3">Vini te note</h3></div>
+    <!-- 2. Écoute la différence : la même transition, ratée (B décalé, les deux basses ensemble) puis réussie (calée, basses
+         échangées), mélangée par la page avec deux extraits des morceaux du site ; les formes d'onde dessinées comme la piste -->
+    <section class="vt-sec vt-ecoute">
+      <h2>Écoute la différence</h2>
+      <div class="vt-ecoute-in">
+        <canvas class="vt-onde" id="vtOnde" aria-label="La piste des deux morceaux : A en haut, B en bas"></canvas>
+        <div class="vt-ecoute-bas">
+          <div class="vt-vini-ecoute" id="vtViniEcoute"></div>
+          <button type="button" class="vt-play vt-rate" id="vtRate" aria-pressed="false"><span class="vt-ic" aria-hidden="true"></span>Transition ratée</button>
+          <button type="button" class="vt-play vt-bien" id="vtBien" aria-pressed="false"><span class="vt-ic" aria-hidden="true"></span>Transition réussie</button>
+        </div>
       </div>
     </section>
-    <!-- 3. Le prix : les deux cartes (choix de l'utilisateur, 23 nov. : « pour le prix je préfère la version d'avant ») -->
-    <section class="vt-sec">
-      <h2>Gratuit pour commencer.</h2>
+    <!-- 3. Comment ça marche : trois étapes, une vidéo chacune, qui s'enchaînent (un clic en choisit une) -->
+    <section class="vt-sec vt-comment">
+      <div class="vt-etapes" role="tablist" aria-label="Comment ça marche">
+        <button type="button" class="vt-etape" role="tab" id="vtEt1" data-media="table" aria-selected="true" aria-controls="vtMontre"><b>1</b><span>Branche ta table</span><i class="vt-avance"></i></button>
+        <button type="button" class="vt-etape" role="tab" id="vtEt2" data-media="piste" aria-selected="false" aria-controls="vtMontre"><b>2</b><span>Suis la piste</span><i class="vt-avance"></i></button>
+        <button type="button" class="vt-etape" role="tab" id="vtEt3" data-media="note" aria-selected="false" aria-controls="vtMontre"><b>3</b><span>Vini te note</span><i class="vt-avance"></i></button>
+      </div>
+      <div class="vt-montre" id="vtMontre" role="tabpanel"><video id="vtEtVideo" muted playsinline preload="none" aria-label="Branche ta table"></video></div>
+    </section>
+    <!-- 4. Le prix : les deux cartes (son choix du 23 nov.), et un bouton dessous -->
+    <section class="vt-sec vt-centre">
+      <h2>Gratuit pour commencer</h2>
       <div class="vt-prix">
         <div class="vt-carte">
           <h3>Gratuit</h3>
@@ -98,10 +115,11 @@
           <ul><li>Les chapitres 2 à 7, jusqu'au vrai set</li><li>Tous les tutos de Vini</li><li>Ta musique, avec rekordbox</li></ul>
         </div>
       </div>
+      <div class="vt-prix-go"><button type="button" class="vt-go" id="vtGo4">Commencer gratuitement</button></div>
     </section>
-    <!-- 4. Les questions -->
+    <!-- 5. Les questions -->
     <section class="vt-sec">
-      <p class="vt-label">Questions</p>
+      <h2 class="vt-h2-g">Questions</h2>
       <div class="vt-faq">
         <details><summary>Je n'y connais rien, c'est pour moi ?</summary><p>Oui. On commence par apprendre à compter la musique, puis un seul geste par niveau. Vini t'explique chaque bouton juste avant de t'en servir.</p></details>
         <details><summary>Ça marche avec ma table ?</summary><p>Les tables de débutant les plus courantes (Pioneer, Hercules, Numark, Roland, Reloop) sont reconnues toutes seules. Une autre se règle avec toi en 30 secondes.</p></details>
@@ -111,7 +129,7 @@
         <details><summary>Il me faut quoi ?</summary><p>Ta table branchée en USB, un ordinateur (PC ou Mac) avec Chrome ou Edge, et un casque ou des enceintes. Rien à installer. Sur téléphone, tu peux déjà faire 7 leçons sans table.</p></details>
       </div>
     </section>
-    <!-- 5. La fin : Vini qui mixe derrière sa table (la scène de presentation.html), le bouton -->
+    <!-- 6. La fin : Vini qui mixe derrière sa table (la scène de presentation.html, en graphite depuis le lot 95), le bouton -->
     <div class="vt-fin">
       <div class="pres-scene pp-derriere pp-mixe" aria-hidden="true"><svg class="ps" viewBox="0 24 400 312" aria-hidden="true" focusable="false">
 <defs>

@@ -205,8 +205,6 @@ if (LANGUE === 'en'){ document.documentElement.lang = 'en'; trPose(); }
 const EN_PAGES = { 'cgv.html': 'terms.html', 'confidentialite.html': 'privacy.html', 'mentions-legales.html': 'legal-notice.html' };
 // Les captures du site sur la page de présentation : leur version anglaise (img/en/, faite par tests/images-presentation.js en)
 const EN_IMAGES = { 'img/apprendre.jpg': 'img/en/apprendre.jpg', 'img/accueil.jpg': 'img/en/accueil.jpg', 'img/vrai.jpg': 'img/en/vrai.jpg',
-  // lot 83 : les étapes de la page d'accueil (tests/images-vitrine.js en)
-  'img/vitrine/branche.jpg': 'img/vitrine/en/branche.jpg', 'img/vitrine/etoiles.jpg': 'img/vitrine/en/etoiles.jpg',
   'img/demo-apercu.jpg': 'img/en/demo-apercu.jpg' };   // lot 82 : la démo d'un chapitre fermé, dans la fenêtre Pro (captures/lot82/vignette.js)
 function trLiens(root){
   if (LANGUE !== 'en' || !trBrut || !root || typeof root.querySelectorAll !== 'function') return;

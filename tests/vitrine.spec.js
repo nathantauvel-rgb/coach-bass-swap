@@ -17,21 +17,23 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await expect(page.locator('#vitrine')).toBeVisible();
     await expect(page.locator('#pp')).toBeHidden();
     await expect(page.locator('#vtTitre')).toHaveText(/^Apprends\s*à mixer\s*sur ta table,\s*en jouant$/);
-    // la vidéo n'est chargée que pour ceux qui voient la page
-    await expect(page.locator('#vtVideo')).toHaveAttribute('src', 'img/vitrine/partie.mp4');
-    // habillage « moins IA » (23 nov.) : la vidéo occupe tout le premier écran, « C'est parti » s'y voit sans faire défiler
-    const heros = await page.locator('.vt-heros').boundingBox(), go = await page.locator('#vtGo').boundingBox();
-    expect(heros.width).toBeGreaterThanOrEqual(1366 - 20);   // d'un bord à l'autre (moins la barre de défilement)
-    expect(heros.height).toBeGreaterThanOrEqual(700);
+    // la vidéo n'est chargée que pour ceux qui voient la page (lot 95 : le vrai jeu filmé image par image, tests/video-vitrine.js)
+    await expect(page.locator('#vtVideo')).toHaveAttribute('src', 'img/vitrine/jeu.mp4');
+    await expect(page.locator('#vtVideo')).toHaveAttribute('poster', 'img/vitrine/jeu.jpg');
+    // lot 95 : le jeu à côté du titre, en entier dans le premier écran, et « C'est parti » s'y voit sans faire défiler
+    const ecran = await page.locator('.vt-ecran video').boundingBox(), go = await page.locator('#vtGo').boundingBox(), titre = await page.locator('#vtTitre').boundingBox();
+    expect(ecran.x).toBeGreaterThan(titre.x + titre.width - 1);
+    expect(ecran.y + ecran.height).toBeLessThanOrEqual(768);
     expect(go.y + go.height).toBeLessThanOrEqual(768);
     await expect(page.locator('.vt-marques')).toHaveCount(0);   // plus de bande de marques
-    // Vini au casque sur la vidéo et sur l'onde (sans nom lu à voix haute : il décore) ; l'onde des deux platines, 3 repères
+    // Vini au casque sur le bord de l'écran du jeu et à côté d'« Écoute la différence » (sans nom lu à voix haute : il décore)
     await expect(page.locator('#vtViniHeros svg')).toHaveCount(1);
-    await expect(page.locator('#vtViniOnde svg')).toHaveCount(1);
+    await expect(page.locator('#vtViniEcoute svg')).toHaveCount(1);
     await expect(page.locator('#vtViniHeros')).toHaveAttribute('aria-hidden', 'true');
-    expect(await page.locator('#vtOnde rect.vt-wa').count()).toBeGreaterThan(80);
-    expect(await page.locator('#vtOnde rect.vt-wb').count()).toBeGreaterThan(80);
-    await expect(page.locator('.vt-cue')).toHaveCount(3);
+    // lot 95 : plus d'onde décorative ni d'étiquettes en capitales espacées ; la piste d'« Écoute la différence », 3 étapes
+    await expect(page.locator('.vt-cue, .vt-label, #vtViniOnde')).toHaveCount(0);
+    await expect(page.locator('canvas#vtOnde')).toHaveCount(1);
+    await expect(page.locator('.vt-etape')).toHaveCount(3);
     // les titres dans la police des vidéos (chargée seulement pour ceux qui voient la page)
     await expect(page.locator('link#vtPolice')).toHaveCount(1);
     // lot 82 : tout le chapitre 1 est offert (le texte suit NIV_GRATUITS)
@@ -71,8 +73,9 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await expect(page.locator('#pp')).toBeVisible();
     await expect(page.locator('#vitrine')).toBeHidden();
     expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('salut');
-    // la vidéo n'est pas téléchargée, ni la police des titres de la page
+    // les vidéos ne sont pas téléchargées, ni la police des titres de la page
     expect(await page.locator('#vtVideo').getAttribute('src')).toBeNull();
+    expect(await page.locator('#vtEtVideo').getAttribute('src')).toBeNull();
     await expect(page.locator('link#vtPolice')).toHaveCount(0);
   });
 
@@ -151,8 +154,18 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await expect(page.locator('#vtTitre')).toHaveText(/^Learn\s*to mix\s*on your controller,\s*by playing$/);
     await expect(page.locator('#vtGo')).toHaveText("Let's go");
     await expect(page.locator('#vtNiv')).toHaveText('All of chapter 1 with your controller');
-    await expect(page.locator('.vt-label').first()).toHaveText('How it works');
-    await expect(page.locator('.vt-etape img').first()).toHaveAttribute('src', 'img/vitrine/en/branche.jpg');
+    await expect(page.locator('.vt-ecoute h2')).toHaveText('Hear the difference');
+    await expect(page.locator('#vtRate')).toHaveText('Botched transition');
+    await expect(page.locator('#vtBien')).toHaveText('Clean transition');
+    await expect(page.locator('label[for="vtModele"]')).toHaveText('Is your controller recognized?');
+    await expect(page.locator('#vtGo4')).toHaveText('Start for free');
+    await expect(page.locator('.vt-etape span').first()).toHaveText('Plug in your controller');
+    await expect(page.locator('.vt-etapes')).toHaveAttribute('aria-label', 'How it works');
+    // lot 95 : les vidéos du jeu filmé en anglais
+    await expect(page.locator('#vtVideo')).toHaveAttribute('src', 'img/vitrine/en/jeu.mp4');
+    await expect(page.locator('#vtEtVideo')).toHaveAttribute('poster', 'img/vitrine/en/table.jpg');
+    await page.selectOption('#vtModele', 'flx4');
+    await expect(page.locator('#vtStatut')).toHaveText('Recognized on its own');
     const manque = await page.evaluate(() => [...window.__enManque].filter(t => document.getElementById('vitrine').textContent.includes(t)));
     expect(manque).toEqual([]);
   });
@@ -221,15 +234,163 @@ test.describe('Page d\'accueil (lot 83)', () => {
     const page = await ctx.newPage();
     await ouvrir(page, { onglet: '', stockage: PAGE });
     await expect(page.locator('.vt-tel')).toBeVisible();
+    // lot 95 : le jeu au-dessus du titre, et Vini ne le cache plus (diagnostic du 29 nov.)
+    await expect(page.locator('#vtViniHeros')).toBeHidden();
+    const ecran = await page.locator('.vt-ecran video').boundingBox(), titre = await page.locator('#vtTitre').boundingBox();
+    expect(ecran.y + ecran.height).toBeLessThanOrEqual(titre.y);
     const go = await page.locator('#vtGo').boundingBox();
     expect(go.y + go.height).toBeLessThanOrEqual(844);
     await expect(page.locator('#vtColle')).not.toHaveClass(/vt-vu/);
     await page.locator('#vitrine').evaluate(v => { v.scrollTop = 1500; });
     await expect(page.locator('#vtColle')).toHaveClass(/vt-vu/);
-    // aucune ligne ne dépasse sur le côté
+    // aucune ligne ne dépasse sur le côté (la liste des tables non plus)
     expect(await page.locator('#vitrine').evaluate(v => v.scrollWidth <= v.clientWidth)).toBe(true);
+    const sel = await page.locator('#vtModele').boundingBox();
+    expect(sel.x + sel.width).toBeLessThanOrEqual(390 - 16);
     await page.locator('#vtGo3').click();
     await expect(page.locator('#pp')).toBeVisible();
     await ctx.close();
+  });
+});
+
+// Lot 95 « La vitrine refaite » (diagnostic du 29 nov. 2026) : le jeu filmé, « Ta table est reconnue ? », « Écoute la
+// différence », les trois étapes en vidéos, un bouton sous les prix, graphite + orange / bleu, Vini qui réagit
+test.describe('Page d\'accueil refaite (lot 95)', () => {
+  test('« Ta table est reconnue ? » : la liste des Premiers pas, la réponse en quelques mots, comptée une fois, et reprise par Vini', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE, avant: FAUX_UMAMI });
+    await expect(page.locator('#vtStatut')).toBeHidden();
+    // les mêmes tables que les Premiers pas, rangées par marque, et « Une autre table » au bout
+    const n = await page.evaluate(() => [document.querySelectorAll('#vtModele option').length, PP_LISTE.length, document.querySelectorAll('#vtModele optgroup').length]);
+    expect(n[0]).toBe(n[1] + 2);
+    expect(n[2]).toBeGreaterThan(3);
+    await page.selectOption('#vtModele', 'flx4');
+    await expect(page.locator('#vtStatut')).toBeVisible();
+    await expect(page.locator('#vtStatut')).toHaveText('Reconnue toute seule');
+    await expect(page.locator('#vtStatut svg')).toHaveCount(1);
+    await page.selectOption('#vtModele', 'autre');
+    await expect(page.locator('#vtStatut')).toHaveText('Je te guiderai pour la régler');
+    await page.selectOption('#vtModele', 'flx4');
+    const envois = await page.evaluate(() => window.__stats.filter(e => e[0] === 'page-accueil-table'));
+    expect(envois).toEqual([['page-accueil-table', { table: 'flx4', accueil: 'page' }]]);   // une fois par navigateur
+    await page.selectOption('#vtModele', '');
+    await expect(page.locator('#vtStatut')).toBeHidden();
+    // choisie puis « C'est parti » : Vini sait déjà quelle table il a
+    await page.selectOption('#vtModele', 'flx4');
+    await page.locator('#vtGo').click();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => [pp.rep.table, pp.rep.modele, PP_ETAPES[pp.i]])).toEqual(['table', 'flx4', 'niveau']);
+  });
+
+  test('le bouton sous les prix lance les questions de Vini, comme « C\'est parti »', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    await expect(page.locator('#vtGo4')).toHaveText('Commencer gratuitement');
+    await page.locator('#vtGo4').scrollIntoViewIfNeeded();
+    await page.locator('#vtGo4').click();
+    await expect(page.locator('#vitrine')).toBeHidden();
+    await expect(page.locator('#pp')).toBeVisible();
+    expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
+    // sans table choisie, rien n'est coché d'avance
+    expect(await page.evaluate(() => pp.rep.table || '')).toBe('');
+  });
+
+  test('« Écoute la différence » : les deux extraits, une transition à la fois, Vini écoute puis réagit', async ({ page }) => {
+    const erreurs = await ouvrir(page, { onglet: '', stockage: PAGE, avant: FAUX_UMAMI });
+    await page.locator('.vt-ecoute').scrollIntoViewIfNeeded();
+    await page.locator('#vtBien').click();
+    await page.waitForFunction(() => vtEc.jeu === true, null, { timeout: 15000 });
+    // 16 temps à 124 BPM chacun, coupés pile sur un temps
+    expect(await page.evaluate(() => [vtEc.a.duration, vtEc.b.duration].map(d => Math.round(d * 100) / 100))).toEqual([7.74, 7.74]);
+    await expect(page.locator('#vtBien')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#vtRate')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#vtViniEcoute')).toHaveClass(/vn-danse/);
+    // l'autre bouton coupe la première et lance la sienne
+    await page.locator('#vtRate').click();
+    await page.waitForFunction(() => vtEc.jeu === true && vtEc.v === 'rate', null, { timeout: 15000 });
+    await expect(page.locator('#vtBien')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#vtRate')).toHaveAttribute('aria-pressed', 'true');
+    // la transition va au bout : Vini grimace après la ratée
+    await page.evaluate(() => vtEcouteStop(true));
+    await expect(page.locator('#vtViniEcoute')).toHaveClass(/vn-rate/);
+    await expect(page.locator('#vtRate')).toHaveAttribute('aria-pressed', 'false');
+    // un second clic sur le bouton qui joue l'arrête
+    await page.locator('#vtBien').click();
+    await page.waitForFunction(() => vtEc.jeu === true && vtEc.v === 'bien', null, { timeout: 15000 });
+    await page.locator('#vtBien').click();
+    expect(await page.evaluate(() => vtEc.jeu)).toBe(false);
+    // comptée une fois, avec la première version écoutée
+    expect(await page.evaluate(() => window.__stats.filter(e => e[0] === 'page-accueil-ecoute'))).toEqual([['page-accueil-ecoute', { version: 'bien', accueil: 'page' }]]);
+    // « C'est parti » coupe le son
+    await page.locator('#vtRate').click();
+    await page.waitForFunction(() => vtEc.jeu === true, null, { timeout: 15000 });
+    await page.evaluate(() => vitrinePart());
+    expect(await page.evaluate(() => [vtEc.jeu, vtEc.sons])).toEqual([false, null]);
+    expect(erreurs).toEqual([]);
+  });
+
+  test('la piste d\'« Écoute la différence » est dessinée avant toute écoute', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    await page.locator('.vt-ecoute').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => !!(vtEc.a && vtEc.b), null, { timeout: 15000 });
+    // des pixels orange (A) et bleus (B) sur la piste
+    const couleurs = await page.evaluate(() => { const cv = $('vtOnde'), g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let o = 0, bl = 0;
+      for (let i = 0; i < d.length; i += 4){ if (d[i] > 200 && d[i + 1] > 90 && d[i + 1] < 160 && d[i + 2] < 110) o++; if (d[i + 2] > 200 && d[i] < 110 && d[i + 1] > 130) bl++; } return [o, bl]; });
+    expect(couleurs[0]).toBeGreaterThan(200);
+    expect(couleurs[1]).toBeGreaterThan(200);
+  });
+
+  test('les trois étapes : une vidéo chacune, un clic en choisit une, elles s\'enchaînent à la fin de chaque vidéo', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    await expect(page.locator('#vtEt1')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#vtEtVideo')).toHaveAttribute('poster', 'img/vitrine/table.jpg');
+    await page.locator('#vtEt3').click();
+    await expect(page.locator('#vtEt3')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#vtEt1')).toHaveAttribute('aria-selected', 'false');
+    await expect(page.locator('#vtEtVideo')).toHaveAttribute('src', 'img/vitrine/note.mp4');
+    await expect(page.locator('#vtEtVideo')).toHaveAttribute('aria-label', 'Vini te note');
+    // la vidéo finie : l'étape suivante (après la 3, la 1)
+    await page.evaluate(() => $('vtEtVideo').dispatchEvent(new Event('ended')));
+    await expect(page.locator('#vtEt1')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#vtEtVideo')).toHaveAttribute('src', 'img/vitrine/table.mp4');
+    // au clavier : la flèche passe à l'étape suivante
+    await page.locator('#vtEt1').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#vtEt2')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#vtEt2')).toBeFocused();
+  });
+
+  test('Vini saute de joie quand le swap tombe dans la vidéo du jeu', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    await expect(page.locator('#vtViniHeros')).not.toHaveClass(/vn-parfait/);
+    await page.evaluate(() => { const v = $('vtVideo'); let t = 5.5; Object.defineProperty(v, 'currentTime', { get: () => t, set: x => { t = x; }, configurable: true });
+      v.dispatchEvent(new Event('timeupdate')); t = 5.9; v.dispatchEvent(new Event('timeupdate')); });
+    await expect(page.locator('#vtViniHeros')).toHaveClass(/vn-parfait/);
+  });
+
+  test('graphite et couleurs des platines : le violet pour le bouton seulement, coches simples, titres sans point final', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    const r = await page.evaluate(() => {
+      const cs = s => getComputedStyle(document.querySelector(s));
+      return { fond: cs('#vitrine').backgroundColor, coche: getComputedStyle(document.querySelector('.vt-carte li'), '::before').backgroundColor,
+        pro: cs('.vt-carte.vt-pro').backgroundColor, badge: cs('.vt-badge').backgroundColor, go: cs('#vtGo').backgroundColor,
+        titres: [...document.querySelectorAll('#vitrine h2')].map(h => h.textContent.trim()) };
+    });
+    expect(r.fond).toBe('rgb(13, 14, 17)');
+    expect(r.coche).toBe('rgba(0, 0, 0, 0)');          // plus de rond de couleur derrière les coches
+    expect(r.badge).toBe('rgba(0, 0, 0, 0)');          // « 7 jours gratuits » : un contour, plus une pastille violette
+    expect(r.pro).not.toContain('124, 77, 255');        // la carte Pro n'est plus teintée de violet
+    expect(r.go).toBe('rgb(124, 77, 255)');             // le bouton reste violet
+    for (const t of r.titres) expect(t.endsWith('.')).toBe(false);
+  });
+
+  test('les vidéos, leurs images d\'attente et les deux extraits sont bien là (français et anglais)', async ({ page }) => {
+    await page.goto('/index.html');
+    const manque = await page.evaluate(async () => {
+      const f = [];
+      for (const d of ['img/vitrine/', 'img/vitrine/en/']) for (const n of ['jeu', 'table', 'piste', 'note']) f.push(d + n + '.mp4', d + n + '.jpg');
+      f.push('img/vitrine/ecoute-a.mp3', 'img/vitrine/ecoute-b.mp3');
+      const r = await Promise.all(f.map(u => fetch(u, { method: 'HEAD' }).then(x => x.ok ? null : u)));
+      return r.filter(Boolean);
+    });
+    expect(manque).toEqual([]);
   });
 });

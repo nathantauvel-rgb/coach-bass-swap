@@ -134,6 +134,8 @@ Dans l'ordre où un joueur les rencontre :
 |---|---|
 | `test-accueil` | Nouveau visiteur tiré au sort pour le test de la page d'accueil (lot 83), avec son `groupe` : `page` ou `vini` |
 | `page-accueil-go` | Il a cliqué sur « C'est parti » de la page d'accueil (groupe `page`) |
+| `page-accueil-table` | Sur la page d'accueil, il a choisi sa table dans « Ta table est reconnue ? » (lot 95), avec `table` (son identifiant, ou `autre`) |
+| `page-accueil-ecoute` | Sur la page d'accueil, il a écouté une transition d'« Écoute la différence » (lot 95), avec `version` : `rate` ou `bien` (la première écoutée) |
 | `anglais` | Il a ouvert le site en anglais (bouton EN, ou une adresse avec `?lang=en`), une fois par navigateur (lots 53 et 80) |
 | `sans-midi` | Le navigateur ne peut pas parler à une table (iPhone, appli TikTok, Safari, Firefox) |
 | `premiers-pas-fin` | Il a répondu aux questions de Vini (avec son parcours et s'il a une table) |
