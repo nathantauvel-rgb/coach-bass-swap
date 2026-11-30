@@ -6,9 +6,15 @@
 <title>DJingood · Apprends à mixer sur ta table DJ, en jouant</title>
 <!-- Ce que Google et les liens partagés montrent du site (lot 50). La seule adresse officielle est djingood.fr :
      www.djingood.fr et coach-bass-swap.vercel.app affichent la même page, « canonical » dit à Google laquelle garder.
-     Les icônes et img/partage.jpg sont fabriquées par node tests/icones.js. -->
+     Les icônes et img/partage.jpg sont fabriquées par node tests/icones.js.
+     Lot 98 : sur djingood.com, l'adresse anglaise, middleware.js remplace ces lignes par leur version anglaise. Changer une
+     de ces lignes, c'est changer aussi EN_TETE dans middleware.js (tests/usa.spec.js le vérifie). -->
 <meta name="description" content="Tu as une table DJ et tu n'y connais rien ? DJingood t'apprend à mixer en jouant : le site écoute ta table et note tes gestes. Tout le chapitre 1 est gratuit.">
 <link rel="canonical" href="https://djingood.fr/">
+<!-- Lot 98 : la même page existe en anglais sur djingood.com (middleware.js y change le haut de la page) -->
+<link rel="alternate" hreflang="fr" href="https://djingood.fr/">
+<link rel="alternate" hreflang="en" href="https://djingood.com/">
+<link rel="alternate" hreflang="x-default" href="https://djingood.fr/">
 <meta property="og:site_name" content="DJingood">
 <meta property="og:title" content="DJingood · Apprends à mixer sur ta table DJ, en jouant">
 <meta property="og:description" content="Branche ta table : le site écoute tes gestes et te note au temps près. En deux semaines, tes premières vraies transitions propres.">
@@ -36,8 +42,8 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="stylesheet" href="styles.css">
 <!-- Lot 53 : en anglais, la page reste cachée le temps que js/anglais.js la traduise (4 s au plus, si un fichier ne vient pas).
-     Lot 84 : même ordre que LANGUE (js/langue.js) : ?lang, puis l'anglais de la visite, puis le choix gardé -->
-<script>try{var l=(location.search.match(/[?&]lang=(en|fr)/)||[])[1],s=null;try{s=sessionStorage.getItem('coach-langue-visite')}catch(e){}l=l||s||localStorage.getItem('coach-langue');if(l==='en'){document.documentElement.classList.add('trad');setTimeout(function(){document.documentElement.classList.remove('trad')},4000)}}catch(e){}</script>
+     Lot 84 : même ordre que LANGUE (js/langue.js) : ?lang, puis l'anglais de la visite, puis le choix gardé ; lot 98 : sinon, l'anglais sur djingood.com -->
+<script>try{var l=(location.search.match(/[?&]lang=(en|fr)/)||[])[1],s=null;try{s=sessionStorage.getItem('coach-langue-visite')}catch(e){}l=l||s||localStorage.getItem('coach-langue');if(!l&&/(^|\.)djingood\.com$/i.test(location.hostname))l='en';if(l==='en'){document.documentElement.classList.add('trad');setTimeout(function(){document.documentElement.classList.remove('trad')},4000)}}catch(e){}</script>
 </head>
 <body>
 <canvas id="confetti" aria-hidden="true"></canvas>

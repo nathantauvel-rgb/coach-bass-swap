@@ -41,7 +41,8 @@ const JETON = 'https://oauth2.googleapis.com/token';
 const BREVO = 'https://api.brevo.com/v3/smtp/email';
 // Même expéditeur que les mails de Firebase depuis le 10 nov. 2026 : ce que les joueurs ont déjà marqué « pas un spam » compte
 const EXPEDITEUR = { name: 'DJingood', email: 'noreply@djingood.fr' };
-const SITES = ['https://djingood.fr', 'https://www.djingood.fr', 'https://coach-bass-swap.vercel.app'];
+// Lot 98 : djingood.com, l'adresse anglaise (le lien ramène là où le joueur l'a demandé : chaque adresse garde son compte)
+const SITES = ['https://djingood.fr', 'https://www.djingood.fr', 'https://coach-bass-swap.vercel.app', 'https://djingood.com', 'https://www.djingood.com'];
 const MAX = 3;   // liens par adresse et par heure (heure pleine, UTC)
 const SUJET = 'Ton lien pour te connecter à DJingood';
 const SUJET_EN = 'Your link to sign in to DJingood';   // lot 80 : le site en anglais envoie { langue: 'en' }
@@ -131,7 +132,7 @@ const EN = {
   salut: p => p ? 'Hi ' + p + '!' : 'Hi!',
   texte: (p, lien) => EN.salut(p) + '\n\nHere is your link to sign in to DJingood:\n' + lien +
     '\n\nOpen it on the computer where you will plug in your controller: your plan and your progress will be there.\n\n' +
-    'This link only works once. Didn’t ask for anything? Ignore this email: nothing happens without a click.\n\nVini, from DJingood\nhttps://djingood.fr',
+    'This link only works once. Didn’t ask for anything? Ignore this email: nothing happens without a click.\n\nVini, from DJingood\nhttps://djingood.com',
   apercu: 'One click, and your plan is on your computer.', voici: 'Here is your link to sign in to DJingood.', bouton: 'Sign me in',
   ouvre: 'Open it on the computer where you will plug in your controller: your plan and your progress will be there.',
   unefois: 'This link only works once. Didn’t ask for anything? Ignore this email: nothing happens without a click.',
@@ -189,7 +190,7 @@ function mailHtmlEn(prenom, l, p){
     '<p style="' + p + ';font-size:13px;color:#5b5f73">' + html(EN.panne) + '<br>' +
     '<a href="' + l + '" style="color:#5b3fd6;word-break:break-all">' + l + '</a></p>' +
     '</td></tr><tr><td style="padding:4px 28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#8a8ea0">' +
-    'DJingood · <a href="https://djingood.fr" style="color:#8a8ea0">djingood.fr</a></td></tr>' +
+    'DJingood · <a href="https://djingood.com" style="color:#8a8ea0">djingood.com</a></td></tr>' +
     '</table></td></tr></table></body></html>';
 }
 

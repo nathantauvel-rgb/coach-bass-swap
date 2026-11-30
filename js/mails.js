@@ -40,6 +40,8 @@ const ML_LENT = 8000;                         // au-delà, on considère que la 
 const ML_REPS = ['oui', 'non', 'attente'];
 // Lot 80 : en anglais, ni case ni interrupteur tant que les mails de Vini n'existent pas en anglais (ils partiraient en
 // français) : passer ML_PRET_EN à true le jour où une liste et des mails anglais sont prêts dans Brevo.
+// Lot 98 : tout est prêt côté site (mails/en/, la liste BREVO_LISTE_EN d'api/mails.js) ; reste à faire dans Brevo par
+// l'utilisateur (MAILS.md, « Les mails en anglais »), puis à passer ML_PRET_EN à true.
 const ML_PRET_EN = false;
 function mlActif(){ let t = false; try { t = window.DJINGO_MAILS === true; } catch (e) {} return (ML_PRET || t) && cptOn() && (LANGUE !== 'en' || ML_PRET_EN); }   // DJINGO_MAILS : pour les tests
 
@@ -83,7 +85,8 @@ function mlAppel(action, o = {}){
 }
 // Dire oui ou non, puis le retenir (seulement si c'est vraiment parti)
 function mlDit(oui, ou){
-  const o = oui ? { prenom: cpt.prenom === 'toi' ? '' : cpt.prenom, niveau: mlNiveau(), ou } : { ou };
+  // lot 98 : le site anglais le dit, pour que le joueur aille dans la liste des mails anglais (api/mails.js)
+  const o = Object.assign(oui ? { prenom: cpt.prenom === 'toi' ? '' : cpt.prenom, niveau: mlNiveau(), ou } : { ou }, LANGUE === 'en' ? { langue: 'en' } : {});
   return mlAppel(oui ? 'oui' : 'non', o).then(() => { mlNote(oui ? 'oui' : 'non', ou); stat(oui ? 'mails-oui' : 'mails-non', { ou }); mlRend(); });
 }
 // Le joueur dit oui. Adresse confirmée : elle part chez Brevo. Sinon, Firebase lui envoie d'abord le lien de

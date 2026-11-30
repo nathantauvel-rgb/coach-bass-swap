@@ -66,3 +66,20 @@ partir de la clé de test rangée dans un fichier de l'ordinateur, hors de tout 
   de chaque passage).
 - Dans Stripe, rien à régler de plus. Les abonnements des essais portent `metadata.essai = semaine` (le mois offert :
   `mois-offert`), et `metadata.rappel` une fois le mail parti.
+
+## 6. Les dollars (lot 98 « Prêt pour les États-Unis », 30 nov. 2026)
+- Décision de l'utilisateur : sur le site anglais (djingood.com, ou djingood.fr en anglais), les mêmes chiffres en dollars :
+  4,99 $ par mois, 49,99 $ par an, 34,99 $ la première année avec le rattrapage. Le site français reste en euros.
+- Chez Stripe, ce sont **les mêmes deux prix** : chacun reçoit une version en dollars à côté de l'euro (« currency
+  options »). Pas de nouveau prix, rien à changer dans Vercel. `api/pro.js` demande la page de paiement en dollars
+  (`currency: usd`) quand le joueur vient du site anglais ; si un prix n'a pas encore sa version en dollars, la page s'ouvre
+  en euros, payer reste possible.
+- Pour ajouter les dollars aux deux prix : un petit script hors Git (le dépôt est public), dans la copie du lot 98 :
+  `node captures/stripe-dollars/stripe-dollars.js` regarde seulement ; avec `--creer`, il ajoute 4,99 $ et 49,99 $
+  (seulement avec ton accord, juste avant la mise en ligne). Il retrouve les prix tout seul, par leur nom technique
+  (`djingood_pro_mois`, `djingood_pro_an`).
+- Le coupon du rattrapage (−15 €) reçoit tout seul sa version en dollars (−15 $) la première fois qu'un joueur du site
+  anglais y a droit.
+- Stripe verse en euros : un paiement en dollars est converti par Stripe, avec des frais de conversion (voir la page des
+  tarifs de Stripe). Les cartes américaines ont de toute façon les frais des cartes hors Europe.
+- Les mails de Stripe (reçus) suivent la langue du client : ce sont les réglages de ton tableau de bord.

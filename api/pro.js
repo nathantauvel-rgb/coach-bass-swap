@@ -42,6 +42,20 @@ const mails = require('./mails.js');   // la vérification du jeton Firebase, la
 const STRIPE = 'https://api.stripe.com/v1';
 const ACTIFS = ['active', 'trialing', 'past_due'];   // past_due : un paiement a échoué, Stripe réessaie ; Pro reste ouvert
 const FORMULES = ['mois', 'an'];
+/* Lot 98 « Prêt pour les États-Unis » (décision de l'utilisateur du 30 nov. 2026 : « on change juste la devise en
+   dollars ») : le site en anglais paie en dollars, avec les mêmes chiffres (4,99 $ par mois, 49,99 $ par an, 34,99 $ la
+   première année avec le rattrapage). Les deux prix de Stripe portent une version en dollars (currency_options, posée une
+   fois pour toutes par un petit script hors Git : STRIPE.md, « Les dollars ») ; la page de paiement la choisit avec
+   `currency: 'usd'`. Si un prix n'a pas
+   encore sa version en dollars, Stripe refuse la page : on la rouvre alors en euros, pour que payer reste toujours possible.
+   Retour de Stripe : à l'adresse d'où vient le joueur (djingood.com pour le site anglais), si c'est une des nôtres (HOTES).
+   Sinon le navigateur reviendrait sur djingood.fr, où il n'est pas connecté (chaque adresse garde son propre compte). */
+const HOTES = ['djingood.fr', 'www.djingood.fr', 'djingood.com', 'www.djingood.com', 'coach-bass-swap.vercel.app'];
+function siteDe(req){
+  const h = String((req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+  if (HOTES.includes(h)) return 'https://' + h;
+  return (process.env.SITE_URL || 'https://djingood.fr').replace(/\/+$/, '');
+}
 
 function repond(res, code, d){ res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(d)); }
 // Les paramètres de Stripe s'envoient comme un formulaire : line_items[0][price]=…
@@ -165,12 +179,19 @@ async function rattrapageJusqua(qui, cle){
    « repeating » sur 1 mois, et pas « once » : avec les 7 jours gratuits, Stripe émet d'abord une facture à 0 € qui pourrait
    consommer un coupon « once » ; un coupon de 1 mois couvre la première vraie facture (au 7e jour, ou tout de suite sans
    essai) et jamais le renouvellement, un an plus tard. */
-async function couponRattrapage(cle){
-  try { await stripe('/coupons/' + RATTRAPAGE_COUPON, cle); }
+// Lot 98 : le coupon porte aussi sa remise en dollars (15 $), ajoutée au coupon déjà créé la première fois qu'un joueur du site
+// anglais y a droit (Stripe accepte qu'on ajoute une devise à un coupon existant)
+async function couponRattrapage(cle, dollars){
+  let c = null;
+  try { c = await stripe('/coupons/' + RATTRAPAGE_COUPON + '?expand[]=currency_options', cle); }
   catch (e){
     if (e.statut !== 404) throw e;
-    await stripe('/coupons', cle, { corps: { id: RATTRAPAGE_COUPON, amount_off: RATTRAPAGE_REMISE, currency: 'eur', duration: 'repeating', duration_in_months: 1, name: 'DJingood −15 €' } });
+    await stripe('/coupons', cle, { corps: { id: RATTRAPAGE_COUPON, amount_off: RATTRAPAGE_REMISE, currency: 'eur', duration: 'repeating', duration_in_months: 1, name: 'DJingood −15 €',
+      currency_options: { usd: { amount_off: RATTRAPAGE_REMISE } } } });
+    return RATTRAPAGE_COUPON;
   }
+  if (dollars && !(c && c.currency_options && c.currency_options.usd))
+    await stripe('/coupons/' + RATTRAPAGE_COUPON, cle, { corps: { currency_options: { usd: { amount_off: RATTRAPAGE_REMISE } } } });
   return RATTRAPAGE_COUPON;
 }
 
@@ -178,7 +199,7 @@ async function handler(req, res){
   if (req.method !== 'POST') return repond(res, 405, { erreur: 'methode' });
   const cle = process.env.STRIPE_CLE, prix = { mois: process.env.STRIPE_PRIX_MOIS, an: process.env.STRIPE_PRIX_AN };
   if (!cle || !prix.mois || !prix.an) return repond(res, 503, { erreur: 'pas-configure' });
-  const site = (process.env.SITE_URL || 'https://djingood.fr').replace(/\/+$/, '');
+  const site = siteDe(req);   // lot 98 : l'adresse d'où vient le joueur
 
   const m = /^Bearer (.+)$/.exec(String(req.headers.authorization || ''));
   let qui = null;
@@ -216,22 +237,22 @@ async function handler(req, res){
       }
       // lot 76 : les 7 jours gratuits, une seule fois par compte (un compte qui a déjà eu un abonnement paie tout de suite)
       if (semaine && await dejaAbonne(qui, cle)) return repond(res, 409, { erreur: 'essai-deja' });
+      // lot 80 : le site en anglais envoie { langue: 'en' } : la page de Stripe en anglais, et l'abonnement le retient
+      // (metadata.langue) pour que le mail de rappel de l'essai (api/rappel.js) parte en anglais ; lot 98 : et en dollars
+      const en = b.langue === 'en';
       // lot 81 : le rattrapage (l'année à 34,99 €), revérifié ici : la fenêtre de 48 heures, et jamais abonné
       let coupon = '', expire = 0;
       if (rattrapage){
         const fin = await rattrapageJusqua(qui, cle);
         if (!fin || await dejaAbonne(qui, cle)) return repond(res, 410, { erreur: 'rattrapage-fini' });
-        coupon = await couponRattrapage(cle);
+        coupon = await couponRattrapage(cle, en);
         // la page de paiement avec la remise se ferme à la fin de l'offre (Stripe : au moins 30 min, au plus 24 h après sa
         // création) ; sans ça, une page ouverte à la 47e heure resterait payable 24 h de plus (gardien du lot 81). 2 minutes de
         // marge de chaque côté : `t` est pris un instant avant que Stripe crée la page (second passage du gardien)
         const t = Math.floor(module.exports.maintenant() / 1000);
         expire = Math.max(t + 1800 + 120, Math.min(fin, t + 86400 - 120));
       }
-      // lot 80 : le site en anglais envoie { langue: 'en' } : la page de Stripe en anglais, et l'abonnement le retient
-      // (metadata.langue) pour que le mail de rappel de l'essai (api/rappel.js) parte en anglais
-      const en = b.langue === 'en';
-      const s = await stripe('/checkout/sessions', cle, { corps: Object.assign({
+      const corps = Object.assign({
         // lot 81 : Stripe refuse les codes promo ET une remise sur la même page : avec le rattrapage, la remise seulement
         mode: 'subscription', locale: en ? 'en' : 'fr',
         line_items: { 0: { price: prix[b.formule], quantity: 1 } },
@@ -250,7 +271,16 @@ async function handler(req, res){
         custom_text: { terms_of_service_acceptance: { message: en
           ? `I accept the [terms of sale](${site}/terms.html). I ask for access to DJingood Pro right away and I waive my 14-day right of withdrawal.`
           : `J'accepte les [conditions de vente](${site}/cgv.html). Je demande l'accès à DJingood Pro tout de suite et je renonce à mon délai de rétractation de 14 jours.` } }
-      }, essai ? { payment_method_collection: 'if_required' } : {}, coupon ? { discounts: { 0: { coupon } }, expires_at: expire } : { allow_promotion_codes: 'true' }) });
+      }, essai ? { payment_method_collection: 'if_required' } : {}, coupon ? { discounts: { 0: { coupon } }, expires_at: expire } : { allow_promotion_codes: 'true' },
+        en ? { currency: 'usd' } : {});   // lot 98 : en dollars sur le site anglais
+      let s;
+      try { s = await stripe('/checkout/sessions', cle, { corps }); }
+      catch (e){
+        // lot 98 : un prix sans sa version en dollars → Stripe refuse (400) : la même page, en euros
+        if (!corps.currency || e.statut !== 400) throw e;
+        delete corps.currency;
+        s = await stripe('/checkout/sessions', cle, { corps });
+      }
       return repond(res, 200, { url: s.url });
     }
 

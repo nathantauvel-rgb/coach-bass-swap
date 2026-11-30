@@ -355,6 +355,47 @@ test.describe('La fonction /api/mails', () => {
     return res;
   }
 
+  test.describe('lot 98 : les mails en anglais', () => {
+    test.afterEach(() => { delete process.env.BREVO_LISTE_EN; });
+    test('un joueur du site anglais va dans la liste anglaise, avec son étape en anglais ; jamais dans la française', async () => {
+      // sans la liste anglaise : refusé, rien chez Brevo
+      let r = await appel({ action: 'oui', prenom: 'Lea', niveau: 'Le fader', ou: 'creation', langue: 'en' });
+      expect(r.statusCode).toBe(503); expect(brevo.appels).toEqual([]);
+      process.env.BREVO_LISTE_EN = '9';
+      r = await appel({ action: 'oui', prenom: 'Lea', niveau: 'Le swap des basses', ou: 'creation', langue: 'en' });
+      expect(r.statusCode).toBe(200);
+      expect(brevo.appels[0].corps).toMatchObject({ email: 'lea@exemple.fr', listIds: [9] });
+      expect(brevo.appels[0].corps.attributes).toMatchObject({ PRENOM: 'Lea', NIVEAU: 'The bass swap', ACCORD_OU: 'creation' });
+      expect(brevo.appels[0].corps.attributes).not.toHaveProperty('LANGUE');   // Brevo refuse un champ qui n'existe pas
+      // le site français ne change pas
+      brevo.appels = [];
+      await appel({ action: 'oui', prenom: 'Léa', niveau: 'Le fader' });
+      expect(brevo.appels[0].corps).toMatchObject({ listIds: [7] });
+      expect(brevo.appels[0].corps.attributes.NIVEAU).toBe('Le fader');
+    });
+    test('chaque étape a son nom anglais ; « non » sort des deux listes ; « etat » regarde les deux', async () => {
+      for (const n of fn.NIVEAUX) expect(typeof fn.NIVEAUX_EN[n], n).toBe('string');
+      process.env.BREVO_LISTE_EN = '9';
+      await appel({ action: 'non' });
+      expect(brevo.appels[0].corps).toEqual({ emailBlacklisted: true, unlinkListIds: [7, 9] });
+      brevo.statut = 200; brevo.corps = { listIds: [9], emailBlacklisted: false };
+      expect((await appel({ action: 'etat' })).corps).toEqual({ oui: true });
+      brevo.corps = { listIds: [3], emailBlacklisted: false };
+      expect((await appel({ action: 'etat' })).corps).toEqual({ oui: false });
+    });
+    test('les trois mails anglais existent, sans un mot de français ni de djingood.fr', async () => {
+      const fs = require('fs'), path = require('path');
+      for (const f of ['1-welcome.html', '2-tip-32.html', '3-one-question.html']){
+        const s = fs.readFileSync(path.join(__dirname, '..', 'mails', 'en', f), 'utf8');
+        const corps = s.replace(/<!--[\s\S]*?-->/, '');   // le mode d'emploi en tête, pour l'utilisateur, reste en français
+        expect(corps, f).toContain('<html lang="en">');
+        expect(corps, f).toContain('{{ unsubscribe }}');
+        expect(corps, f).not.toContain('djingood.fr');
+        expect(corps.replace(/<[^>]+>/g, ' '), f).not.toMatch(/[àâçéèêëîïôûùœ]| tu | ton | ta /i);
+      }
+    });
+  });
+
   test('refuse ce qui n’est pas un POST, et attend ses réglages', async () => {
     expect((await appel({ action: 'etat' }, { methode: 'GET' })).statusCode).toBe(405);
     delete process.env.BREVO_CLE;

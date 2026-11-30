@@ -210,11 +210,61 @@ test.describe('La fonction /api/pro', () => {
     };
   });
   test.afterEach(() => { global.fetch = vraiFetch; for (const k of ['STRIPE_CLE', 'STRIPE_PRIX_MOIS', 'STRIPE_PRIX_AN']) delete process.env[k]; });
-  async function appel(corps, { methode = 'POST', j = jeton() } = {}){
+  // hote : l'adresse d'où vient le joueur (l'en-tête Host que Vercel transmet ; lot 98)
+  async function appel(corps, { methode = 'POST', j = jeton(), hote = '' } = {}){
     const res = { statusCode: 0, entetes: {}, corps: null, setHeader(k, v){ this.entetes[k] = v; }, end(t){ this.corps = JSON.parse(t); } };
-    await fn({ method: methode, headers: j ? { authorization: 'Bearer ' + j } : {}, body: corps }, res);
+    await fn({ method: methode, headers: Object.assign(j ? { authorization: 'Bearer ' + j } : {}, hote ? { host: hote } : {}), body: corps }, res);
     return res;
   }
+  const pageDePaiement = () => decodeURIComponent(stripe.appels.filter(a => a.url.endsWith('/checkout/sessions')).pop().corps);
+
+  test.describe('lot 98 : le site anglais', () => {
+    test('il paie en dollars et revient sur djingood.com ; le site français reste en euros, sur djingood.fr', async () => {
+      let r = await appel({ action: 'payer', formule: 'an', langue: 'en' }, { hote: 'djingood.com' });
+      expect(r.statusCode).toBe(200);
+      let corps = pageDePaiement();
+      for (const m of ['currency=usd', 'locale=en', 'success_url=https://djingood.com/?pro=merci&session={CHECKOUT_SESSION_ID}#apprendre',
+        'cancel_url=https://djingood.com/?pro=retour#apprendre', '(https://djingood.com/terms.html)', 'subscription_data[metadata][langue]=en'])
+        expect(corps).toContain(m);
+      r = await appel({ action: 'payer', formule: 'mois' }, { hote: 'djingood.fr' });
+      corps = pageDePaiement();
+      expect(corps).not.toContain('currency=');
+      expect(corps).toContain('success_url=https://djingood.fr/?pro=merci');
+      expect(corps).toContain('(https://djingood.fr/cgv.html)');
+      // www, et le port qu'un en-tête peut porter
+      await appel({ action: 'payer', formule: 'mois', langue: 'en' }, { hote: 'www.djingood.com:443' });
+      expect(pageDePaiement()).toContain('success_url=https://www.djingood.com/?pro=merci');
+    });
+    test('une adresse inconnue ne décide jamais du retour : djingood.fr (ou SITE_URL)', async () => {
+      await appel({ action: 'payer', formule: 'an', langue: 'en' }, { hote: 'djingood.com.pirate.example' });
+      expect(pageDePaiement()).toContain('success_url=https://djingood.fr/?pro=merci');
+      process.env.SITE_URL = 'https://coach-bass-swap.vercel.app/';
+      try {
+        await appel({ action: 'payer', formule: 'an' }, { hote: 'evil.example' });
+        expect(pageDePaiement()).toContain('success_url=https://coach-bass-swap.vercel.app/?pro=merci');
+      } finally { delete process.env.SITE_URL; }
+    });
+    test('un prix sans sa version en dollars : Stripe refuse, la même page s’ouvre en euros', async () => {
+      const f = global.fetch;
+      global.fetch = async (u, o = {}) => (u.endsWith('/checkout/sessions') && String(o.body).includes('currency=usd'))
+        ? (stripe.appels.push({ url: u, corps: o.body }), { ok: false, status: 400, json: async () => ({ error: { message: 'currency usd not supported' } }) }) : f(u, o);
+      const r = await appel({ action: 'payer', formule: 'an', langue: 'en' }, { hote: 'djingood.com' });
+      expect(r.statusCode).toBe(200);
+      expect(r.corps.url).toContain('checkout.stripe.com');
+      const pages = stripe.appels.filter(a => a.url.endsWith('/checkout/sessions')).map(a => decodeURIComponent(a.corps));
+      expect(pages.length).toBe(2);
+      expect(pages[0]).toContain('currency=usd');
+      expect(pages[1]).not.toContain('currency=');
+      expect(pages[1]).toContain('success_url=https://djingood.com/');   // toujours le retour anglais
+    });
+    test('« Gérer mon abonnement » revient aussi sur djingood.com', async () => {
+      stripe.abonnements = [ABO()];
+      await appel({ action: 'gerer', langue: 'en' }, { hote: 'djingood.com' });
+      const portail = decodeURIComponent(stripe.appels.find(a => a.url.endsWith('/billing_portal/sessions')).corps);
+      expect(portail).toContain('return_url=https://djingood.com/#apprendre');
+      expect(portail).toContain('locale=en');
+    });
+  });
 
   test('refuse ce qui n’est pas un POST, attend ses réglages, refuse un faux jeton', async () => {
     expect((await appel({ action: 'etat' }, { methode: 'GET' })).statusCode).toBe(405);
@@ -414,7 +464,7 @@ test.describe('La fonction /api/pro', () => {
       let r = await appel({ action: 'payer', formule: 'an', essai: 'semaine', rattrapage: true });
       expect(r.statusCode).toBe(200);
       const creation = stripe.appels.find(a => a.url.endsWith('/coupons'));
-      expect(decodeURIComponent(creation.corps)).toBe('id=djingood-rattrapage-1&amount_off=1500&currency=eur&duration=repeating&duration_in_months=1&name=DJingood −15 €');
+      expect(decodeURIComponent(creation.corps)).toBe('id=djingood-rattrapage-1&amount_off=1500&currency=eur&duration=repeating&duration_in_months=1&name=DJingood −15 €&currency_options[usd][amount_off]=1500');   // lot 98 : et −15 $
       let corps = decodeURIComponent(stripe.appels.find(a => a.url.endsWith('/checkout/sessions')).corps);
       for (const m of ['discounts[0][coupon]=djingood-rattrapage-1', 'subscription_data[metadata][rattrapage]=1', 'subscription_data[trial_period_days]=7', 'line_items[0][price]=price_an'])
         expect(corps).toContain(m);
@@ -452,6 +502,41 @@ test.describe('La fonction /api/pro', () => {
       r = await appel({ action: 'payer', formule: 'an', rattrapage: true });
       expect(r.statusCode).toBe(410);
       expect(stripe.appels.some(a => a.url.endsWith('/checkout/sessions'))).toBe(false);
+    });
+
+    test('lot 98 : en anglais, le coupon existant reçoit sa remise en dollars, une seule fois', async () => {
+      stripe.pages = [[page('u1', 3)]]; stripe.coupon = true;   // le coupon existe déjà, en euros seulement
+      let r = await appel({ action: 'payer', formule: 'an', rattrapage: true, langue: 'en' }, { hote: 'djingood.com' });
+      expect(r.statusCode).toBe(200);
+      const ajout = stripe.appels.find(a => a.url.endsWith('/coupons/djingood-rattrapage-1') && a.methode === 'POST');
+      expect(decodeURIComponent(ajout.corps)).toBe('currency_options[usd][amount_off]=1500');
+      expect(pageDePaiement()).toContain('currency=usd');
+      expect(pageDePaiement()).toContain('discounts[0][coupon]=djingood-rattrapage-1');
+      // le coupon a maintenant ses dollars : plus rien à lui ajouter ; en français, on ne lui ajoute jamais rien
+      const f = global.fetch;
+      global.fetch = async (u, o = {}) => u.includes('/coupons/') && (!o.method || o.method === 'GET')
+        ? (stripe.appels.push({ url: u, methode: 'GET' }), { ok: true, status: 200, json: async () => ({ id: 'djingood-rattrapage-1', currency_options: { usd: { amount_off: 1500 } } }) }) : f(u, o);
+      stripe.appels = [];
+      r = await appel({ action: 'payer', formule: 'an', rattrapage: true, langue: 'en' }, { hote: 'djingood.com' });
+      expect(r.statusCode).toBe(200);
+      expect(stripe.appels.some(a => a.url.includes('/coupons/') && a.methode === 'POST')).toBe(false);
+      global.fetch = f; stripe.appels = [];
+      await appel({ action: 'payer', formule: 'an', rattrapage: true }, { hote: 'djingood.fr' });
+      expect(stripe.appels.some(a => a.url.includes('/coupons/') && a.methode === 'POST')).toBe(false);
+    });
+
+    test('lot 98 : le mail de rappel anglais d’un abonnement en dollars dit « $ » et mène à djingood.com', async () => {
+      const { montantEn, mailHtmlEn, mailTexteEn } = require('../api/rappel.js');
+      const abo = (meta, iv = 'year', u = 4999) => ({ currency: 'usd', metadata: meta, items: { data: [{ price: { unit_amount: u, currency: 'eur', recurring: { interval: iv } } }] } });
+      expect(montantEn(abo({ rattrapage: '1' }))).toBe('$34.99 for your first year');
+      expect(montantEn(abo({}, 'month', 499))).toBe('$4.99 a month');
+      // un prix qui porterait un autre montant en dollars : celui-là
+      expect(montantEn({ currency: 'usd', metadata: {}, items: { data: [{ price: { unit_amount: 499, currency: 'eur', currency_options: { usd: { unit_amount: 599 } }, recurring: { interval: 'month' } } }] } })).toBe('$5.99 a month');
+      const h = mailHtmlEn('Monday, December 7', '$4.99 a month'), t = mailTexteEn('Monday, December 7', '$4.99 a month');
+      expect(h).toContain('href="https://djingood.com/"');
+      expect(h).not.toContain('djingood.fr');
+      expect(t).toContain('On djingood.com, open your account');
+      expect(t).not.toContain('djingood.fr');
     });
 
     test('le mail de rappel du 5e jour annonce 34,99 € pour un abonnement pris avec le rattrapage', async () => {

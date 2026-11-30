@@ -26,8 +26,8 @@
 <link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="stylesheet" href="styles.css">
 <!-- Lot 53 : en anglais, la page reste cachée le temps que js/anglais.js la traduise (4 s au plus, si un fichier ne vient pas).
-     Lot 84 : même ordre que LANGUE (js/langue.js) : ?lang, puis l'anglais de la visite, puis le choix gardé -->
-<script>try{var l=(location.search.match(/[?&]lang=(en|fr)/)||[])[1],s=null;try{s=sessionStorage.getItem('coach-langue-visite')}catch(e){}l=l||s||localStorage.getItem('coach-langue');if(l==='en'){document.documentElement.classList.add('trad');setTimeout(function(){document.documentElement.classList.remove('trad')},4000)}}catch(e){}</script>
+     Lot 84 : même ordre que LANGUE (js/langue.js) : ?lang, puis l'anglais de la visite, puis le choix gardé ; lot 98 : sinon, l'anglais sur djingood.com -->
+<script>try{var l=(location.search.match(/[?&]lang=(en|fr)/)||[])[1],s=null;try{s=sessionStorage.getItem('coach-langue-visite')}catch(e){}l=l||s||localStorage.getItem('coach-langue');if(!l&&/(^|\.)djingood\.com$/i.test(location.hostname))l='en';if(l==='en'){document.documentElement.classList.add('trad');setTimeout(function(){document.documentElement.classList.remove('trad')},4000)}}catch(e){}</script>
 </head>
 <body class="pres">
 <div class="wrap">

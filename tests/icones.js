@@ -6,6 +6,7 @@
 //   img/icone-180.png    l'icône d'un iPhone quand on ajoute le site à l'écran d'accueil (fond plein : iOS remplit
 //                        le transparent en noir et arrondit lui-même les coins)
 //   img/partage.jpg      l'aperçu quand on partage un lien vers le site (WhatsApp, TikTok, Discord…), 1200 × 630
+//   img/partage-en.jpg   le même, en anglais, pour djingood.com (lot 98, middleware.js)
 const { chromium } = require('@playwright/test'), path = require('path'), fs = require('fs');
 const RACINE = path.join(__dirname, '..'), IMG = path.join(RACINE, 'img');
 const icone = fs.readFileSync(path.join(IMG, 'vini-icone.svg'), 'utf8'), logo = fs.readFileSync(path.join(IMG, 'vini-logo.svg'), 'utf8');
@@ -34,8 +35,10 @@ const ico = pngs => {
   fs.writeFileSync(path.join(IMG, 'icone-192.png'), await carre(192));
   fs.writeFileSync(path.join(IMG, 'icone-180.png'), await carre(180, .1, FOND));
 
+  // Lot 98 : la même image en anglais pour djingood.com (middleware.js), img/partage-en.jpg
+  const partage = async (langue, titre, adr, fichier) => {
   const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  await p.setContent(`<!doctype html><html lang="fr"><head>
+  await p.setContent(`<!doctype html><html lang="${langue}"><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=block">
 <style>
   html,body{margin:0}
@@ -47,9 +50,12 @@ const ico = pngs => {
   .titre{font-size:42px;font-weight:800;line-height:1.2;margin-top:22px;white-space:nowrap}
   .adr{display:inline-block;margin-top:34px;font-size:30px;font-weight:800;color:${ORANGE}}
 </style></head><body><div class="af"><div class="vini">${logo}</div>
-<div><div class="nom"><span>DJ</span>ingood</div><div class="titre">Apprends à mixer<br>sur ta table DJ, en jouant.</div><div class="adr">djingood.fr</div></div></div></body></html>`);
+<div><div class="nom"><span>DJ</span>ingood</div><div class="titre">${titre}</div><div class="adr">${adr}</div></div></div></body></html>`);
   await p.evaluate(() => document.fonts.ready);
-  fs.writeFileSync(path.join(IMG, 'partage.jpg'), await p.screenshot({ type: 'jpeg', quality: 86 }));
+  fs.writeFileSync(path.join(IMG, fichier), await p.screenshot({ type: 'jpeg', quality: 86 })); await p.close();
+  };
+  await partage('fr', 'Apprends à mixer<br>sur ta table DJ, en jouant.', 'djingood.fr', 'partage.jpg');
+  await partage('en', 'Learn to mix<br>on your DJ controller, by playing.', 'djingood.com', 'partage-en.jpg');
   await b.close();
-  console.log('favicon.ico, img/icone-192.png, img/icone-180.png, img/partage.jpg');
+  console.log('favicon.ico, img/icone-192.png, img/icone-180.png, img/partage.jpg, img/partage-en.jpg');
 })();

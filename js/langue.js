@@ -16,6 +16,13 @@
    (sessionStorage, propre à l'onglet) : quelqu'un qui ouvre une fois le lien des pubs ne retrouve plus djingood.fr en
    anglais les jours suivants. Un clic sur le bouton, lui, est toujours gardé. ?lang=fr est toujours gardé. */
 const LANGUE_VISITE = 'coach-langue-visite';
+/* Lot 98 « Prêt pour les États-Unis » (djingood.com acheté par l'utilisateur le 30 nov. 2026) : djingood.com est l'adresse
+   anglaise. Elle s'ouvre en anglais sans ?lang=en ; ?lang=fr ou un clic sur FR (gardé dans coach-langue, propre à cette
+   adresse : le navigateur ne mélange pas ce qui est gardé sur djingood.fr et sur djingood.com) la remet en français.
+   djingood.fr ne change pas : français d'abord. Même règle dans le petit script en tête d'index.html et de presentation.html.
+   Ce que voient Google et les liens partagés sur djingood.com (titre, description, aperçu en anglais) : middleware.js. */
+const LANGUE_DOMAINE_EN = /(^|\.)djingood\.com$/i;
+function langueDomaineEn(){ try { return LANGUE_DOMAINE_EN.test(location.hostname); } catch (e) { return false; } }
 const LANGUE = (() => {
   let q = null, garde = null, visite = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -32,7 +39,8 @@ const LANGUE = (() => {
     return 'en';
   }
   if (visite === 'en') return 'en';
-  return garde === 'en' ? 'en' : 'fr';
+  if (garde === 'en' || garde === 'fr') return garde;
+  return langueDomaineEn() ? 'en' : 'fr';   // lot 98 : rien de choisi, la langue de l'adresse
 })();
 // Les dates, les heures et les grands nombres s'écrivent à l'anglaise en anglais (lot 80 : pro.js, compte.js, objectif.js,
 // rekordbox.js s'en servent à la place de 'fr-FR')
@@ -108,8 +116,9 @@ function tr(s){
   if (LANGUE !== 'en' || typeof s !== 'string') return s;
   // un pourcentage à la française (« 0,0 % », le tempo d'une platine) : « 0.0% »
   if (/^\s*[-+−]?\d+,\d+\s?%\s*$/.test(s)) return s.replace(',', '.').replace(/\s?%/, '%');
-  // un prix à la française (« 4,99 € ») : « €4.99 » (lot 80)
-  if (/^\s*\d+(?:,\d+)?\s?€\s*$/.test(s)) return s.replace(/(\d+)(?:,(\d+))?\s?€/, (m, e, c) => '€' + e + (c ? '.' + c : ''));
+  // un prix à la française (« 4,99 € ») : « $4.99 » (lot 80 ; lot 98, décision de l'utilisateur du 30 nov. 2026 : en anglais,
+  // les mêmes chiffres en dollars, et Stripe encaisse en dollars, api/pro.js)
+  if (/^\s*\d+(?:,\d+)?\s?€\s*$/.test(s)) return s.replace(/(\d+)(?:,(\d+))?\s?€/, (m, e, c) => '$' + e + (c ? '.' + c : ''));
   // un nombre à virgule tout seul (« 124,0 », le tempo écrit sur une platine) : « 124.0 » (lot 80)
   if (/^\s*[-+−]?\d+,\d+\s*$/.test(s)) return s.replace(',', '.');
   if (!/[A-Za-zÀ-ÿ]/.test(s)) return s;

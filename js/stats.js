@@ -21,7 +21,7 @@ const LIEN_CONNEXION = (() => { try {
 } catch (e) {} return ''; })();
 const STATS_ID ='e77050d6-198a-4d10-949f-74ec3df03ac2';
 const STATS_SRC = 'https://cloud.umami.is/script.js';
-const STATS_DOMAINES = ['djingood.fr', 'www.djingood.fr', 'coach-bass-swap.vercel.app'];
+const STATS_DOMAINES = ['djingood.fr', 'www.djingood.fr', 'coach-bass-swap.vercel.app', 'djingood.com', 'www.djingood.com'];   // lot 98 : djingood.com, l'adresse anglaise
 const STATS_KEY = 'coach-stats', STATS_NON = 'umami.disabled';
 // Les étapes comptées une fois par navigateur, dans l'ordre où un joueur les rencontre
 const STATS_ETAPES = ['anglais', 'sans-midi', 'premiers-pas-fin', 'premiers-pas-passes', 'comprendre-1', 'comprendre-fin', 'table-branchee', 'table-choisie', 'table-test', 'table-muet', 'table-reglee', 'premiere-partie', 'premiere-reussite', 'reglage-avant-niveau',
@@ -86,8 +86,13 @@ function statQui(uid){
 // Lot 83 : le groupe du test de la page d'accueil (coach-vitrine, tiré au sort par vitrine.js pour les nouveaux venus) part avec
 // chaque envoi, sous le nom `accueil` ('page' ou 'vini') : Umami et PostHog comparent alors les deux groupes, étape par étape
 function statGroupe(){ try { const g = localStorage.getItem('coach-vitrine'); return g === 'page' || g === 'vini' ? g : ''; } catch (e) { return ''; } }
+// Lot 98 « Prêt pour les États-Unis » : sur le site en anglais, chaque envoi porte `langue: 'en'` (rien en français, comme
+// avant) : Umami et PostHog séparent les joueurs du site anglais des autres (combien essaient Pro, pour 100 tables
+// branchées). LANGUE vient de js/langue.js, chargé avant ce fichier dans index.html et presentation.html.
+function statLangue(){ try { return typeof LANGUE === 'string' ? LANGUE : ''; } catch (e) { return ''; } }
 function stat(nom, d){
   const g = statGroupe(); if (g) d = Object.assign({}, d || {}, { accueil: g });
+  if (statLangue() === 'en') d = Object.assign({}, d || {}, { langue: 'en' });
   phEnvoie('capture', [nom, d || {}]);
   statUmami(nom, d);
 }

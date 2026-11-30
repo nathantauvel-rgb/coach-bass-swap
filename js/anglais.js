@@ -1260,7 +1260,7 @@ enDe({
   "sans table": "no controller",
   "sur ton téléphone": "on your phone",
   "avec ta table": "with your controller",
-  "soit 4,17 € par mois": "that's €4.17 a month",
+  "soit 4,17 € par mois": "that's $4.17 a month",
 });
 
 /* ---------- js/premiers.js (lot 80) ---------- */
@@ -1338,7 +1338,7 @@ enDe({
   "Ton compte est créé : ton plan et ta progression sont gardés.": "Your account is created: your plan and your progress are saved.",
   "Le lien n'a pas pu partir": "The link couldn't be sent",
   "J'envoie ton lien pour l'ordinateur…": "Sending your link for the computer…",
-  "Sur ton ordinateur, ouvre djingood.fr et choisis « J'ai déjà un compte », avec la même adresse : je t'enverrai un lien là-bas.": "On your computer, open djingood.fr and choose \"I already have an account\", with the same address: I'll send you a link there.",
+  "Sur ton ordinateur, ouvre djingood.fr et choisis « J'ai déjà un compte », avec la même adresse : je t'enverrai un lien là-bas.": "On your computer, open djingood.com and choose \"I already have an account\", with the same address: I'll send you a link there.",
   "Ils sont dans ta boîte de réception ou dans tes spams : ouvre le plus récent sur ton PC. Tu pourras en redemander un plus tard.": "They're in your inbox or your spam: open the most recent one on your computer. You can ask for another one later.",
   "Ta table, ce sera sur ordinateur. Ouvre ce mail sur ton PC : tu seras connecté tout de suite.": "Your controller is for the computer. Open this email on your computer: you'll be signed in right away.",
 });
@@ -1361,9 +1361,9 @@ enDe({
   "Tu n'as pas lancé B : repère la fin de A sur la piste, puis lance B pour que son drop tombe dessus.": "You didn't start B: find the end of A on the track, then start B so its drop lands right on it.",
   "Tu t'es fait piéger par le break de A : la musique s'est vidée, mais ce n'était pas la fin. Sur la piste, on voyait que A repartait à fond après le break.": "A's break fooled you: the music emptied out, but it wasn't the end. On the track, you could see A coming back full blast after the break.",
   "Ta première transition !": "Your first transition!",
-  "49,99 € par an": "€49.99 a year",
-  "Plutôt au mois (4,99 €) ?": "Monthly instead (€4.99)?",
-  "Plutôt à l'année (49,99 €, 2 mois offerts) ?": "Yearly instead (€49.99, 2 months free)?",
+  "49,99 € par an": "$49.99 a year",
+  "Plutôt au mois (4,99 €) ?": "Monthly instead ($4.99)?",
+  "Plutôt à l'année (49,99 €, 2 mois offerts) ?": "Yearly instead ($49.99, 2 months free)?",
 });
 
 /* ---------- js/parcours.js (lot 80) ---------- */
@@ -1373,7 +1373,7 @@ enDe({
   "Lire la structure des morceaux, éviter le piège du break, une seule mélodie à la fois : comme dans rekordbox.": "Reading track structure, avoiding the break trap, one melody at a time: just like in rekordbox.",
   "Avec ta musique : importe ta collection rekordbox, choisis un morceau, et prépare la transition avec un de ceux qui vont avec.": "With your music: import your rekordbox collection, pick a track, and prepare the transition with one that goes with it.",
   "Les 7 gestes, avec ta table : ouvre le lien sur ton ordinateur, tu seras déjà connecté.": "The 7 moves, with your controller: open the link on your computer, you'll already be signed in.",
-  "Les 7 gestes, avec ta table : ouvre djingood.fr sur ton ordinateur.": "The 7 moves, with your controller: open djingood.fr on your computer.",
+  "Les 7 gestes, avec ta table : ouvre djingood.fr sur ton ordinateur.": "The 7 moves, with your controller: open djingood.com on your computer.",
   "Tes gestes gratuits sont faits, bravo ! La suite t'attend dans DJingood Pro.": "Your free moves are done, well done! The rest is waiting for you in DJingood Pro.",
 });
 
@@ -1425,7 +1425,7 @@ enDe({
   "Découvrir Pro": "Discover Pro",
   "Continuer avec Pro": "Continue with Pro",
   "Prendre mon mois offert": "Claim my free month",
-  "4,99 € par mois": "€4.99 a month",
+  "4,99 € par mois": "$4.99 a month",
   "Aller à Ma musique": "Go to My music",
   "Sans engagement : tu arrêtes quand tu veux.": "No commitment: cancel anytime.",
   "Pour t'entraîner sans limite": "To practice without limits",
@@ -1450,9 +1450,9 @@ enDe({
   "On reprend où tu en étais ?": "Pick up where you left off?",
   "Passer à Pro": "Go Pro",
   "Pour toi": "For you",
-  "49,99 € pour l'année (soit 4,17 € par mois)": "€49.99 for the year (that's €4.17 a month)",
+  "49,99 € pour l'année (soit 4,17 € par mois)": "$49.99 for the year (that's $4.17 a month)",
   "Ton premier mois est offert": "Your first month is free",
-  "Sans carte bancaire : merci d'avoir été là avant Pro. Ensuite, 4,99 € par mois ou 49,99 € par an, seulement si tu continues.": "No credit card: thanks for being here before Pro. After that, €4.99 a month or €49.99 a year, only if you keep going.",
+  "Sans carte bancaire : merci d'avoir été là avant Pro. Ensuite, 4,99 € par mois ou 49,99 € par an, seulement si tu continues.": "No credit card: thanks for being here before Pro. After that, $4.99 a month or $49.99 a year, only if you keep going.",
   "Continue avec DJingood Pro": "Keep going with DJingood Pro",
   "Formule": "Plan",
   "Au mois": "Monthly",
@@ -1463,7 +1463,7 @@ enDe({
   "L'entraînement et Ma musique": "Practice and My music",
   "Essai gratuit": "Free trial",
   "Mois offert": "Free month",
-  "4,99 € par mois, ou 49,99 € par an.": "€4.99 a month, or €49.99 a year.",
+  "4,99 € par mois, ou 49,99 € par an.": "$4.99 a month, or $49.99 a year.",
   "Gérer mon abonnement": "Manage my subscription",
   "La page de l'abonnement ne s'ouvre pas. Vérifie ta connexion, puis réessaie.": "The subscription page won't open. Check your connection, then try again.",
 });
@@ -1979,13 +1979,13 @@ enDe({
 
 /* ---------- presentation.html (lot 80) ---------- */
 enDe({
-  "<b>3 exercices gratuits</b> · puis 4,99 € par mois, sans engagement · rien à installer": "<b>3 free exercises</b> · then €4.99 a month, no commitment · nothing to install",
+  "<b>3 exercices gratuits</b> · puis 4,99 € par mois, sans engagement · rien à installer": "<b>3 free exercises</b> · then $4.99 a month, no commitment · nothing to install",
   "Presque rien : pas de publicité, pas de cookie. Le site compte ses visites sans cookie, sans jamais garder ton prénom ni ton adresse dans ses statistiques, et ton avis ne part que si tu l'envoies. Tout est expliqué dans <a href=\"confidentialite.html\">Ce que DJingood garde sur toi</a>.": "Almost nothing: no ads, no cookies. The site counts its visits without cookies, without ever keeping your first name or your email address in its statistics, and your feedback is only sent if you send it. It's all explained in <a href=\"confidentialite.html\">What DJingood keeps about you</a>.",
   "Gratuit pour apprendre": "Free to learn",
   "rien à installer": "nothing to install",
   "compte facultatif": "account optional",
   "3 exercices gratuits": "3 free exercises",
-  "· puis 4,99 € par mois, sans engagement": "· then €4.99 a month, no commitment",
+  "· puis 4,99 € par mois, sans engagement": "· then $4.99 a month, no commitment",
   "Mixer ta musique": "Mix your music",
   "Importe ta collection rekordbox : pour chaque morceau, le site te montre ceux qui vont bien après, la technique pour faire la transition, et des missions à faire dans rekordbox.": "Import your rekordbox collection: for each track, the site shows you the ones that go well next, the technique for the transition, and missions to do in rekordbox.",
   "La fiche d'un morceau : les morceaux de la collection qui vont avec, et la technique pour chaque transition": "A track's card: the tracks in your collection that go with it, and the technique for each transition",
@@ -1993,10 +1993,10 @@ enDe({
   "Combien ça coûte ?": "How much does it cost?",
   "Pour commencer : gratuit": "To start: free",
   "Les 7 leçons « Comprendre », sans table. Tes 3 premiers exercices avec ta table. Le défi du jour et un tuto. Dans « Ma musique », l'import de ta collection et la fiche d'un de tes morceaux.": "The 7 \"Understand\" lessons, no controller needed. Your first 3 exercises with your controller. The daily challenge and a tutorial. In \"My music\", importing your collection and the card for one of your tracks.",
-  "DJingood Pro : 4,99 € par mois": "DJingood Pro: €4.99 a month",
-  "Ou 49,99 € par an, sans engagement. Les 7 chapitres, tous les tutos de Vini, l'entraînement et Ma musique.": "Or €49.99 a year, no commitment. All 7 chapters, all of Vini's tutorials, practice and My music.",
+  "DJingood Pro : 4,99 € par mois": "DJingood Pro: $4.99 a month",
+  "Ou 49,99 € par an, sans engagement. Les 7 chapitres, tous les tutos de Vini, l'entraînement et Ma musique.": "Or $49.99 a year, no commitment. All 7 chapters, all of Vini's tutorials, practice and My music.",
   "Oui : les leçons, l'entraînement et Comprendre sont gratuits.": "Yes: the lessons, practice and Understand are free.",
-  "Pour commencer, oui : les 7 leçons « Comprendre », tes 3 premiers exercices avec ta table, le défi du jour, un tuto, et dans « Ma musique » l'import de ta collection et la fiche d'un de tes morceaux sont gratuits. La suite (les 7 chapitres, tous les tutos, l'entraînement, le reste de Ma musique) est dans DJingood Pro, à 4,99 € par mois ou 49,99 € par an, sans engagement : tu arrêtes en deux clics.": "To start, yes: the 7 \"Understand\" lessons, your first 3 exercises with your controller, the daily challenge, a tutorial, and in \"My music\" importing your collection and the card for one of your tracks are free. The rest (all 7 chapters, all the tutorials, practice, the rest of My music) is in DJingood Pro, at €4.99 a month or €49.99 a year, no commitment: you cancel in two clicks.",
+  "Pour commencer, oui : les 7 leçons « Comprendre », tes 3 premiers exercices avec ta table, le défi du jour, un tuto, et dans « Ma musique » l'import de ta collection et la fiche d'un de tes morceaux sont gratuits. La suite (les 7 chapitres, tous les tutos, l'entraînement, le reste de Ma musique) est dans DJingood Pro, à 4,99 € par mois ou 49,99 € par an, sans engagement : tu arrêtes en deux clics.": "To start, yes: the 7 \"Understand\" lessons, your first 3 exercises with your controller, the daily challenge, a tutorial, and in \"My music\" importing your collection and the card for one of your tracks are free. The rest (all 7 chapters, all the tutorials, practice, the rest of My music) is in DJingood Pro, at $4.99 a month or $49.99 a year, no commitment: you cancel in two clicks.",
   "Les niveaux se jouent sur de vrais morceaux de house libres de droits, choisis sur Pixabay. Tu peux aussi choisir des morceaux fabriqués par le site, en house, techno ou afro. Ensuite, l'onglet « Ma musique » te fait travailler avec ta propre musique : pour chaque morceau de ta collection rekordbox, ceux qui vont avec et la technique pour faire la transition.": "The levels are played on real royalty-free house tracks, picked on Pixabay. You can also choose tracks made by the site, in house, techno or afro. Then, the \"My music\" tab has you work with your own music: for each track in your rekordbox collection, the ones that go with it and the technique for the transition.",
   "Le site reconnaît tout seul une quinzaine de tables de débutant (Pioneer DDJ-FLX4, DDJ-400, DDJ-SB3, DDJ-200 et XDJ-RR, Hercules Inpulse 200, 300 et 500 et Starlight, Numark Mixtrack Platinum FX et Pro FX, Party Mix et DJ2GO2 Touch, Roland DJ-505, Reloop Mixage). Si tu branches une table qu'il ne connaît pas encore, il te propose de la régler pas à pas : il te montre chaque commande, tu la bouges, il la reconnaît. Une commande que ta table n'a pas se fait à la souris. Les réglages de ces tables viennent de leur documentation : dis-nous si quelque chose ne marche pas avec la tienne.": "The site recognizes about fifteen beginner controllers on its own (Pioneer DDJ-FLX4, DDJ-400, DDJ-SB3, DDJ-200 and XDJ-RR, Hercules Inpulse 200, 300 and 500 and Starlight, Numark Mixtrack Platinum FX and Pro FX, Party Mix and DJ2GO2 Touch, Roland DJ-505, Reloop Mixage). If you plug in a controller it doesn't know yet, it offers to set it up step by step: it shows you each control, you move it, it recognizes it. A control your controller doesn't have is done with the mouse. The settings for these controllers come from their documentation: let us know if something doesn't work with yours.",
   "Presque rien : pas de publicité, pas de cookie. Le site compte ses visites sans cookie, sans jamais garder ton prénom ni ton adresse dans ses statistiques, et ton avis ne part que si tu l'envoies. Tout est expliqué dans": "Almost nothing: no ads, no cookies. The site counts its visits without cookies, without ever keeping your first name or your email address in its statistics, and your feedback is only sent if you send it. It's all explained in",
@@ -2303,7 +2303,7 @@ enMotif("C'est bon ! Ton plan est gardé sur ton compte.", "All set! Your plan i
 enDe({
   'Swap en retard': 'Swap late', 'Swap en avance': 'Swap early',
   'Coupé en retard': 'Cut late', 'Coupé trop tôt': 'Cut too early',
-  '4,99 € par mois': '€4.99 a month'
+  '4,99 € par mois': '$4.99 a month'
 });
 enMotif('Verrouillé : {#n}/{#m} ★ au chapitre {#c}', 'Locked: {n}/{m} ★ in chapter {c}');
 enMotif('Encore {#n} ★ au chapitre {#c}', '{n} more ★ in chapter {c}');
@@ -2366,7 +2366,7 @@ enMotif(/^(\d+) étoiles? sur (\d+)(?: · série de (\d+) jours?)?$/, (m, e, t, 
 // js/pro.js : phrases avec un titre, un nombre, un prix ou une date (dates déjà en anglais : LOCALE, js/langue.js)
 enDe({
   "Aller à l'entraînement": 'Go to practice', "Aujourd'hui": 'Today',
-  '<s>59,88 €</s> soit 4,17 € par mois · 2 mois offerts': "<s>€59.88</s> that's €4.17 a month · 2 months free",
+  '<s>59,88 €</s> soit 4,17 € par mois · 2 mois offerts': "<s>$59.88</s> that's $4.17 a month · 2 months free",
   '/ mois': '/ month'
 });
 enMotif('Pour regarder « {x} »', 'To watch "{x}"');
@@ -2759,23 +2759,23 @@ enDe({
   'Ta première vraie transition, en deux semaines.': 'Your first real transition, in two weeks.',
   "Tu as une table et tu n'y connais rien ? Apprends à mixer sur ta table, un geste à la fois, avec ta musique.": "Got a controller and don't know the first thing about it? Learn to mix on your controller, one move at a time, with your own music.",
   // js/pro.js : les formules, le rattrapage
-  '4,17 €/mois': '€4.17/month',
-  '49,99 € par an': '€49.99 a year',
-  "49,99 € pour l'année": '€49.99 for the year',
+  '4,17 €/mois': '$4.17/month',
+  '49,99 € par an': '$49.99 a year',
+  "49,99 € pour l'année": '$49.99 for the year',
   'la 1re année': 'the 1st year',
-  '4,99 €/mois': '€4.99/month',
+  '4,99 €/mois': '$4.99/month',
   'payé chaque mois': 'billed monthly',
-  '34,99 €': '€34.99',
+  '34,99 €': '$34.99',
   '/ 1re année': '/ 1st year',
-  'Ta première année à 34,99 €': 'Your first year for €34.99',
-  '34,99 € pour ta première année': '€34.99 for your first year',
-  "L'offre à 34,99 € est terminée : tu peux continuer au prix normal.": 'The €34.99 offer has ended: you can continue at the regular price.',
+  'Ta première année à 34,99 €': 'Your first year for $34.99',
+  '34,99 € pour ta première année': '$34.99 for your first year',
+  "L'offre à 34,99 € est terminée : tu peux continuer au prix normal.": 'The $34.99 offer has ended: you can continue at the regular price.',
   // js/niveaux.js
-  "Plutôt à l'année (34,99 € la 1re année) ?": 'Yearly instead (€34.99 the 1st year)?'
+  "Plutôt à l'année (34,99 € la 1re année) ?": 'Yearly instead ($34.99 the 1st year)?'
 });
-enMotif("<s>49,99 €</s> jusqu'au {=d} à {=h} · ensuite 49,99 € par an", '<s>€49.99</s> until {d} at {h} · then €49.99 a year');
-enMotif("Au lieu de 49,99 €, jusqu'au {=d} à {=h}.", 'Instead of €49.99, until {d} at {h}.');
-enMotif("Ta première année à 34,99 € au lieu de 49,99 €, jusqu'au {=d} à {=h}.", 'Your first year for €34.99 instead of €49.99, until {d} at {h}.');
+enMotif("<s>49,99 €</s> jusqu'au {=d} à {=h} · ensuite 49,99 € par an", '<s>$49.99</s> until {d} at {h} · then $49.99 a year');
+enMotif("Au lieu de 49,99 €, jusqu'au {=d} à {=h}.", 'Instead of $49.99, until {d} at {h}.');
+enMotif("Ta première année à 34,99 € au lieu de 49,99 €, jusqu'au {=d} à {=h}.", 'Your first year for $34.99 instead of $49.99, until {d} at {h}.');
 enMotif("Essaie tout DJingood {#n} jours, gratuitement : les {#m} exercices, les tutos de Vini, l'entraînement.", "Try all of DJingood free for {n} days: the {m} exercises, Vini's tutorials, practice.");
 // le plan des Premiers pas, rappelé dans l'offre (proPlan) : le nom de la table est le même dans les deux langues
 enMotif('Ton plan : {=t} · {#m} min par jour', 'Your plan: {t} · {m} min a day');
@@ -2922,13 +2922,13 @@ enDe({
   'Gratuit pour commencer': 'Free to start',
   'Commencer gratuitement': 'Start for free',
   'Gratuit': 'Free',
-  '0 €': '€0',
+  '0 €': '$0',
   'pour toujours': 'forever',
   '7 leçons sans table': '7 lessons without a controller',
   'Le défi du jour': 'The daily challenge',
-  '4,17 €': '€4.17',
+  '4,17 €': '$4.17',
   'par mois': 'a month',
-  '49,99 € par an · ou 4,99 € par mois': '€49.99 a year · or €4.99 a month',
+  '49,99 € par an · ou 4,99 € par mois': '$49.99 a year · or $4.99 a month',
   '7 jours gratuits': '7 days free',
   "Les chapitres 2 à 7, jusqu'au vrai set": 'Chapters 2 to 7, up to a real set',   // lot 82 : le chapitre 1 est offert
   'Tout le chapitre 1 avec ta table': 'All of chapter 1 with your controller',
@@ -3009,15 +3009,15 @@ enMotif('Chapitre 1 terminé · {#n} ★', 'Chapter 1 done · {n} ★');
 enMotif("{#n} jours gratuits, puis {x}. Rien n'est prélevé avant le {#m}e jour.", '{n} days free, then {x}. Nothing is charged before day {m}.');
 // la page de présentation (lot 82 : tout le chapitre 1 gratuit)
 enDe({
-  '<b>Tout le chapitre 1 gratuit</b> · puis 4,99 € par mois, sans engagement · rien à installer': '<b>All of chapter 1 free</b> · then €4.99 a month, no commitment · nothing to install',
+  '<b>Tout le chapitre 1 gratuit</b> · puis 4,99 € par mois, sans engagement · rien à installer': '<b>All of chapter 1 free</b> · then $4.99 a month, no commitment · nothing to install',
   'Tout le chapitre 1 gratuit': 'All of chapter 1 free',
   "Les 7 leçons « Comprendre », sans table. Tout le chapitre 1 avec ta table, jusqu'à ta première transition complète. Le défi du jour et un tuto. Dans « Ma musique », l'import de ta collection et la fiche d'un de tes morceaux.":
     'The 7 "Understand" lessons, no controller needed. All of chapter 1 with your controller, up to your first complete transition. The daily challenge and a tutorial. In "My music", importing your collection and the card for one of your tracks.',
   "Pour commencer, oui : les 7 leçons « Comprendre », tout le chapitre 1 avec ta table (7 niveaux), le défi du jour, un tuto, et dans « Ma musique » l'import de ta collection et la fiche d'un de tes morceaux sont gratuits. La suite (les chapitres 2 à 7, tous les tutos, l'entraînement, le reste de Ma musique) est dans DJingood Pro, à 4,99 € par mois ou 49,99 € par an, sans engagement : tu arrêtes en deux clics.":
-    'To start, yes: the 7 "Understand" lessons, all of chapter 1 with your controller (7 levels), the daily challenge, a tutorial, and in "My music" importing your collection and the card for one of your tracks are free. The rest (chapters 2 to 7, all the tutorials, practice, the rest of My music) is in DJingood Pro, at €4.99 a month or €49.99 a year, no commitment: you cancel in two clicks.'
+    'To start, yes: the 7 "Understand" lessons, all of chapter 1 with your controller (7 levels), the daily challenge, a tutorial, and in "My music" importing your collection and the card for one of your tracks are free. The rest (chapters 2 to 7, all the tutorials, practice, the rest of My music) is in DJingood Pro, at $4.99 a month or $49.99 a year, no commitment: you cancel in two clicks.'
 });
 enDe({
-  "Ou 49,99 € par an, sans engagement. Les chapitres 2 à 7, tous les tutos de Vini, l'entraînement et Ma musique.": "Or €49.99 a year, no commitment. Chapters 2 to 7, all of Vini's tutorials, practice and My music.",
+  "Ou 49,99 € par an, sans engagement. Les chapitres 2 à 7, tous les tutos de Vini, l'entraînement et Ma musique.": "Or $49.99 a year, no commitment. Chapters 2 to 7, all of Vini's tutorials, practice and My music.",
   '<span class="pro-tag">Pro</span>Avec DJingood Pro, comme les chapitres 2 à 7 et tous les tutos.': '<span class="pro-tag">Pro</span>With DJingood Pro, like chapters 2 to 7 and all the tutorials.',
   'Avec DJingood Pro, comme les chapitres 2 à 7 et tous les tutos.': 'With DJingood Pro, like chapters 2 to 7 and all the tutorials.'
 });
@@ -3202,5 +3202,21 @@ enDe({
   'Changer': 'Change'
 });
 /* ---------- Lot 97 : fin ---------- */
+
+/* ---------- Lot 98 : début (« Prêt pour les États-Unis » : les mails de Vini en anglais) ----------
+   La case et l'interrupteur des mails de Vini étaient cachés en anglais (ML_PRET_EN, js/mails.js) : leurs phrases
+   n'avaient jamais été traduites. Elles le sont, prêtes pour le jour où ML_PRET_EN passe à true. */
+enDe({
+  'Recevoir les conseils de Vini par mail (désinscription en un clic)': "Get Vini's tips by email (unsubscribe in one click)",
+  "3 mails pour bien démarrer, puis un par semaine au plus : des astuces et les nouveautés. Tu peux aussi arrêter depuis n'importe quel mail.":
+    "3 emails to get started, then one a week at most: tips and what's new. You can also stop from any email.",
+  "Presque fini : clique sur le lien que DJingood t'a envoyé par mail pour confirmer ton adresse. Pas reçu ? Coupe puis rallume ce bouton.":
+    "Almost done: click the link DJingood emailed you to confirm your address. Didn't get it? Turn this switch off and on again.",
+  "DJingood vient de t'envoyer un mail : clique sur le lien dedans pour confirmer ton adresse.": 'DJingood just sent you an email: click the link in it to confirm your address.',
+  "C'est noté : Vini t'écrira, un mail par semaine au plus.": 'Got it: Vini will email you, one email a week at most.',
+  "C'est noté : Vini ne t'écrira plus.": "Got it: Vini won't email you anymore.",
+  "Ça n'a pas marché : vérifie ta connexion, puis réessaie.": "That didn't work: check your connection, then try again."
+});
+/* ---------- Lot 98 : fin ---------- */
 
 trPage();

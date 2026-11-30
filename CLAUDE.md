@@ -32,6 +32,43 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 98 « Prêt pour les États-Unis » : FAIT (30 nov. 2026), NON PUBLIÉ.** Sa demande : « ouvrir le site djingood au marché
+  américain » ; plan publié https://claude.ai/artifact/CXnzKneaXcyqFMYvioWhVs (étape CUE 1 de ce plan). **djingood.com acheté
+  par lui le 30 nov.** ; prix décidés : « on change juste la devise en dollars » (4,99 $ / 49,99 $ / 34,99 $). « Oui, lance-le ».
+  Copie `Documents\coach-dj-lot98`, branche `lot-98-usa` depuis `402ff6c` (= `origin/main`) ; serveur `coach-dj-lot98` (port
+  8980), tests `DJ_PORT=8981`. Ce qui change :
+  - **djingood.com en anglais d'office** : `LANGUE` (js/langue.js) finit par `langueDomaineEn()` quand rien n'est choisi
+    (`coach-langue` 'fr' ou ?lang=fr gardent le français ; chaque adresse a son propre stockage) ; même règle dans le script
+    en tête d'`index.html` et de `presentation.html`.
+  - **Ce que lisent Google et les aperçus de liens** : nouveau `middleware.js` (Vercel Routing Middleware, `matcher: '/'`) :
+    sur djingood.com / www.djingood.com, il lit `/index.html` et remplace les lignes de `EN_TETE` (lang, title, description,
+    canonical, og:*, JSON-LD) ; une ligne absente = il ne fait rien. `img/partage-en.jpg` (fait par `tests/icones.js`).
+    `hreflang` fr / en / x-default dans `index.html`. **Jamais vérifié sur Vercel** (ne tourne pas en local) : à contrôler en
+    production (`curl -s https://djingood.com/ | head`). Si le déploiement échoue à cause de lui, la production reste sur
+    l'ancienne version (Vercel ne publie pas un déploiement raté). `presentation.html` garde son haut en français.
+  - **Dollars** : `tr()` écrit « $4.99 » ; les 42 prix anglais de `js/anglais.js` et `terms.html` en dollars. `api/pro.js` :
+    `currency: 'usd'` pour `langue: 'en'`, et si Stripe refuse (prix sans version en dollars, 400) la page se rouvre en euros ;
+    `couponRattrapage(cle, dollars)` ajoute `currency_options[usd]` au coupon existant. `api/rappel.js` : montant selon la devise
+    de l'abonnement (`s.currency`), jour de New York pour un abonnement en dollars. Script hors Git
+    `captures/stripe-dollars/stripe-dollars.js` (lu le 30 nov. : les deux prix n'ont pas encore de dollars ; `--creer` les
+    ajoute, **avec son accord, juste avant la publication**). STRIPE.md section 6.
+  - **Retours vers la bonne adresse** : `siteDe(req)` d'`api/pro.js` (en-tête Host, liste `HOTES`, sinon SITE_URL) pour
+    success / cancel / conditions / portail ; `api/lien.js` accepte djingood.com ; mails anglais (lien, rappel) → djingood.com ;
+    phrases anglaises « open djingood.com ».
+  - **Stats** : `STATS_DOMAINES` + djingood.com (sans ça, rien n'était compté sur le .com) ; `langue: 'en'` sur chaque envoi
+    du site anglais (rien en français, comme avant).
+  - **Mails de Vini en anglais, prêts mais éteints** (`ML_PRET_EN = false`) : `api/mails.js` met un joueur anglais dans
+    `BREVO_LISTE_EN` (503 sans elle, jamais dans la liste française), étape traduite (`NIVEAUX_EN`) ; `mails/en/` (3 mails) ;
+    textes de la case traduits (bloc « Lot 98 » de `js/anglais.js`). À faire par lui dans Brevo : MAILS.md, « Les mails en
+    anglais » ; puis ML_PRET_EN à true.
+  - Tests : nouveau `tests/usa.spec.js` (12 : middleware, djingood.com dans un navigateur qui croit que djingood.com est la
+    machine, `--host-resolver-rules`) ; ajoutés dans `pro.spec.js` (6) et `mails.spec.js` (3) ; mis aux dollars : `anglais`,
+    `caisse`, `pro`. **Suite complète : 1095 sur 1095** (`captures/lot98/suite-N.txt`, `DJ_PORT=8981`). Planche
+    `captures/lot98/planche.png` (envoyée). Prix : il a redemandé (« même valeur ou même chiffre ? ») : conseillé de garder
+    les mêmes chiffres (dollar ≈ 12 % sous l'euro ; 4,99 $ / 49,99 $ = les prix attendus ; tester 59,99 $ l'an après les
+    20-30 premiers essais américains). **Réglages à faire par lui avant / à la publication** : Vercel → Domains : djingood.com (+ www qui redirige
+    vers djingood.com) ; OVH → zone DNS de djingood.com : les enregistrements que donne Vercel ; Firebase → Authentication →
+    Settings → Authorized domains : djingood.com ; (après) Google Search Console : ajouter djingood.com.
 - **Lot 97 « Choisis ta table » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `60c9953` puis cette note = `origin/main`).
   **Production vérifiée** en 1366 × 768, français et `&lang=en` (djingood.fr/?accueil=page) : la fenêtre s'ouvre (30 cartes),
   la FLX4 choisie montre sa photo et « Reconnue toute seule », reprise par Vini aux questions, aucune erreur, aucune phrase

@@ -32,6 +32,15 @@ const OU = ['creation', 'question', 'compte'];
 const NIVEAUX = ['Le bon moment', 'Le fader', 'La coupure sèche', 'L\'écho out', 'Le filtre', 'Le swap des basses', 'La transition complète',
   'Comprendre la musique', 'Découvre ta table', 'Les bases', 'Les bases en Mode Expert', 'Les combos', 'S\'entraîner', 'La maîtrise',
   'Les vrais morceaux', 'Le calage', 'Hot cues et boucles', 'Le set', 'Ma musique', 'Tes 3 premiers gestes'];   // lot 68 : l'étape gratuite des parcours avancés
+/* Lot 98 « Prêt pour les États-Unis » : les mails de Vini en anglais. Un joueur du site anglais (qui envoie { langue: 'en' })
+   va dans une autre liste de Brevo, BREVO_LISTE_EN (« Vini's emails »), qui envoie les trois mails anglais de mails/en/ ; sa
+   prochaine étape y est écrite en anglais (les titres du site anglais, js/anglais.js). Sans BREVO_LISTE_EN : 503, jamais
+   un joueur anglais dans la liste française (il recevrait des mails en français). MAILS.md, « Les mails en anglais ». */
+const NIVEAUX_EN = { 'Le bon moment': 'The right moment', 'Le fader': 'The fader', 'La coupure sèche': 'The hard cut', 'L\'écho out': 'The echo out',
+  'Le filtre': 'The filter', 'Le swap des basses': 'The bass swap', 'La transition complète': 'The full transition', 'Comprendre la musique': 'Understanding music',
+  'Découvre ta table': 'Discover your controller', 'Les bases': 'The basics', 'Les bases en Mode Expert': 'The basics in Expert Mode', 'Les combos': 'Combos',
+  'S\'entraîner': 'Practice', 'La maîtrise': 'Mastery', 'Les vrais morceaux': 'Real tracks', 'Le calage': 'Beatmatching', 'Hot cues et boucles': 'Hot cues and loops',
+  'Le set': 'The set', 'Ma musique': 'My music', 'Tes 3 premiers gestes': 'Your first 3 moves' };
 
 // Les clés publiques de Google, gardées le temps qu'il indique
 let cache = { cles: null, fin: 0 };
@@ -71,8 +80,9 @@ function repond(res, code, d){ res.statusCode = code; res.setHeader('Content-Typ
 
 async function handler(req, res){
   if (req.method !== 'POST') return repond(res, 405, { erreur: 'methode' });
-  const cle = process.env.BREVO_CLE, liste = parseInt(process.env.BREVO_LISTE, 10);
+  const cle = process.env.BREVO_CLE, liste = parseInt(process.env.BREVO_LISTE, 10), listeEn = parseInt(process.env.BREVO_LISTE_EN, 10);   // lot 98
   if (!cle || !(liste > 0)) return repond(res, 503, { erreur: 'pas-configure' });
+  const listes = listeEn > 0 ? [liste, listeEn] : [liste];
 
   const m = /^Bearer (.+)$/.exec(String(req.headers.authorization || ''));
   let qui = null;
@@ -87,16 +97,19 @@ async function handler(req, res){
   try {
     if (b.action === 'oui'){
       if (!qui.confirme) return repond(res, 403, { erreur: 'adresse-non-confirmee' });
+      const en = b.langue === 'en';   // lot 98
+      if (en && !(listeEn > 0)) return repond(res, 503, { erreur: 'pas-configure' });
+      // (pas de champ « langue » : c'est la liste qui la dit, et Brevo refuse un champ qui n'existe pas dans le compte)
       const attributes = { ACCORD_LE: jour(), ACCORD_OU: OU.includes(b.ou) ? b.ou : 'compte' };
       const prenom = prenomOk(b.prenom);
       if (prenom) attributes.PRENOM = prenom;
-      if (NIVEAUX.includes(b.niveau)) attributes.NIVEAU = b.niveau;
-      const r = await brevo('/contacts', cle, { method: 'POST', body: JSON.stringify({ email: qui.email, attributes, listIds: [liste], updateEnabled: true, emailBlacklisted: false }) });
+      if (NIVEAUX.includes(b.niveau)) attributes.NIVEAU = en ? NIVEAUX_EN[b.niveau] : b.niveau;
+      const r = await brevo('/contacts', cle, { method: 'POST', body: JSON.stringify({ email: qui.email, attributes, listIds: [en ? listeEn : liste], updateEnabled: true, emailBlacklisted: false }) });
       if (!r.ok) return repond(res, 502, { erreur: 'brevo', statut: r.status });
       return repond(res, 200, { oui: true });
     }
     if (b.action === 'non'){
-      const r = await brevo('/contacts/' + adresse, cle, { method: 'PUT', body: JSON.stringify({ emailBlacklisted: true, unlinkListIds: [liste] }) });
+      const r = await brevo('/contacts/' + adresse, cle, { method: 'PUT', body: JSON.stringify({ emailBlacklisted: true, unlinkListIds: listes }) });
       if (!r.ok && r.status !== 404) return repond(res, 502, { erreur: 'brevo', statut: r.status });
       return repond(res, 200, { oui: false });
     }
@@ -105,7 +118,7 @@ async function handler(req, res){
       if (r.status === 404) return repond(res, 200, { oui: false });
       if (!r.ok) return repond(res, 502, { erreur: 'brevo', statut: r.status });
       const d = await r.json();
-      return repond(res, 200, { oui: !!d && Array.isArray(d.listIds) && d.listIds.includes(liste) && !d.emailBlacklisted });
+      return repond(res, 200, { oui: !!d && Array.isArray(d.listIds) && listes.some(l => d.listIds.includes(l)) && !d.emailBlacklisted });
     }
   } catch (e) { return repond(res, 502, { erreur: 'brevo' }); }
   return repond(res, 400, { erreur: 'action' });
@@ -114,4 +127,5 @@ async function handler(req, res){
 module.exports = handler;
 module.exports.verifie = verifie;
 module.exports.NIVEAUX = NIVEAUX;
+module.exports.NIVEAUX_EN = NIVEAUX_EN;
 module.exports.cles = cles;   // remplacé par les tests (pas de réseau vers Google)

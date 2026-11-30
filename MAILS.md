@@ -168,3 +168,21 @@ abonnement : il part même sans la case « Vini peut m'écrire ». Il part par B
   (la question est retirée).
 - **Brevo → Statistiques** de chaque mail : ouvertures, clics, désinscriptions. Si les désinscriptions montent, on
   écrit moins souvent.
+
+## Les mails en anglais (lot 98 « Prêt pour les États-Unis », 30 nov. 2026)
+
+Le site anglais (djingood.com) a sa propre liste, pour que les joueurs anglais ne reçoivent jamais les mails français.
+Tout est prêt côté site ; à faire dans Brevo, une seule fois :
+
+1. **Contacts → Listes → Créer une liste** : `Vini's emails`. Note son numéro.
+2. Les trois mails anglais sont dans `mails/en/` : `1-welcome.html`, `2-tip-32.html`, `3-one-question.html`. Pour
+   chacun : **Modèles → Nouveau modèle → « Coller votre code »**, objet et texte d'aperçu écrits en haut du fichier.
+   L'expéditeur peut s'appeler `Vini from DJingood`.
+3. **Automatisations → Créer un scénario → « Contact ajouté à une liste »**, liste `Vini's emails`, mêmes étapes que la
+   française (le jour même, 2 jours après, 7 jours après), un contact n'y entre qu'une fois.
+4. **Vercel → Settings → Environment Variables** : `BREVO_LISTE_EN` = le numéro de la liste. Puis Redeploy.
+5. Dis-le-moi : je passe `ML_PRET_EN` à `true` dans `js/mails.js` (la case et l'interrupteur apparaissent alors en
+   anglais), on essaie avec ton compte sur djingood.com, et on publie avec ton accord.
+
+Sans `BREVO_LISTE_EN`, `api/mails.js` refuse un joueur anglais (503) : il n'est jamais mis dans la liste française.
+Le lien de connexion et le mail de rappel de l'essai partent déjà en anglais (lot 80) et mènent à djingood.com (lot 98).

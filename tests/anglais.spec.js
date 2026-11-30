@@ -313,7 +313,7 @@ test.describe('Lot 80 : le reste du site en anglais', () => {
     const erreurs = await ouvrir(page, { stockage: EN, avant: PRO, onglet: 'accueil' });
     await page.evaluate(() => proOuvre(''));
     await expect(page.locator('#pro')).toBeVisible();
-    await expect(page.locator('#pro')).toContainText('€49.99');
+    await expect(page.locator('#pro')).toContainText('$49.99');   // lot 98 : en dollars
     await expect(page.locator('#pro')).not.toContainText('49,99');
     expect(await page.locator('#pro a').evaluateAll(l => l.map(a => a.getAttribute('href')).filter(h => /\.html$/.test(h)))).toEqual(['terms.html', 'legal-notice.html']);
     expect(await manque(page)).toEqual([]);

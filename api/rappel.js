@@ -57,13 +57,19 @@ function montant(s){
 const SUJET = d => 'Ton essai de DJingood Pro se termine ' + d;
 
 /* Lot 80 : le même mail en anglais, pour un essai commencé sur le site en anglais (metadata.langue = 'en', écrit par
-   api/pro.js). La date et le montant s'écrivent à l'anglaise : « Thursday, November 26 », « €4.99 a month ». */
-const jourEn = s => new Date(s * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Europe/Paris' });
+   api/pro.js). La date et le montant s'écrivent à l'anglaise : « Thursday, November 26 », « $4.99 a month ».
+   Lot 98 : un abonnement pris sur le site anglais est en dollars. La devise est celle de l'abonnement (s.currency) : le
+   prix, lui, garde l'euro comme devise de base et porte sa version en dollars à côté (currency_options). Le jour est
+   celui de New York pour un abonnement en dollars, de Paris sinon ; les liens mènent à djingood.com, l'adresse anglaise. */
+const devise = s => String((s && s.currency) || (s && s.items && s.items.data && s.items.data[0] && s.items.data[0].price && s.items.data[0].price.currency) || 'eur').toLowerCase();
+const jourEn = (t, usd) => new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: usd ? 'America/New_York' : 'Europe/Paris' });
 function montantEn(s){
   const p = s && s.items && s.items.data && s.items.data[0] && s.items.data[0].price;
   if (!p || typeof p.unit_amount !== 'number') return '';
-  const sym = { eur: '€', usd: '$', gbp: '£' }[String(p.currency || 'eur').toLowerCase()] || '€';
-  const e = sym + (premierMontant(s, p) / 100).toFixed(2), iv = p.recurring && p.recurring.interval;
+  const cur = devise(s), sym = { eur: '€', usd: '$', gbp: '£' }[cur] || '€';
+  const autre = p.currency_options && p.currency_options[cur] && typeof p.currency_options[cur].unit_amount === 'number' ? p.currency_options[cur].unit_amount : null;
+  const base = autre !== null && cur !== String(p.currency || '').toLowerCase() ? Object.assign({}, p, { unit_amount: autre }) : p;
+  const e = sym + (premierMontant(s, base) / 100).toFixed(2), iv = p.recurring && p.recurring.interval;
   return iv === 'year' ? e + (rattrape(s) ? ' for your first year' : ' for the year') : iv === 'month' ? e + ' a month' : e;
 }
 const SUJET_EN = d => 'Your DJingood Pro trial ends ' + d;
@@ -72,13 +78,13 @@ const RAPPEL_EN = {
   fin: (d, m) => `Your free DJingood Pro trial ends on ${d}. On that day, your subscription starts${m ? ': ' + m + ', charged to the card you gave' : ''}.`,
   continuer: 'Want to keep going?', rien: 'You don’t have to do anything.',
   arreter: 'Want to stop?',
-  comment: 'On djingood.fr, open your account (top right), then “Manage my subscription” and “Cancel subscription”. Nothing will be charged, and Pro stays open until the end of the trial.',
+  comment: 'On djingood.com, open your account (top right), then “Manage my subscription” and “Cancel subscription”. Nothing will be charged, and Pro stays open until the end of the trial.',
   bouton: 'Go to DJingood', signe: 'Vini, from DJingood',
   pied: 'You’re getting this email because you started a free DJingood Pro trial.'
 };
 function mailTexteEn(d, m){
   return 'Hi!\n\n' + RAPPEL_EN.fin(d, m) + '\n\n' + RAPPEL_EN.continuer + ' ' + RAPPEL_EN.rien + '\n\n' +
-    RAPPEL_EN.arreter + ' ' + RAPPEL_EN.comment + '\n\nhttps://djingood.fr\n\n' + RAPPEL_EN.signe + '\n';
+    RAPPEL_EN.arreter + ' ' + RAPPEL_EN.comment + '\n\nhttps://djingood.com\n\n' + RAPPEL_EN.signe + '\n';
 }
 function mailHtmlEn(d, m){
   const p = 'font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1d2030;margin:0 0 16px';
@@ -96,11 +102,11 @@ function mailHtmlEn(d, m){
     '<p style="' + p + '"><b>' + html(RAPPEL_EN.continuer) + '</b> ' + html(RAPPEL_EN.rien) + '</p>' +
     '<p style="' + p + '"><b>' + html(RAPPEL_EN.arreter) + '</b> ' + html(RAPPEL_EN.comment) + '</p>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="border-radius:10px;background:#7c4dff">' +
-    '<a href="https://djingood.fr/?lang=en" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">' + html(RAPPEL_EN.bouton) + '</a>' +
+    '<a href="https://djingood.com/" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">' + html(RAPPEL_EN.bouton) + '</a>' +
     '</td></tr></table>' +
     '<p style="' + p + '">' + html(RAPPEL_EN.signe) + '</p>' +
     '</td></tr><tr><td style="padding:4px 28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#8a8ea0">' +
-    html(RAPPEL_EN.pied) + ' · <a href="https://djingood.fr/?lang=en" style="color:#8a8ea0">djingood.fr</a></td></tr>' +
+    html(RAPPEL_EN.pied) + ' · <a href="https://djingood.com/" style="color:#8a8ea0">djingood.com</a></td></tr>' +
     '</table></td></tr></table></body></html>';
 }
 
@@ -164,7 +170,7 @@ async function handler(req, res){
           if (!mail && typeof s.customer === 'string') mail = (await stripe('/customers/' + encodeURIComponent(s.customer), cle)).email || '';
           if (!mail){ bilan.erreurs++; continue; }
           const en = !!s.metadata && s.metadata.langue === 'en';   // lot 80 : essai commencé sur le site en anglais
-          const dj = en ? jourEn(s.trial_end) : jour(s.trial_end), m = en ? montantEn(s) : montant(s);
+          const dj = en ? jourEn(s.trial_end, devise(s) === 'usd') : jour(s.trial_end), m = en ? montantEn(s) : montant(s);
           const r = await fetch(BREVO, { method: 'POST', headers: { 'api-key': brevo, accept: 'application/json', 'content-type': 'application/json' },
             body: JSON.stringify({ sender: en ? EXPEDITEUR_EN : EXPEDITEUR, to: [{ email: mail }], subject: en ? SUJET_EN(dj) : SUJET(dj),
               htmlContent: en ? mailHtmlEn(dj, m) : mailHtml(dj, m), textContent: en ? mailTexteEn(dj, m) : mailTexte(dj, m), tags: ['rappel-essai'] }) });

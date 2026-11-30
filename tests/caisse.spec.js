@@ -238,14 +238,14 @@ test.describe('En anglais', () => {
     await fausseApi(page, { etat: { rattrapage: dans(30) } });
     await ouvrir(page, { avant: dejaConnecte() + FAUX + PRO, stockage: Object.assign({}, TROIS, PLAN, EN) });
     const o = await finCarte(page);
-    await expect(o.locator('.offre-t')).toHaveText('Your first year for €34.99');
-    await expect(o.locator('.offre-sous')).toContainText('Instead of €49.99, until ');
-    await expect(o.locator('.offre-f[data-f="an"]')).toHaveText(/Yearly€34\.99the 1st year/);
-    await expect(o.locator('.offre-frise li').nth(2)).toContainText('€34.99 for your first year, unless you cancel before then');
+    await expect(o.locator('.offre-t')).toHaveText('Your first year for $34.99');   // lot 98 : en dollars
+    await expect(o.locator('.offre-sous')).toContainText('Instead of $49.99, until ');
+    await expect(o.locator('.offre-f[data-f="an"]')).toHaveText(/Yearly\$34\.99the 1st year/);
+    await expect(o.locator('.offre-frise li').nth(2)).toContainText('$34.99 for your first year, unless you cancel before then');
     await page.evaluate(() => { rattrapageFini = true; proOffresRend(); });
     await expect(o.locator('.offre-plan b')).toHaveText('Your plan: Pioneer DDJ-FLX4 · 10 min a day');
     await expect(o.locator('.offre-plan span')).toHaveText('In 2 weeks: your first real transition.');
-    await expect(o.locator('.offre-f[data-f="an"]')).toHaveText(/Yearly€4\.17\/month€49\.99 a year/);
+    await expect(o.locator('.offre-f[data-f="an"]')).toHaveText(/Yearly\$4\.17\/month\$49\.99 a year/);
     await page.evaluate(() => { midiCount = 1; selectLesson(0); $('result').hidden = false; resultatCarte(3, [['ok', 'Pile.', 1]]); resultatBoutons(3); essaiTot(1, 3); });
     await expect(page.locator('#rEssaiTxt')).toHaveText('Try all of DJingood free for 7 days.');
     await expect(page.locator('#rEssaiGo')).toHaveText('See the free trial');
