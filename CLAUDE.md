@@ -32,6 +32,18 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 98 « Prêt pour les États-Unis » : PUBLIÉ le 30 nov. 2026** (« Oui, publie » ; `e3888ae` puis cette note =
+  `origin/main`). Juste avant : dollars ajoutés aux deux prix de Stripe (`stripe-dollars.js --creer`, relu : 4,99 $ et
+  49,99 $ sur les prix utilisés par le site). Déployé en ~20 s. **Production vérifiée** (`captures/lot98/prod.js`, stats
+  bloquées, djingood.com forcé sur 216.198.79.1 car sa box Orange gardait l'ancienne adresse d'OVH) : djingood.com sert
+  `<html lang="en">`, titre / og:url / og:image anglais, `Content-Language: en` (le middleware marche sur Vercel) ; nouveau
+  venu → page d'accueil anglaise ; fenêtre Pro en dollars, aucun « € » ; www.djingood.com → djingood.com ; djingood.fr
+  inchangé (français, 49,99 €) ; djingood.fr/?lang=en en anglais ; `/api/pro` répond ; aucune erreur. Petit défaut sans
+  effet visible : sur djingood.com, `window.__enManque` note le titre anglais (déjà anglais, absent du dictionnaire) ; à
+  régler au prochain lot en l'ajoutant tel quel (enPareil). **Reste, par lui** : ouvrir une page de paiement en anglais sur
+  djingood.com sans payer (vérifier « $ ») ; Brevo (MAILS.md, « Les mails en anglais »), puis `ML_PRET_EN` à true ; Google
+  Search Console : ajouter djingood.com ; le mail avant le renouvellement de l'année (réglage de Stripe). Ci-dessous, l'entrée
+  d'avant la publication.
 - **Lot 98 « Prêt pour les États-Unis » : FAIT (30 nov. 2026), NON PUBLIÉ.** Sa demande : « ouvrir le site djingood au marché
   américain » ; plan publié https://claude.ai/artifact/CXnzKneaXcyqFMYvioWhVs (étape CUE 1 de ce plan). **djingood.com acheté
   par lui le 30 nov.** ; prix décidés : « on change juste la devise en dollars » (4,99 $ / 49,99 $ / 34,99 $). « Oui, lance-le ».
