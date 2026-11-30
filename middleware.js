@@ -17,7 +17,7 @@ const HOTE_EN = /^(www\.)?djingood\.com$/i;
 export const EN_TETE = [
   ['<html lang="fr">', '<html lang="en">'],
   ['<title>DJingood · Apprends à mixer sur ta table DJ, en jouant</title>',
-   '<title>DJingood · Learn to mix on your DJ controller, by playing</title>'],
+   '<title data-fr="DJingood · Apprends à mixer sur ta table DJ, en jouant">DJingood · Learn to mix on your DJ controller, by playing</title>'],
   ['<meta name="description" content="Tu as une table DJ et tu n\'y connais rien ? DJingood t\'apprend à mixer en jouant : le site écoute ta table et note tes gestes. Tout le chapitre 1 est gratuit.">',
    '<meta name="description" content="Got a DJ controller and no idea where to start? DJingood teaches you to mix by playing: the site listens to your controller and scores your moves. All of chapter 1 is free.">'],
   ['<link rel="canonical" href="https://djingood.fr/">', '<link rel="canonical" href="https://djingood.com/">'],

@@ -257,7 +257,7 @@ async function handler(req, res){
         mode: 'subscription', locale: en ? 'en' : 'fr',
         line_items: { 0: { price: prix[b.formule], quantity: 1 } },
         client_reference_id: qui.uid, customer_email: qui.email,
-        metadata: { uid: qui.uid }, subscription_data: Object.assign({ metadata: Object.assign({ uid: qui.uid }, essai ? { essai: 'mois-offert' } : semaine ? { essai: 'semaine' } : {}, en ? { langue: 'en' } : {}, rattrapage ? { rattrapage: '1' } : {}) },
+        metadata: { uid: qui.uid }, subscription_data: Object.assign({ metadata: Object.assign({ uid: qui.uid }, essai ? { essai: 'mois-offert' } : semaine ? { essai: 'semaine' } : {}, en ? { langue: 'en', adresse: site } : {}, rattrapage ? { rattrapage: '1' } : {}) },   // lot 98 : adresse, pour les liens du mail de rappel
           // le mois offert : 30 jours, sans carte ; sans carte ajoutée d'ici là, l'abonnement s'arrête (rien n'est prélevé)
           essai ? { trial_period_days: 30, trial_settings: { end_behavior: { missing_payment_method: 'cancel' } } } : {},
           // lot 76 : 7 jours gratuits, la carte est demandée (le réglage par défaut de Stripe) ; Stripe écrit lui-même sur sa

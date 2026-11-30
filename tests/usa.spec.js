@@ -30,7 +30,8 @@ test.describe('Ce que voient Google et les liens partagés sur djingood.com (mid
     expect(en).not.toBeNull();
     const tete = en.slice(0, en.indexOf('</head>'));
     expect(tete).toContain('<html lang="en">');
-    expect(tete).toContain('<title>DJingood · Learn to mix on your DJ controller, by playing</title>');
+    expect(tete).toContain('>DJingood · Learn to mix on your DJ controller, by playing</title>');
+    expect(tete).toContain('<title data-fr="DJingood · Apprends à mixer sur ta table DJ, en jouant">');   // repris si on choisit FR
     expect(tete).toContain('<link rel="canonical" href="https://djingood.com/">');
     expect(tete).toContain('<meta property="og:url" content="https://djingood.com/">');
     expect(tete).toContain('<meta property="og:image" content="https://djingood.com/img/partage-en.jpg">');
@@ -39,7 +40,7 @@ test.describe('Ce que voient Google et les liens partagés sur djingood.com (mid
     // les deux langues se signalent l'une l'autre, sur les deux adresses
     for (const t of [index, en]) for (const l of ['hreflang="fr" href="https://djingood.fr/"', 'hreflang="en" href="https://djingood.com/"']) expect(t).toContain(l);
     // plus une phrase française dans ce qui est lu par Google (hors commentaires et script de langue)
-    const lu = tete.replace(/<!--[\s\S]*?-->/g, '').replace(/<script>try\{[\s\S]*?<\/script>/, '');
+    const lu = tete.replace(/<!--[\s\S]*?-->/g, '').replace(/<script>try\{[\s\S]*?<\/script>/, '').replace(/ data-fr="[^"]*"/, '');
     expect(lu).not.toMatch(/Apprends|écoute|gestes|Tu as une table/);
     expect(lu).not.toContain('<meta property="og:locale" content="fr_FR">');
     expect(fs.existsSync(path.join(RACINE, 'img', 'partage-en.jpg'))).toBe(true);
@@ -75,6 +76,9 @@ test.describe('Ce que voient Google et les liens partagés sur djingood.com (mid
 
 test.describe('djingood.com dans le navigateur', () => {
   test.use({ baseURL: COM });
+  // gardien du lot 98 : djingood.com est une adresse du vrai site pour js/stats.js ; le vrai Umami et le vrai PostHog ne
+  // doivent jamais recevoir les visites des tests (ces chiffres décident de la suite du plan américain)
+  test.beforeEach(async ({ page }) => { await page.route(/cloud\.umami\.is|posthog\.com/, r => r.abort()); });
 
   test('s’ouvre en anglais sans ?lang=en ; FR la remet en français, et c’est gardé', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: 'accueil' });
@@ -87,6 +91,23 @@ test.describe('djingood.com dans le navigateur', () => {
     await page.goto('/index.html#accueil');
     expect(await page.evaluate(() => [LANGUE, localStorage.getItem('coach-langue')])).toEqual(['fr', 'fr']);
     expect(erreurs).toEqual([]); await sansBandeau(page);
+  });
+  test('servie par middleware.js, la page anglaise reprend sa langue et son titre français quand on choisit FR', async ({ page }) => {
+    // la page que renverrait middleware.js, posée un instant à côté d'index.html : servie par le serveur de test, comme le reste
+    // (une page fabriquée par page.route ne peut pas charger les scripts du serveur local : le navigateur la croit ailleurs)
+    const { enTete } = await middleware();
+    const fichier = path.join(RACINE, '__usa-test-' + process.pid + '.html');
+    fs.writeFileSync(fichier, enTete(fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8')));
+    try {
+      const erreurs = [];
+      page.on('pageerror', e => erreurs.push(String(e)));
+      await page.addInitScript(() => { try { if (!sessionStorage.getItem('__pret')){ localStorage.setItem('coach-accueil', '{"passe": true, "fini": "2026-11-30"}'); sessionStorage.setItem('__pret', '1'); } } catch (e) {} });
+      await page.goto('/' + path.basename(fichier) + '#accueil');
+      expect(await page.evaluate(() => [LANGUE, document.documentElement.lang, document.title])).toEqual(['en', 'en', 'DJingood · Learn to mix on your DJ controller, by playing']);
+      await page.goto('/' + path.basename(fichier) + '?lang=fr#accueil');
+      expect(await page.evaluate(() => [LANGUE, document.documentElement.lang, document.title])).toEqual(['fr', 'fr', 'DJingood · Apprends à mixer sur ta table DJ, en jouant']);
+      expect(erreurs).toEqual([]); await sansBandeau(page);
+    } finally { fs.rmSync(fichier, { force: true }); }
   });
   test('?lang=fr ouvre aussi le français', async ({ page }) => {
     await page.goto('/index.html?lang=fr#accueil');

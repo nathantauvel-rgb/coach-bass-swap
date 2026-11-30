@@ -208,6 +208,12 @@ function trPose(){
   CanvasRenderingContext2D.prototype.measureText = function(s){ return B.measureText.call(this, tr(s)); };
 }
 if (LANGUE === 'en'){ document.documentElement.lang = 'en'; trPose(); }
+// Lot 98 (remarque du gardien) : sur djingood.com, middleware.js sert le haut de la page en anglais ; quelqu'un qui choisit FR
+// retrouve une page qui se dit française (lecteurs d'écran) et le titre français de l'onglet, gardé dans <title data-fr>
+else if (document.documentElement.lang === 'en'){
+  document.documentElement.lang = 'fr';
+  try { const t = document.querySelector('title[data-fr]'); if (t && t.dataset.fr) document.title = t.dataset.fr; } catch (e) {}
+}
 
 // Les pages légales ont leur traduction anglaise (lot 80 : terms.html, privacy.html, legal-notice.html) : en anglais, les
 // liens du site y mènent. La version française fait foi, et chaque page anglaise la cite.

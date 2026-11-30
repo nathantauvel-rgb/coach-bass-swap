@@ -224,7 +224,8 @@ test.describe('La fonction /api/pro', () => {
       expect(r.statusCode).toBe(200);
       let corps = pageDePaiement();
       for (const m of ['currency=usd', 'locale=en', 'success_url=https://djingood.com/?pro=merci&session={CHECKOUT_SESSION_ID}#apprendre',
-        'cancel_url=https://djingood.com/?pro=retour#apprendre', '(https://djingood.com/terms.html)', 'subscription_data[metadata][langue]=en'])
+        'cancel_url=https://djingood.com/?pro=retour#apprendre', '(https://djingood.com/terms.html)', 'subscription_data[metadata][langue]=en',
+        'subscription_data[metadata][adresse]=https://djingood.com'])   // gardien : l'adresse où l'essai est pris, pour le mail de rappel
         expect(corps).toContain(m);
       r = await appel({ action: 'payer', formule: 'mois' }, { hote: 'djingood.fr' });
       corps = pageDePaiement();
@@ -537,6 +538,15 @@ test.describe('La fonction /api/pro', () => {
       expect(h).not.toContain('djingood.fr');
       expect(t).toContain('On djingood.com, open your account');
       expect(t).not.toContain('djingood.fr');
+      // gardien : un essai pris sur djingood.fr en anglais renvoie à djingood.fr (on y est connecté), toujours en anglais ;
+      // une adresse inconnue dans l'abonnement ne décide jamais du lien
+      const { adresseEn } = require('../api/rappel.js');
+      const fr = adresseEn({ metadata: { adresse: 'https://djingood.fr' } });
+      expect(fr).toEqual({ lien: 'https://djingood.fr/?lang=en', nom: 'djingood.fr' });
+      expect(mailTexteEn('Monday, December 7', '$4.99 a month', fr)).toContain('On djingood.fr, open your account');
+      expect(mailHtmlEn('Monday, December 7', '$4.99 a month', fr)).toContain('href="https://djingood.fr/?lang=en"');
+      expect(adresseEn({ metadata: { adresse: 'https://arnaque.example' } })).toEqual({ lien: 'https://djingood.com/', nom: 'djingood.com' });
+      expect(adresseEn({})).toEqual({ lien: 'https://djingood.com/', nom: 'djingood.com' });
     });
 
     test('le mail de rappel du 5e jour annonce 34,99 € pour un abonnement pris avec le rattrapage', async () => {

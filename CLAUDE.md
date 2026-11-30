@@ -66,7 +66,16 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
     `caisse`, `pro`. **Suite complète : 1095 sur 1095** (`captures/lot98/suite-N.txt`, `DJ_PORT=8981`). Planche
     `captures/lot98/planche.png` (envoyée). Prix : il a redemandé (« même valeur ou même chiffre ? ») : conseillé de garder
     les mêmes chiffres (dollar ≈ 12 % sous l'euro ; 4,99 $ / 49,99 $ = les prix attendus ; tester 59,99 $ l'an après les
-    20-30 premiers essais américains). **Réglages à faire par lui avant / à la publication** : Vercel → Domains : djingood.com (+ www qui redirige
+    20-30 premiers essais américains). Commit `9c2706f`. **Gardien : feu orange, aucun blocage** (195 sur 195 relancés) ;
+    ses remarques corrigées : les tests du .com bloquent le vrai Umami / PostHog ; l'abonnement anglais retient `adresse`
+    (api/pro.js) et le mail de rappel anglais y renvoie (`adresseEn`, api/rappel.js ; djingood.fr garde ?lang=en) ; FR choisi
+    sur djingood.com → `lang="fr"` et le titre français (`<title data-fr>` posé par middleware.js, repris par langue.js) ;
+    tests 13 + 192 verts. Ses autres points : **djingood.com doit mener à Vercel AVANT la publication** (sinon les liens des
+    mails anglais tombent sur la page d'attente d'OVH) ; lancer le script des dollars juste avant le push puis ouvrir une page
+    de paiement anglaise sans payer ; après le push, `curl -s https://djingood.com/ | head` (lang="en") et djingood.fr
+    (lang="fr") ; ne jamais ajouter `cleanUrls` à vercel.json (boucle du middleware) ; `terms.html` promet un mail 1 à 3 mois
+    avant le renouvellement de l'année qui n'existe pas (réglage de Stripe à vérifier, loi californienne : 15 à 45 jours).
+    **Réglages à faire par lui avant / à la publication** : Vercel → Domains : djingood.com (+ www qui redirige
     vers djingood.com) ; OVH → zone DNS de djingood.com : les enregistrements que donne Vercel ; Firebase → Authentication →
     Settings → Authorized domains : djingood.com ; (après) Google Search Console : ajouter djingood.com.
 - **Lot 97 « Choisis ta table » : PUBLIÉ le 29 nov. 2026** (« Oui, publie » ; `60c9953` puis cette note = `origin/main`).

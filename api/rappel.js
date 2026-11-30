@@ -60,7 +60,15 @@ const SUJET = d => 'Ton essai de DJingood Pro se termine ' + d;
    api/pro.js). La date et le montant s'écrivent à l'anglaise : « Thursday, November 26 », « $4.99 a month ».
    Lot 98 : un abonnement pris sur le site anglais est en dollars. La devise est celle de l'abonnement (s.currency) : le
    prix, lui, garde l'euro comme devise de base et porte sa version en dollars à côté (currency_options). Le jour est
-   celui de New York pour un abonnement en dollars, de Paris sinon ; les liens mènent à djingood.com, l'adresse anglaise. */
+   celui de New York pour un abonnement en dollars, de Paris sinon. Les liens mènent à l'adresse où l'essai a été pris
+   (metadata.adresse, écrit par api/pro.js : on y est connecté), djingood.com par défaut ; djingood.fr en anglais garde ?lang=en
+   (remarque du gardien du lot 98). */
+const ADRESSES = ['https://djingood.com', 'https://www.djingood.com', 'https://djingood.fr', 'https://www.djingood.fr'];
+function adresseEn(s){
+  const a = s && s.metadata && s.metadata.adresse;
+  const base = ADRESSES.includes(a) ? a : 'https://djingood.com';
+  return { lien: base + (/djingood\.fr$/.test(base) ? '/?lang=en' : '/'), nom: base.replace(/^https:\/\/(www\.)?/, '') };
+}
 const devise = s => String((s && s.currency) || (s && s.items && s.items.data && s.items.data[0] && s.items.data[0].price && s.items.data[0].price.currency) || 'eur').toLowerCase();
 const jourEn = (t, usd) => new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: usd ? 'America/New_York' : 'Europe/Paris' });
 function montantEn(s){
@@ -78,15 +86,15 @@ const RAPPEL_EN = {
   fin: (d, m) => `Your free DJingood Pro trial ends on ${d}. On that day, your subscription starts${m ? ': ' + m + ', charged to the card you gave' : ''}.`,
   continuer: 'Want to keep going?', rien: 'You don’t have to do anything.',
   arreter: 'Want to stop?',
-  comment: 'On djingood.com, open your account (top right), then “Manage my subscription” and “Cancel subscription”. Nothing will be charged, and Pro stays open until the end of the trial.',
+  comment: nom => 'On ' + nom + ', open your account (top right), then “Manage my subscription” and “Cancel subscription”. Nothing will be charged, and Pro stays open until the end of the trial.',
   bouton: 'Go to DJingood', signe: 'Vini, from DJingood',
   pied: 'You’re getting this email because you started a free DJingood Pro trial.'
 };
-function mailTexteEn(d, m){
+function mailTexteEn(d, m, a = adresseEn(null)){
   return 'Hi!\n\n' + RAPPEL_EN.fin(d, m) + '\n\n' + RAPPEL_EN.continuer + ' ' + RAPPEL_EN.rien + '\n\n' +
-    RAPPEL_EN.arreter + ' ' + RAPPEL_EN.comment + '\n\nhttps://djingood.com\n\n' + RAPPEL_EN.signe + '\n';
+    RAPPEL_EN.arreter + ' ' + RAPPEL_EN.comment(a.nom) + '\n\n' + a.lien + '\n\n' + RAPPEL_EN.signe + '\n';
 }
-function mailHtmlEn(d, m){
+function mailHtmlEn(d, m, a = adresseEn(null)){
   const p = 'font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1d2030;margin:0 0 16px';
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + html(SUJET_EN(d)) + '</title></head><body style="margin:0;padding:0;background:#f3f1fa">' +
@@ -100,13 +108,13 @@ function mailHtmlEn(d, m){
     '<p style="' + p + '">Your free DJingood Pro trial ends on <b>' + html(d) + '</b>. On that day, your subscription starts' +
     (m ? ': <b>' + html(m) + '</b>, charged to the card you gave' : '') + '.</p>' +
     '<p style="' + p + '"><b>' + html(RAPPEL_EN.continuer) + '</b> ' + html(RAPPEL_EN.rien) + '</p>' +
-    '<p style="' + p + '"><b>' + html(RAPPEL_EN.arreter) + '</b> ' + html(RAPPEL_EN.comment) + '</p>' +
+    '<p style="' + p + '"><b>' + html(RAPPEL_EN.arreter) + '</b> ' + html(RAPPEL_EN.comment(a.nom)) + '</p>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="border-radius:10px;background:#7c4dff">' +
-    '<a href="https://djingood.com/" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">' + html(RAPPEL_EN.bouton) + '</a>' +
+    '<a href="' + html(a.lien) + '" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">' + html(RAPPEL_EN.bouton) + '</a>' +
     '</td></tr></table>' +
     '<p style="' + p + '">' + html(RAPPEL_EN.signe) + '</p>' +
     '</td></tr><tr><td style="padding:4px 28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#8a8ea0">' +
-    html(RAPPEL_EN.pied) + ' · <a href="https://djingood.com/" style="color:#8a8ea0">djingood.com</a></td></tr>' +
+    html(RAPPEL_EN.pied) + ' · <a href="' + html(a.lien) + '" style="color:#8a8ea0">' + html(a.nom) + '</a></td></tr>' +
     '</table></td></tr></table></body></html>';
 }
 
@@ -173,7 +181,7 @@ async function handler(req, res){
           const dj = en ? jourEn(s.trial_end, devise(s) === 'usd') : jour(s.trial_end), m = en ? montantEn(s) : montant(s);
           const r = await fetch(BREVO, { method: 'POST', headers: { 'api-key': brevo, accept: 'application/json', 'content-type': 'application/json' },
             body: JSON.stringify({ sender: en ? EXPEDITEUR_EN : EXPEDITEUR, to: [{ email: mail }], subject: en ? SUJET_EN(dj) : SUJET(dj),
-              htmlContent: en ? mailHtmlEn(dj, m) : mailHtml(dj, m), textContent: en ? mailTexteEn(dj, m) : mailTexte(dj, m), tags: ['rappel-essai'] }) });
+              htmlContent: en ? mailHtmlEn(dj, m, adresseEn(s)) : mailHtml(dj, m), textContent: en ? mailTexteEn(dj, m, adresseEn(s)) : mailTexte(dj, m), tags: ['rappel-essai'] }) });
           if (!r.ok){ bilan.erreurs++; continue; }
           // jamais deux mails pour le même essai ; Stripe qui répond mal : on réessaie une fois (gardien : sans la marque, le
           // mail repartirait le lendemain, rare mais possible)
@@ -198,4 +206,5 @@ module.exports.mailTexte = mailTexte;
 module.exports.mailHtmlEn = mailHtmlEn;
 module.exports.mailTexteEn = mailTexteEn;
 module.exports.montantEn = montantEn;
+module.exports.adresseEn = adresseEn;
 module.exports.FENETRE = FENETRE;
