@@ -40,9 +40,11 @@ const ML_LENT = 8000;                         // au-delà, on considère que la 
 const ML_REPS = ['oui', 'non', 'attente'];
 // Lot 80 : en anglais, ni case ni interrupteur tant que les mails de Vini n'existent pas en anglais (ils partiraient en
 // français) : passer ML_PRET_EN à true le jour où une liste et des mails anglais sont prêts dans Brevo.
-// Lot 98 : tout est prêt côté site (mails/en/, la liste BREVO_LISTE_EN d'api/mails.js) ; reste à faire dans Brevo par
-// l'utilisateur (MAILS.md, « Les mails en anglais »), puis à passer ML_PRET_EN à true.
-const ML_PRET_EN = false;
+// Lot 98 : tout est prêt côté site (mails/en/, la liste BREVO_LISTE_EN d'api/mails.js). Lot 99 (demande de l'utilisateur
+// du 30 nov. 2026 : « allume les mails de Vini en anglais ») : allumé. À ne publier qu'une fois la liste anglaise, ses trois
+// mails et son automatisation faits dans Brevo et BREVO_LISTE_EN posée dans Vercel (MAILS.md, « Les mails en anglais ») :
+// sans elle, api/mails.js refuse (503) et la case dirait « Ça n'a pas marché ».
+const ML_PRET_EN = true;
 function mlActif(){ let t = false; try { t = window.DJINGO_MAILS === true; } catch (e) {} return (ML_PRET || t) && cptOn() && (LANGUE !== 'en' || ML_PRET_EN); }   // DJINGO_MAILS : pour les tests
 
 let mlVu = '';          // le compte dont on a déjà regardé la réponse dans cette page

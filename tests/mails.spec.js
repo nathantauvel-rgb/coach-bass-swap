@@ -59,6 +59,55 @@ test.describe('Tant que les mails ne sont pas allumés', () => {
   });
 });
 
+test.describe('Lot 99 : les mails de Vini en anglais, allumés', () => {
+  const EN = { 'coach-langue': 'en' };
+  // le prénom et l'adresse des faux comptes n'ont pas à être traduits
+  const manque = page => page.evaluate(() => [...window.__enManque].filter(x => !['Léa', 'Nathan', 'nathan@exemple.fr'].includes(x)));
+  test('la case en anglais, jamais cochée d’avance ; cochée, le compte part dans la liste anglaise (langue = en)', async ({ page }) => {
+    const api = await fausseApi(page);
+    const err = await ouvrir(page, { avant: FAUX + MAILS, onglet: 'accueil', stockage: EN });
+    await ouvrirCompte(page);
+    await expect(page.locator('#cptAccord0')).toBeVisible();
+    await expect(page.locator('#cptMails0')).not.toBeChecked();
+    await expect(page.locator('#cptAccord0')).toHaveText("Get Vini's tips by email (unsubscribe in one click)");
+    await page.locator('#cptVersCreer').click();
+    await expect(page.locator('#cptAccord')).toHaveText("Get Vini's tips by email (unsubscribe in one click)");
+    await page.locator('#cptClose').click();
+    // un compte Google (adresse confirmée) qui dit oui depuis « Mon compte » : l'appel porte langue = en
+    expect(await manque(page)).toEqual([]);
+    expect(err).toEqual([]); await sansBandeau(page);
+    expect(api.appels).toEqual([]);
+  });
+  test('l’interrupteur de « Mon compte » en anglais : allumer puis couper, chaque appel dit langue = en', async ({ page }) => {
+    const api = await fausseApi(page);
+    const err = await ouvrir(page, { avant: dejaConnecte() + FAUX + MAILS, onglet: 'accueil', stockage: Object.assign({ 'coach-mails': S({ uid: 'u1', rep: 'non', le: '2026-11-30', ou: 'compte' }) }, EN) });
+    await page.waitForTimeout(1500);
+    await ouvrirCompte(page);
+    await expect(page.locator('#cptMailsRow')).toBeVisible();
+    await expect(page.locator('#cptMailsNom')).toHaveText("Vini's emails");
+    await expect(page.locator('#cptMailsTxt')).toHaveText("3 emails to get started, then one a week at most: tips and what's new. You can also stop from any email.");
+    await expect.poll(() => api.appels.map(a => a.action)).toEqual(['etat']);
+    await page.locator('#cptMailsInter').click();
+    await expect(page.locator('#cptMsg')).toContainText('Got it: Vini will email you, one email a week at most.');
+    await page.locator('#cptMailsInter').click();
+    await expect(page.locator('#cptMsg')).toContainText("Got it: Vini won't email you anymore.");
+    expect(api.appels.map(a => [a.action, a.langue])).toEqual([['etat', undefined], ['oui', 'en'], ['non', 'en']]);
+    expect(api.appels[1].niveau).toBeTruthy();   // le nom français de l'étape : api/mails.js le traduit pour Brevo
+    expect(await manque(page)).toEqual([]);
+    expect(err).toEqual([]); await sansBandeau(page);
+  });
+  test('Brevo pas encore prêt (503) : l’interrupteur revient et le dit en anglais', async ({ page }) => {
+    await fausseApi(page, { panne: true });
+    await ouvrir(page, { avant: dejaConnecte() + FAUX + MAILS, onglet: 'accueil', stockage: Object.assign({ 'coach-mails': S({ uid: 'u1', rep: 'non', le: '2026-11-30', ou: 'compte' }) }, EN) });
+    await page.waitForTimeout(1500);
+    await ouvrirCompte(page);
+    await page.locator('#cptMailsInter').click();
+    await expect(page.locator('#cptMsg')).toContainText("That didn't work: check your connection, then try again.");
+    await expect(page.locator('#cptMailsInter')).toHaveAttribute('aria-checked', 'false');
+    expect(await manque(page)).toEqual([]);
+  });
+});
+
 test.describe('La case « Vini peut m’écrire »', () => {
   test('une case normale, jamais cochée d’avance, qui dit ce que sont les mails (lot 78)', async ({ page }) => {
     await ouvrir(page, { avant: FAUX + MAILS, onglet: 'accueil' });

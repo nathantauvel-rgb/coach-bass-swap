@@ -332,9 +332,9 @@ test.describe('Lot 80 : le reste du site en anglais', () => {
     expect(await manque(page)).toEqual([]);
     expect(erreurs).toEqual([]); await sansBandeau(page);
   });
-  test('pas de case « mails de Vini » en anglais (ils n’existent qu’en français) ; le lien de connexion est demandé en anglais', async ({ page }) => {
+  test('la case « mails de Vini » existe en anglais (lot 99) ; le lien de connexion est demandé en anglais', async ({ page }) => {
     const erreurs = await ouvrir(page, { stockage: EN, onglet: 'accueil', avant: 'window.DJINGO_MAILS = true;' });
-    expect(await page.evaluate(() => [ML_PRET_EN, mlActif()])).toEqual([false, false]);
+    expect(await page.evaluate(() => [ML_PRET_EN, mlActif()])).toEqual([true, true]);
     let corps = null;
     await page.route('**/api/lien', r => { corps = JSON.parse(r.request().postData() || '{}'); r.fulfill({ status: 200, contentType: 'application/json', body: '{"envoye":true}' }); });
     expect(await page.evaluate(() => cptLienBrevo('lea@exemple.fr'))).toBe(true);
