@@ -11,10 +11,9 @@ const stocke = (page, k) => page.evaluate(c => JSON.parse(localStorage.getItem(c
 const choix = (page, i) => page.locator('#ppOpts .pp-opt').nth(i).click();
 const suite = page => page.locator('#ppGo').click();
 const FAUX_UMAMI = 'window.__stats = []; window.umami = { track(n, d){ window.__stats.push(d === undefined ? [n] : [n, d]); } };';
-// Jusqu'à l'écran de la table : bonjour, niveau Grand débutant, « Ton oreille » passée
+// Jusqu'à l'écran de la table : bonjour, niveau Grand débutant
 async function ecranTable(page) {
-  await suite(page); await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
-  await expect(page.locator('#ppAsk')).not.toHaveText(/^Ton oreille/);
+  await suite(page); await choix(page, 0); await suite(page);
 }
 // Un fader ou un potard qu'on bouge d'un bout à l'autre ; un bouton qu'on appuie puis relâche
 async function bouger(page, canal, numero, valeurs = [10, 40, 75, 110, 60]) { for (const v of valeurs) await envoyer(page, 0xB0 | canal, numero, v); }

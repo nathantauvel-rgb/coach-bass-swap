@@ -11,7 +11,6 @@ const choix = (page, i) => page.locator('#ppOpts .pp-opt').nth(i).click();
 const suite = page => page.locator('#ppGo').click();
 async function jusquauPlan(page) {
   await suite(page); await choix(page, 0); await suite(page);
-  await page.locator('#ppOrPasse').click();
   await choix(page, 1); await suite(page); await choix(page, 1); await suite(page);
   await expect(page.locator('.pp-frise')).toBeVisible();
 }

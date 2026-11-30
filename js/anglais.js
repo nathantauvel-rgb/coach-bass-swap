@@ -672,12 +672,9 @@ enDe({
   "Un temps, c'est un « boum » de la grosse caisse. Les DJ comptent les temps pour savoir quand lancer le morceau suivant.": 'A beat is one "boom" of the kick drum. DJs count beats to know when to start the next track.',
   "Dans la house, la grosse caisse frappe toujours au même rythme. Chaque « boum », c'est un temps.": 'In house music, the kick drum always hits at the same pace. Every "boom" is a beat.',
   'Tout le reste se cale sur ces temps : les « tss » entre deux « boum », le clap, la basse.': 'Everything else locks onto those beats: the "tss" between two "booms", the clap, the bass.',
-  'Tape sur chaque « boum »': 'Tap on every "boom"',
-  '8 temps. Le rond compte avec toi au début, puis tape avec la grosse caisse.': '8 beats. The circle counts with you at first, then tap along with the kick drum.',
   "Lequel garde toujours le même écart ?": 'Which one always keeps the same spacing?', 'Morceau A': 'Track A', 'Morceau B': 'Track B',
   "Bien entendu ! En B, chaque « boum » tombe pile au même écart. C'est ce qui permet de compter.": 'Good ears! In B, every "boom" lands at exactly the same spacing. That\'s what lets you count.',
   "C'est B : écoute A, certains « boum » arrivent trop tôt ou trop tard.": 'It\'s B: listen to A, some "booms" come too early or too late.',
-  'Encore, sans aide': 'Again, with no help', 'Cette fois, le rond ne clignote plus : seulement tes oreilles.': "This time, the circle doesn't flash anymore: just your ears.",
   "Compter jusqu'à 4": 'Counting to 4', 'Trouver le « 1 »': 'Finding the "1"',
   "4 temps font 1 mesure. Le « 1 » est le temps fort : c'est souvent là que la musique change.": '4 beats make 1 bar. The "1" is the strong beat: that\'s often where the music changes.',
   'Les temps vont par 4 : 1, 2, 3, 4, et on recommence. Ces 4 temps forment une mesure.': 'Beats go in fours: 1, 2, 3, 4, and start again. Those 4 beats make a bar.',
@@ -685,7 +682,6 @@ enDe({
   'Combien de temps dans une mesure ?': 'How many beats in a bar?',
   'Oui : 4 temps, puis on repart sur le « 1 ».': 'Yes: 4 beats, then back to the "1".',
   "C'est 4 : 1, 2, 3, 4, puis on repart sur le « 1 ».": 'It\'s 4: 1, 2, 3, 4, then back to the "1".',
-  'Tape seulement sur le « 1 »': 'Tap only on the "1"', 'Une fois par mesure, avec la cymbale.': 'Once per bar, with the cymbal.',
   'Sur quel temps tombe la cymbale ?': 'Which beat does the cymbal land on?',
   'Le 1': 'The 1', 'Le 2': 'The 2', 'Le 3': 'The 3', 'Le 4': 'The 4',
   'Bien compté : 1, 2, la cymbale sur le 3, puis 4.': 'Well counted: 1, 2, the cymbal on the 3, then 4.',
@@ -704,13 +700,10 @@ enDe({
   'À la même vitesse': 'At the same speed', 'Au même volume': 'At the same volume', 'Dans le même style': 'In the same style',
   "Oui : sinon leurs « boum » se décalent et ça galope. Sur ta table, c'est le tempo (ou SYNC) qui règle ça.": 'Yes: otherwise their "booms" drift apart and it gallops. On your controller, the tempo (or SYNC) takes care of that.',
   "À la même vitesse : sinon leurs « boum » se décalent et ça galope. Sur ta table, c'est le tempo (ou SYNC) qui règle ça.": 'At the same speed: otherwise their "booms" drift apart and it gallops. On your controller, the tempo (or SYNC) takes care of that.',
-  'Tape en rythme, plus vite': 'Tap in time, faster', '8 temps, à 130 BPM.': '8 beats, at 130 BPM.',
   'La phrase': 'The phrase', 'Tout change tous les 32 temps': 'Everything changes every 32 beats',
   "8 mesures, soit 32 temps, font une phrase. Les DJ lancent et mélangent leurs morceaux au début d'une phrase.": '8 bars, which is 32 beats, make a phrase. DJs start and blend their tracks at the start of a phrase.',
   "Les mesures vont par 8 : 8 mesures de 4 temps, ça fait 32 temps. C'est une phrase.": "Bars go in eights: 8 bars of 4 beats makes 32 beats. That's a phrase.",
   "À la fin d'une phrase, la musique change : un instrument arrive ou s'en va. Écoute la fin de cette phrase.": 'At the end of a phrase, the music changes: an instrument comes in or drops out. Listen to the end of this phrase.',
-  'Tape quand ça change': 'Tap when it changes',
-  'Compte les mesures : le changement arrive au début de la phrase suivante.': 'Count the bars: the change comes at the start of the next phrase.',
   "Une phrase, c'est combien de temps ?": 'How many beats is a phrase?',
   'Oui : 8 mesures de 4 temps.': 'Yes: 8 bars of 4 beats.', "C'est 32 : 8 mesures de 4 temps.": "It's 32: 8 bars of 4 beats.",
   "Tu veux lancer ton morceau B. Le meilleur moment, c'est…": 'You want to start your track B. The best moment is…',
@@ -764,15 +757,7 @@ enDe({
   "Sept petites leçons, sans table : entendre les temps, compter les phrases, reconnaître les parties d'un morceau. Juste ton doigt et le son.": 'Seven short lessons, no controller: hearing the beats, counting phrases, recognizing the parts of a track. Just your finger and the sound.',
   'Écouter': 'Listen', 'Chaque case est une mesure de 4 temps.': 'Each box is a bar of 4 beats.', "Chaque rond s'allume sur un temps.": 'Each circle lights up on a beat.',
   "Tu n'entends rien ? Monte le son, et enlève le mode silencieux.": "Can't hear anything? Turn the volume up, and switch off silent mode.",
-  'Sur ordinateur : clique sur le rond, ou appuie sur Espace.': 'On a computer: click the circle, or press Space.',
   'Écoute…': 'Listen…', 'Tape': 'Tap', 'Trop tôt': 'Too early', 'Pas sur le « 1 »': 'Not on the "1"', 'Pile !': 'Spot on!', 'Un peu tôt': 'A bit early', 'Trop tard': 'Too late',
-  'Un seul tap par « boum » : écoute la grosse caisse et tape avec elle, sans te presser.': 'Just one tap per "boom": listen to the kick drum and tap along with it, no rushing.',
-  "Tu as tapé sur d'autres temps : attends la cymbale, une fois par mesure.": 'You tapped on other beats: wait for the cymbal, once per bar.',
-  'Pile au début de la nouvelle phrase.': 'Right at the start of the new phrase.',
-  "Tu n'as pas tapé. Compte les mesures : le changement arrive après la 8e.": "You didn't tap. Count the bars: the change comes after the 8th.",
-  'Trop tôt : compte les mesures jusqu\'à la 8e, puis tape sur le « 1 » suivant.': 'Too early: count the bars up to the 8th, then tap on the next "1".',
-  'Un peu tard : en comptant les mesures, tu peux le sentir arriver.': 'A bit late: by counting the bars, you can feel it coming.',
-  'Tes frappes arrivent toutes un peu tard : avec des écouteurs sans fil, le son a du retard. Essaie avec le haut-parleur.': 'Your taps all come a bit late: with wireless earbuds, the sound lags. Try with the speaker.',
   'Bravo': 'Well done', 'Fini': 'Done', 'Presque': 'Almost', 'Vérifier': 'Check',
   "Touche un morceau pour l'écouter, puis vérifie.": 'Tap a track to listen to it, then check.', 'Bien vu !': 'Nice one!', 'Pas tout à fait': 'Not quite',
   'Touche-les de la première à la dernière.': 'Tap them from first to last.',
@@ -788,9 +773,7 @@ enMotif('Leçon {#n} : {x}, {#s} étoiles sur 3', 'Lesson {n}: {x}, {s} stars ou
 enMotif('Leçon {#n} : {x}, pas encore ouverte', 'Lesson {n}: {x}, not unlocked yet');
 enMotif('Leçon {#n} : {x}', 'Lesson {n}: {x}');
 enMotif('Leçon {#n} · {x}', 'Lesson {n} · {x}');
-enMotif('{#n} temps sur 8 dans le rythme.', '{n} of 8 beats in time.');
 enMotif('{#n} temps sur 8 dans le rythme. Écoute la grosse caisse et tape avec elle, sans te presser.', '{n} of 8 beats in time. Listen to the kick drum and tap along with it, no rushing.');
-enMotif('{#n} « 1 » sur 4.', '{n} "1"s out of 4.');
 enMotif('{#n} « 1 » sur 4. Compte 1, 2, 3, 4 dans ta tête et tape sur le 1.', '{n} "1"s out of 4. Count 1, 2, 3, 4 in your head and tap on the 1.');
 enMotif('{#n} étoile sur 3', '{n} star out of 3');
 enMotif('{#n} étoiles sur 3', '{n} stars out of 3');
@@ -1286,12 +1269,6 @@ enDe({
   "(branchée, pas dans la liste)": "(plugged in, not in the list)",
   "(pas dans la liste)": "(not in the list)",
   "compte pas encore créé": "account not created yet",
-  "Écoute les 4 premiers, puis tape sur chaque « boum » !": "Listen to the first 4, then tap on every \"boom\"!",
-  "Ton oreille ! Touche le rond : je lance 4 « boum », puis tape en rythme sur les 8 suivants.": "Your ear! Touch the circle: I'll play 4 \"booms\", then tap in rhythm on the next 8.",
-  "Tu as l'oreille, bravo ! Tu peux réessayer, ou continuer.": "You've got the ear, well done! You can try again, or keep going.",
-  "Pas de souci : c'est exactement ce qu'on va travailler ensemble.": "No problem: that's exactly what we'll work on together.",
-  "Taper sur le temps (ou la barre d'espace)": "Tap on the beat (or the space bar)",
-  "Passer cette question": "Skip this question",
   "Le temps, la phrase, les basses : 7 leçons de 2 minutes, au doigt.": "The beat, the phrase, the bass: 7 two-minute lessons, with your finger.",
   "Les 7 gestes du DJ": "The DJ's 7 moves",
   "Lancer, fader, couper les basses, filtre, écho… en jouant.": "Starting a track, the fader, cutting the bass, filter, echo… all by playing.",
@@ -2454,11 +2431,7 @@ enMotif('Nouveau badge : {x}', 'New badge: {x}');
 enMotif("Ça, c'est déjà le réglage de « {x} » : une même commande de ta table ne peut pas servir à deux endroits. Bouge celle que tu veux régler, ou refais « Régler ma table pas à pas » pour tout remettre en ordre.", 'That\'s already the setting for "{x}": one control on your controller can\'t be used in two places. Move the one you want to set up, or redo "Set up my controller step by step" to put everything back in order.');
 // les Premiers pas
 enMotif('La {=m}, super ! On la branchera sur ton ordinateur.', "The {m}, great! We'll plug it into your computer.");
-enMotif('{#n} sur 8 pile : tu as le rythme !', "{n} of 8 right on the beat: you've got rhythm!");
-enMotif("{#n} sur 8 pile : c'est un bon début.", "{n} of 8 right on the beat: that's a good start.");
-enMotif("{#n} sur 8 pile : on va l'entraîner ensemble.", "{n} of 8 right on the beat: we'll train it together.");
 enMotif('Les {#n} autres exercices', 'The other {n} exercises');
-enMotif('Ton oreille : {#n} « boum » sur 8 pile. {x}', 'Your ear: {n} "booms" of 8 right on the beat. {x}');
 enMotif("Ton lien pour l'ordinateur est parti à {=m}", 'Your link for the computer was sent to {m}');
 enMotif("Je t'ai déjà envoyé 3 liens dans l'heure, à {=m}", "I've already sent you 3 links in the last hour, to {m}");
 
@@ -2739,9 +2712,6 @@ enMotif('Morceau pas joué : −{#n}.', 'Track not played: −{n}.');
 enMotif("Tempo qui saute d'un coup : −{#n}.", 'Tempo jumping all at once: −{n}.');
 enMotif('Soirée finie sous {#b} BPM : −{#m}.', 'Party ending under {b} BPM: −{m}.');
 enMotifFin(/^(Tu pars de 100 points\. [\s\S]+)$/, (m, s) => s.split(/(?<=\.) (?=[A-ZÀ-Ý★])/).map(tr).join(' '));
-// Comprendre : le conseil des écouteurs sans fil, ajouté à la fin du résultat
-enMotif(/^([\s\S]+?) Tes frappes arrivent toutes un peu tard : avec des écouteurs sans fil, le son a du retard\. Essaie avec le haut-parleur\.$/,
-  (m, a) => tr(a) + ' Your taps all come in a little late: with wireless headphones, the sound lags. Try with the speaker.');
 /* ---------- Lot 80 : fin ---------- */
 
 /* ---------- Lot 81 « La caisse » : l'année d'office, le rattrapage, l'essai dès la première réussite, le plan, la source ---------- */

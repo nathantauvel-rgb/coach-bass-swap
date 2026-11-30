@@ -1,4 +1,4 @@
-// Lot 65 « Arrivée et compte » : les questions de Vini (niveau, « Ton oreille », table, temps par jour), « Ton plan est prêt »,
+// Lot 65 « Arrivée et compte » : les questions de Vini (niveau, table, temps par jour ; lot 100 : plus de « Ton oreille »), « Ton plan est prêt »,
 // le compte obligatoire sans mot de passe, le lien magique pour l'ordinateur, et l'arrivée sur l'ordinateur par ce lien.
 // Le faux Firebase (faux-firebase.js) sait créer un compte, envoyer un lien de connexion et l'ouvrir.
 const { test, expect } = require('@playwright/test');
@@ -10,11 +10,10 @@ const stocke = (page, k) => page.evaluate(c => JSON.parse(localStorage.getItem(c
 const choix = (page, i) => page.locator('#ppOpts .pp-opt').nth(i).click();
 const suite = page => page.locator('#ppGo').click();
 const etape = page => page.evaluate(() => PP_ETAPES[pp.i]);
-// Jusqu'au plan : niveau (numéro), l'oreille passée, table (numéro), minutes (numéro)
+// Jusqu'au plan : niveau (numéro), table (numéro), minutes (numéro)
 async function jusquauPlan(page, { niveau = 0, table = 1, minutes = 1 } = {}) {
   await suite(page);
   await choix(page, niveau); await suite(page);
-  await page.locator('#ppOrPasse').click();
   await choix(page, table); await suite(page);
   await choix(page, minutes); await suite(page);
   await expect(page.locator('.pp-frise')).toBeVisible();
@@ -26,18 +25,14 @@ async function creerCompte(page, prenom = 'Sam', mail = 'sam@exemple.fr') {
 }
 
 test.describe('Les questions de Vini', () => {
-  test('quatre questions, sans « Passer » : niveau, oreille, table, temps par jour, puis le plan', async ({ page }) => {
+  test('trois questions, sans « Passer » : niveau, table, temps par jour, puis le plan', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, avant: FAUX });
     await expect(page.locator('#pp')).toBeVisible();
     await expect(page.locator('#ppSkip')).toHaveCount(0);
     await suite(page);
     await expect.poll(() => etape(page)).toBe('niveau');
     await choix(page, 0); await suite(page);
-    await expect.poll(() => etape(page)).toBe('oreille');
-    await expect(page.locator('#ppAsk')).toHaveText(/Ton oreille/);
-    await expect(page.locator('#ppGo')).toBeDisabled();   // il faut taper (ou passer la question)
-    await page.locator('#ppOrPasse').click();
-    await expect.poll(() => etape(page)).toBe('table');
+      await expect.poll(() => etape(page)).toBe('table');
     await choix(page, 1); await suite(page);
     await expect.poll(() => etape(page)).toBe('objectif');
     await choix(page, 1);
@@ -48,32 +43,32 @@ test.describe('Les questions de Vini', () => {
     expect(erreurs).toEqual([]); await sansBandeau(page);
   });
 
-  test('« Ton oreille » : 4 temps pour se caler, puis 8 à taper ; le score va sur le plan', async ({ page }) => {
+  test('lot 100 : plus de « Ton oreille », ni de score sur le plan', async ({ page }) => {
     await ouvrir(page, { onglet: '', stockage: NOUVEAU, avant: FAUX });
+    expect(await page.evaluate(() => PP_ETAPES)).not.toContain('oreille');
     await suite(page); await choix(page, 0); await suite(page);
-    await page.locator('#ppRond').dispatchEvent('pointerdown');
-    await expect(page.locator('#ppGo')).toBeDisabled();   // pendant le test
-    // 7 temps pile, un à 150 ms (presque), et une frappe pendant le « 1, 2, 3, 4 » qui ne compte pas
-    const n = await page.evaluate(() => { const o = ppOr;
-      ppOrFrappe(o.t0 + o.per);
-      [0, .02, -.03, .05, .15, -.01, .03, .04].forEach((d, i) => ppOrFrappe(o.t0 + (i + 4) * o.per + d));
-      ppOrFin(); return pp.rep.oreille; });
-    expect(n).toBe(7);
-    await expect(page.locator('#ppOrRes')).toHaveText('7 sur 8 pile : tu as le rythme !');
-    await expect(page.locator('#ppPoints i.pile')).toHaveCount(7);
-    await expect(page.locator('#ppPoints i.presque')).toHaveCount(1);
-    await expect(page.locator('#ppGo')).toBeEnabled();
-    await suite(page); await choix(page, 1); await suite(page); await choix(page, 1); await suite(page);
-    await expect(page.locator('.pp-score')).toHaveText('Ton oreille : 7 « boum » sur 8 pile. On part bien !');
-    expect((await stocke(page, 'coach-accueil')).oreille).toBe(7);
+    await expect.poll(() => etape(page)).toBe('table');
+    await expect(page.locator('#ppRond, #ppOrPasse')).toHaveCount(0);
+    await choix(page, 1); await suite(page); await choix(page, 1); await suite(page);
+    await expect(page.locator('.pp-frise')).toBeVisible();
+    await expect(page.locator('.pp-score')).toHaveCount(0);
+    expect(await stocke(page, 'coach-accueil')).not.toHaveProperty('oreille');
+  });
+  test('un ancien venu (lots 65 à 99) qui avait tapé les 8 temps : son plan rouvre sans score', async ({ page }) => {
+    await ouvrir(page, { onglet: '', avant: FAUX, stockage: Object.assign({}, NOUVEAU,
+      { 'coach-accueil': JSON.stringify({ niveau: 'debut', table: 'souris', modele: '', min: 10, oreille: 7, mur: true, fini: '2026-11-20' }) }) });
+    await expect.poll(() => etape(page)).toBe('plan');
+    await expect(page.locator('.pp-frise')).toBeVisible();
+    await expect(page.locator('.pp-score')).toHaveCount(0);
+    expect(await page.evaluate(() => ppResume())).not.toMatch(/oreille/);
   });
 
   test('le plan suit le niveau : Mode Expert pour un Apprenti DJ, le set pour un DJ confirmé', async ({ page }) => {
     await ouvrir(page, { onglet: '', stockage: NOUVEAU, avant: FAUX });
     await jusquauPlan(page, { niveau: 1 });
     await expect(page.locator('.pp-frise li b').first()).toHaveText('Le Mode Expert');
-    await page.locator('#ppBack').click(); await page.locator('#ppBack').click(); await page.locator('#ppBack').click(); await page.locator('#ppBack').click();
-    await choix(page, 2); await suite(page); await page.locator('#ppOrPasse').click(); await suite(page); await suite(page);
+    await page.locator('#ppBack').click(); await page.locator('#ppBack').click(); await page.locator('#ppBack').click();
+    await choix(page, 2); await suite(page); await suite(page); await suite(page);
     await expect(page.locator('.pp-frise li b').first()).toHaveText('Le set');
     await expect(page.locator('.pp-resume span')).toHaveText(['DJ confirmé', 'Pas encore de table', '10 min par jour']);
   });
@@ -190,7 +185,7 @@ test.describe('Sur un téléphone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test('« Tu as une table DJ ? », un plan qui commence au doigt, puis le lien pour l\'ordinateur', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, avant: FAUX });
-    await suite(page); await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
+    await suite(page); await choix(page, 0); await suite(page);
     await expect(page.locator('#ppOpts .pp-opt .pp-txt > span:first-child')).toHaveText(['Oui, j’en ai une', 'Pas encore']);
     await expect(page.locator('#ppAide')).toHaveCount(0);   // rien à brancher ici
     await choix(page, 0);

@@ -32,6 +32,19 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 100 « Plus d'exercice en rythme » : FAIT (30 nov. 2026), NON PUBLIÉ.** Sa demande (capture de « Ton oreille » sur
+  djingood.fr) : « enlève cet exercice et ce type d'exercice où on doit taper en même temps que le bruit, ça sert à rien…
+  ça fait perdre du temps ». Copie `Documents\coach-dj-lot100`, branche `lot-100-sans-rythme` depuis `72a8a5f` (=
+  `origin/main`, lot 98) ; tests `DJ_PORT=9001`. Ce qui change : **Premiers pas** : l'écran « Ton oreille » (4 « boum »,
+  puis 8 temps à taper) est retiré, le niveau mène tout droit à la table (3 questions au lieu de 4) ; plus de score de
+  l'oreille sur le plan ni dans le rapport des testeurs ; un ancien `oreille` gardé dans `coach-accueil` est ignoré ; la
+  barre d'avancement (`PP_POS`) et la musique (`PP_COUPURE`) suivent les nouveaux écrans ; l'étape de stats `quiz-oreille`
+  n'est plus envoyée (STATISTIQUES.md le dit). **Comprendre** : les 5 cartes `tape` (« Tape sur chaque boum », « Encore,
+  sans aide », « Tape seulement sur le 1 », « Tape en rythme, plus vite », « Tape quand ça change ») et tout leur moteur
+  sont retirés ; chaque leçon garde ses explications et ses questions (32 cartes en tout, la leçon 1 en a 3). Styles et
+  traductions anglaises de ces exercices retirés (les mots partagés, « Bravo », « Trop tôt »…, gardés). Tests adaptés
+  (arrivee, premiers, premiers-anime, comprendre, stats, choix-table, table-debut, aide-table, lien, anglais, vitrine) et
+  3 tests neufs (plus d'écran « Ton oreille » ni de score, ancien score ignoré, plus aucune carte `tape`).
 - **Lot 98 « Prêt pour les États-Unis » : PUBLIÉ le 30 nov. 2026** (« Oui, publie » ; `e3888ae` puis cette note =
   `origin/main`). Juste avant : dollars ajoutés aux deux prix de Stripe (`stripe-dollars.js --creer`, relu : 4,99 $ et
   49,99 $ sur les prix utilisés par le site). Déployé en ~20 s. **Production vérifiée** (`captures/lot98/prod.js`, stats

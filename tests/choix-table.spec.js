@@ -9,10 +9,9 @@ const PAGE = Object.assign({ 'coach-vitrine': 'page' }, NOUVEAU);
 const FAUX_UMAMI = 'window.__stats = []; window.umami = { track(n, d){ window.__stats.push(d === undefined ? [n] : [n, d]); } };';
 const choix = (page, i) => page.locator('#ppOpts .pp-opt').nth(i).click();
 const suite = page => page.locator('#ppGo').click();
-// Jusqu'à l'écran de la table (bonjour, Grand débutant, « Ton oreille » passée), puis « J'ai une table »
+// Jusqu'à l'écran de la table (bonjour, Grand débutant), puis « J'ai une table »
 async function ecranTable(page){
-  await suite(page); await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
-  await expect(page.locator('#ppAsk')).not.toHaveText(/^Ton oreille/);
+  await suite(page); await choix(page, 0); await suite(page);
   await choix(page, 0);
 }
 const fenetre = page => page.locator('#ctFond');
@@ -21,7 +20,7 @@ const cartes = page => page.locator('#ctListe .ct-carte');
 test.describe('Choisis ta table : la fenêtre (lot 97)', () => {
   test('Premiers pas : le bouton ouvre la fenêtre, rangée par marque, et la table choisie s\'affiche avec sa photo', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: { branchee: false } });
-    await suite(page); await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
+    await suite(page); await choix(page, 0); await suite(page);
     // pas de bouton tant qu'on n'a pas dit « J'ai une table »
     await expect(page.locator('#ppChoixTable')).toBeHidden();
     await choix(page, 0);
@@ -253,8 +252,7 @@ test.describe('Choisis ta table : la fenêtre (lot 97)', () => {
     // à la page d'accueil)
     await page.locator('#vtGo').click();
     await expect(page.locator('#pp')).toBeVisible();
-    await choix(page, 0); await suite(page); await page.locator('#ppOrPasse').click();
-    await expect(page.locator('#ppAsk')).not.toHaveText(/^Ton oreille/);
+    await choix(page, 0); await suite(page);
     expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('table');
     await page.locator('#ppChoixTable').click();
     await expect(fenetre(page)).toBeVisible();

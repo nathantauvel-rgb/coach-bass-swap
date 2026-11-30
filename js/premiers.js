@@ -13,12 +13,14 @@
    vivre. Vini sort de la platine et mixe au premier écran, sa bulle s'écrit pendant qu'il parle, il réagit à chaque réponse et
    danse au rythme de l'objectif choisi, et la musique monte d'une question à l'autre jusqu'au drop de « Commencer ».
    Lot 65 « Arrivée et compte » (9 nov. 2026, maquette captures/maquette-onboarding du dossier principal) : les visiteurs viennent
-   de TikTok, souvent sur leur téléphone. Quatre questions (niveau, « Ton oreille » : 8 temps à taper, table, temps par jour),
+   de TikTok, souvent sur leur téléphone. Trois questions (niveau, table, temps par jour),
    puis « Ton plan est prêt » (le drop), puis **le compte, obligatoire** (choix de l'utilisateur : ni « Plus tard », ni
    « Passer ») : prénom + e-mail, sans mot de passe ; le mail de Firebase porte le lien qui connecte au même compte sur
-   l'ordinateur. Sur un téléphone, un dernier écran dit où est parti ce lien. Les joueurs déjà venus ne voient rien de neuf. */
+   l'ordinateur. Sur un téléphone, un dernier écran dit où est parti ce lien. Les joueurs déjà venus ne voient rien de neuf.
+   Lot 100 (30 nov. 2026, demande de l'utilisateur : « ça sert à rien… ça fait perdre du temps ») : plus de « Ton oreille »
+   (4 « boum », puis 8 temps à taper en rythme). Un ancien `oreille` gardé dans coach-accueil est simplement ignoré. */
 const ACC_KEY = 'coach-accueil';
-const PP_ETAPES = ['salut', 'niveau', 'oreille', 'table', 'objectif', 'plan', 'compte', 'envoye'];
+const PP_ETAPES = ['salut', 'niveau', 'table', 'objectif', 'plan', 'compte', 'envoye'];
 // Les trois niveaux : identifiant (= parcours), nom, ce qu'il veut dire, ce que répond Vini
 const PP_NIVEAUX = [
   ['debut', 'Grand débutant', 'Je n’ai jamais mixé', 'Parfait, on part de zéro. Chaque bouton, un par un !'],
@@ -42,7 +44,7 @@ const PP_POSES = {
   branchee: { fx: 'etoiles' }
 };
 // La tête de lecture de la barre d'avancement, en % : le drop de la forme d'onde est au bout, « Voir mon plan » l'y amène
-const PP_POS = { salut: 5, niveau: 24, oreille: 40, table: 56, objectif: 72, plan: 100, compte: 100, envoye: 100 };
+const PP_POS = { salut: 5, niveau: 28, table: 52, objectif: 76, plan: 100, compte: 100, envoye: 100 };
 // Les tables de la liste, rangées par marque, toutes sur un pied d'égalité (la FLX4 avec les autres Pioneer). Lot 73 : aussi celles
 // qui n'ont pas encore de fiche (tables.js), et pour chacune ce qui l'attend (statut : 'ok' = reconnue toute seule, 'regler',
 // 'midi' ou 'non' ; tout : table tout-en-un)
@@ -89,22 +91,22 @@ function ppMiniTable(){
 <path class="ps-fente" d="M54 15V35M66 15V35"/><rect class="ps-cap" x="50" y="18" width="8" height="4" rx="1"/><rect class="ps-cap" x="62" y="18" width="8" height="4" rx="1"/>${pads}</svg>`;
 }
 
-// réponses déjà données : un objet { niveau, table, modele, min, oreille, mur, fini } ou { passe, fini } ; tout le reste est ignoré.
+// réponses déjà données : un objet { niveau, table, modele, min, mur, fini } ou { passe, fini } ; tout le reste est ignoré.
 // Avant le lot 37, `niveau` était un numéro de 0 à 3 (0 = Grand débutant, 1 et 2 = Apprenti DJ, 3 = DJ confirmé)
-// et `table` valait 'flx4', 'autre' ou 'souris'. Lot 65 : `oreille` = « boum » tapés pile sur 8 (null : passé) ; `mur` = le
-// plan est fait mais le compte pas encore créé (au rechargement, les questions rouvrent sur le plan).
+// et `table` valait 'flx4', 'autre' ou 'souris'. Lot 65 : `mur` = le plan est fait mais le compte pas encore créé (au
+// rechargement, les questions rouvrent sur le plan). L'ancien `oreille` (lots 65 à 99) n'est plus lu.
 let accueil = null; try { accueil = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch (e) {}
 if (!accueil || typeof accueil !== 'object' || Array.isArray(accueil) || !(accueil.passe === true || typeof accueil.fini === 'string')) accueil = null;
-else { const v = accueil.niveau, t = accueil.table, m = accueil.modele, o = accueil.oreille;
+else { const v = accueil.niveau, t = accueil.table, m = accueil.modele;
   accueil = { niveau: PP_NIVEAUX.some(x => x[0] === v) ? v : [0, 1, 2, 3].includes(v) ? ['debut', 'apprenti', 'apprenti', 'confirme'][v] : null,
     table: PP_TABLES.some(x => x[0] === t) ? t : t === 'flx4' || t === 'autre' ? 'table' : null,
     modele: typeof m === 'string' && (m === 'autre' || m === 'inconnue' || !!ppNomDe(m)) ? m : t === 'flx4' ? 'flx4' : '',
     min: PP_MINUTES.some(x => x[0] === accueil.min) ? accueil.min : null, passe: accueil.passe === true, fini: typeof accueil.fini === 'string' ? accueil.fini.slice(0, 10) : '',
-    oreille: Number.isInteger(o) && o >= 0 && o <= 8 ? o : null, mur: accueil.mur === true, autre: typeof accueil.autre === 'string' ? ppNettoie(accueil.autre) : '' }; }
-// vue : la table a été reconnue au branchement ; oreille : le score du test (null : pas fait), oreillePasse : passé exprès
+    mur: accueil.mur === true, autre: typeof accueil.autre === 'string' ? ppNettoie(accueil.autre) : '' }; }
+// vue : la table a été reconnue au branchement
 // lot 73 : autre = le nom tapé (table pas dans la liste) ; teste = le fader de gauche a bougé (ou testePasse : « Je n'ai pas
 // ce bouton », on verra dans les exercices) ; regle = 'fait' ou 'rien' quand une table inconnue a été réglée (ou pas) à cet écran
-const ppVide = () => ({ niveau: null, table: null, modele: '', min: null, vue: false, oreille: null, oreillePasse: false, autre: '', teste: false, testePasse: false, regle: '' });
+const ppVide = () => ({ niveau: null, table: null, modele: '', min: null, vue: false, autre: '', teste: false, testePasse: false, regle: '' });
 // entree : l'entrée du premier écran a déjà été jouée ; attente : la bulle attend que Vini ait atterri ; vol : son saut vers le coin ;
 // vh : Vini sur la table du premier écran ; sort : on quitte le premier écran ; fini : « Commencer » a été cliqué
 // mail : l'adresse du compte créé ici ; lien : 'envoi', 'ok' ou 'rate' (le lien pour l'ordinateur) ; envoi : création en cours ;
@@ -135,7 +137,7 @@ function openPremiers(depart){
   if (!$('ppFill').firstChild) ppOndeInit();
   $('pp').hidden = false; document.documentElement.classList.add('pp-open');
   // le quiz est déjà fait, le compte manque (rechargement, ou retour plus tard) : on reprend sur le plan
-  if (accueil && accueil.mur){ Object.assign(pp.rep, { niveau: accueil.niveau, table: accueil.table, modele: accueil.modele, min: accueil.min, oreille: accueil.oreille, autre: accueil.autre || '' });
+  if (accueil && accueil.mur){ Object.assign(pp.rep, { niveau: accueil.niveau, table: accueil.table, modele: accueil.modele, min: accueil.min, autre: accueil.autre || '' });
     pp.entree = true; pp.i = PP_I('plan'); }
   else if (depart === 'niveau'){ pp.entree = true; pp.i = PP_I('niveau'); }
   ppRender(0);
@@ -143,7 +145,7 @@ function openPremiers(depart){
 }
 function ppClose(){
   if (typeof regAnnulePp === 'function') regAnnulePp();   // lot 73 : un réglage de table pas fini n'est pas gardé
-  ppAnnule(); ppTapeFin(); ppOrStop(); ppMusiqueArret();
+  ppAnnule(); ppTapeFin(); ppMusiqueArret();
   pp.on = false; $('pp').hidden = true; document.documentElement.classList.remove('pp-open');
   $('ppScene').textContent = ''; pp.vh = null;
   ppSon.pret = null;   // le morceau décodé (23 Mo) est rendu à la mémoire (gardien du lot 52)
@@ -153,7 +155,7 @@ function ppClose(){
 function ppVersPlan(){
   const r = pp.rep, v = $('ppVini');
   pp.sort = true; $('ppGo').disabled = true;
-  ppSave(Object.assign({ niveau: r.niveau, table: r.table, modele: r.modele, min: r.min, oreille: r.oreille, mur: ppCompteManque(), fini: dayKey() },
+  ppSave(Object.assign({ niveau: r.niveau, table: r.table, modele: r.modele, min: r.min, mur: ppCompteManque(), fini: dayKey() },
     r.table === 'table' && r.modele === 'autre' && r.autre ? { autre: r.autre } : {}));
   stat1('premiers-pas-fin', { parcours: r.niveau, table: r.table === 'table' ? 'oui' : 'non' });
   // lot 73 : la table choisie dans la liste (pas branchée) ou tapée, pour savoir quelles tables ajouter d'abord
@@ -181,7 +183,7 @@ function ppTermine(sansCompte){
 }
 const ppPret = () => { const r = pp.rep, id = PP_ETAPES[pp.i];
   return id === 'salut' || id === 'plan' || id === 'envoye' || (id === 'compte' && !pp.envoi) || (id === 'niveau' && r.niveau !== null)
-    || (id === 'oreille' && (r.oreille !== null || r.oreillePasse) && !(ppOr && !ppOr.fin)) || (id === 'table' && r.table !== null && ppTableOk()) || (id === 'objectif' && r.min !== null); };
+    || (id === 'table' && r.table !== null && ppTableOk()) || (id === 'objectif' && r.min !== null); };
 /* L'écran de la table. Une table branchée est reconnue toute seule (ppMidi est appelé par initMidi à chaque branchement) ;
    sinon « J'ai une table » ouvre la liste par marque, qui sert seulement à savoir si DJingood la connaît déjà. */
 function ppTableOpts(add){
@@ -462,7 +464,7 @@ function ppOption(o, k){
 // `vol` : la place de Vini sur la table du premier écran, quand il en vient (il saute jusqu'au coin)
 function ppRender(sens, vol){
   const id = PP_ETAPES[pp.i], r = pp.rep, body = $('ppBody'), box = $('ppOpts');
-  ppAnnule(); ppTapeFin(); if (id !== 'oreille') ppOrStop();
+  ppAnnule(); ppTapeFin();
   if (id !== 'table' && typeof regAnnulePp === 'function') regAnnulePp();   // lot 73 : on quitte l'écran de la table, son réglage s'arrête
   $('ppBack').hidden = pp.i === 0 || id === 'envoye';
   $('ppSon').hidden = pp.i === 0;
@@ -480,7 +482,6 @@ function ppRender(sens, vol){
   let k = 0;
   const add = o => box.appendChild(ppOption(o, k++));
   if (id === 'niveau') PP_NIVEAUX.forEach(([v, txt, sub], n) => add({ v, txt, sub, ic: ppBarres(n), pick: () => { r.niveau = v; } }));
-  if (id === 'oreille') ppOreilleOpts();
   if (id === 'table') ppTableOpts(add);
   if (id === 'objectif') PP_MINUTES.forEach(([v, tag]) => add({ v, txt: v + ' min par jour', tag, ic: ppVinyle(v), pick: () => { r.min = v; ppMusiqueVitesse(v); } }));
   if (id === 'plan') ppPlanOpts();
@@ -490,7 +491,7 @@ function ppRender(sens, vol){
   if (vol && !REDUCED && id !== 'salut') ppVol(vol);
   else if (sens && id !== 'salut') ppSautille();
   // au compte, sur ordinateur, le curseur va dans le prénom (sur un téléphone, le clavier cacherait le plan d'un coup)
-  const first = box.querySelector('.pp-opt') || (id === 'compte' && !cpMobile() ? $('ppPrenom') : null) || (id === 'oreille' ? $('ppRond') : null);
+  const first = box.querySelector('.pp-opt') || (id === 'compte' && !cpMobile() ? $('ppPrenom') : null);
   (first || $('ppCol')).focus({ preventScroll: true });
 }
 // Le texte du bouton du bas, selon l'écran
@@ -517,7 +518,6 @@ function ppMaj(){
   const stt = $('ppStatut'); if (stt){ stt.hidden = !(r.table === 'table' && r.modele && ppStatutUtile(r.modele)); if (!stt.hidden) ppStatutRemplir(stt, r.modele); }
   const texte = id === 'salut' ? 'Salut, moi c’est Vini ! Je vais t’apprendre à mixer. En une minute, je te fais ton plan.'
     : id === 'niveau' ? (r.niveau === null ? 'Tu en es où avec le mix ?' : PP_NIVEAUX.find(x => x[0] === r.niveau)[3])
-    : id === 'oreille' ? ppOrTexte()
     : id === 'table' ? ppTableDit()
     : id === 'plan' ? (typeof proVerrou === 'function' && proVerrou() ? 'Ton plan est prêt ! Le début est gratuit.' : 'Ton plan est prêt !')
     : id === 'compte' ? (cpMobile() ? 'Crée ton compte gratuit pour garder ton plan. Je t’envoie aussi un lien pour l’ouvrir sur ton ordinateur.' : 'Crée ton compte gratuit pour garder ton plan et ta progression.')
@@ -546,7 +546,7 @@ $('ppGo').addEventListener('click', () => {
 // existe déjà
 function ppRecule(){
   if (!(pp.i > 0 && PP_ETAPES[pp.i] !== 'envoye' && !pp.fini && !pp.sort && !pp.envoi)) return false;
-  ppOrStop(); pp.i--; ppRender(-1); return true;
+  pp.i--; ppRender(-1); return true;
 }
 // lot 96 : ouverts par « C'est parti » de la page d'accueil, la flèche de la première question ramène à la page (avant : au
 // bonjour de Vini, que la page remplace)
@@ -560,85 +560,12 @@ function ppResume(){
   const niv = PP_NIVEAUX.find(x => x[0] === accueil.niveau);
   const tab = accueil.table === 'souris' ? 'pas encore de table' : accueil.table !== 'table' ? ''
     : 'une table' + (accueil.modele === 'inconnue' ? ' (branchée, pas dans la liste)' : accueil.modele === 'autre' ? ' (pas dans la liste' + (accueil.autre ? ' : ' + accueil.autre : '') + ')' : accueil.modele ? ' : ' + ppNomDe(accueil.modele) : '');
-  return [niv ? niv[1] : '', tab, accueil.min ? accueil.min + ' min par jour' : '', accueil.oreille !== null ? 'oreille ' + accueil.oreille + '/8' : '',
+  return [niv ? niv[1] : '', tab, accueil.min ? accueil.min + ' min par jour' : '',
     accueil.mur ? 'compte pas encore créé' : ''].filter(Boolean).join(' · ');
 }
 
-/* ---------- « Ton oreille » (lot 65) : 4 « boum » pour se caler, puis 8 à taper ----------
-   Le son et l'instant entendu sont ceux de la leçon 1 de « Comprendre » (cpJoue, cpEntendu, chargés après ce fichier).
-   Pile : à 110 ms près, presque : à 200 ms près, comme dans la leçon. La musique des questions se tait pendant le test. */
-const PP_OR_PILE = .11, PP_OR_PRESQUE = .2;
-let ppOr = null;   // le test en cours : { t0, per, coups (écart en s pour chacun des 8 temps), fin }
-const ppOrPhrase = n => n >= 6 ? `${n} sur 8 pile : tu as le rythme !` : n >= 3 ? `${n} sur 8 pile : c’est un bon début.` : `${n} sur 8 pile : on va l’entraîner ensemble.`;
-function ppOrTexte(){
-  const n = pp.rep.oreille;
-  if (ppOr && !ppOr.fin) return 'Écoute les 4 premiers, puis tape sur chaque « boum » !';
-  if (n === null) return 'Ton oreille ! Touche le rond : je lance 4 « boum », puis tape en rythme sur les 8 suivants.';
-  return n >= 6 ? 'Tu as l’oreille, bravo ! Tu peux réessayer, ou continuer.' : 'Pas de souci : c’est exactement ce qu’on va travailler ensemble.';
-}
-function ppOreilleOpts(){
-  const r = pp.rep, w = document.createElement('div'); w.className = 'pp-oreille';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'pp-rond'; b.id = 'ppRond';
-  b.setAttribute('aria-label', 'Taper sur le temps (ou la barre d’espace)'); b.textContent = r.oreille !== null ? String(r.oreille) : '▶';
-  b.addEventListener('pointerdown', e => { e.preventDefault(); ppOrTouche(); });
-  b.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); ppOrTouche(); } });   // Espace : écouté sur toute la fenêtre
-  const pts = document.createElement('div'); pts.className = 'pp-points'; pts.id = 'ppPoints'; pts.setAttribute('aria-hidden', 'true');
-  for (let k = 0; k < 8; k++) pts.appendChild(document.createElement('i'));
-  const res = document.createElement('p'); res.className = 'pp-res'; res.id = 'ppOrRes'; res.setAttribute('role', 'status');
-  res.textContent = r.oreille !== null ? ppOrPhrase(r.oreille) : ''; res.hidden = r.oreille === null;
-  const passe = document.createElement('button'); passe.type = 'button'; passe.className = 'pp-passe'; passe.id = 'ppOrPasse'; passe.textContent = 'Passer cette question';
-  passe.addEventListener('click', () => { if (pp.fini || pp.sort) return; ppOrStop(); r.oreille = null; r.oreillePasse = true; pp.i++; ppRender(1); });
-  w.append(b, pts, res, passe); $('ppOpts').appendChild(w);
-}
-function ppOrTouche(){ if (!pp.on || PP_ETAPES[pp.i] !== 'oreille' || pp.fini || pp.sort) return; if (ppOr && !ppOr.fin) ppOrFrappe(cpEntendu()); else ppOrLance(); }
-function ppOrLance(){
-  ppOrStop();
-  const e = cpJoue({ n: 12, kick: true, bpm: 124 }, .3);
-  ppOr = { t0: e.t0, per: e.per, coups: [], fin: false };
-  ppMusiqueBaisse(true); pp.rep.oreille = null; pp.rep.oreillePasse = false;
-  $('ppPoints').querySelectorAll('i').forEach(i => { i.className = ''; });
-  $('ppOrRes').hidden = true; $('ppOrPasse').hidden = true;
-  ppMaj();
-  const dans = s => Math.max(0, (s - ac.currentTime) * 1000);
-  for (let k = 0; k < 12; k++) ppPlusTard(dans(ppOr.t0 + k * ppOr.per), () => ppOrBoum(k));
-  ppPlusTard(dans(ppOr.t0 + 12 * ppOr.per + .25), ppOrFin);
-}
-// Le rond bat la mesure : 1, 2, 3, 4 pour se caler, puis un point à chaque temps à taper
-function ppOrBoum(k){
-  const r = $('ppRond'); if (!r || !ppOr) return;
-  r.textContent = k < 4 ? String(k + 1) : '●'; r.classList.toggle('a-toi', k >= 4);
-  r.classList.remove('boum'); void r.offsetWidth; r.classList.add('boum');
-}
-// Une frappe à l'instant t (entendu) : le temps le plus proche, et l'écart. Les tests l'appellent avec l'instant voulu.
-function ppOrFrappe(t){
-  if (!ppOr || ppOr.fin) return;
-  const k = Math.round((t - ppOr.t0) / ppOr.per), r = $('ppRond');
-  if (r){ r.classList.add('tape'); clearTimeout(r._tape); r._tape = setTimeout(() => r.classList.remove('tape'), 140); }
-  if (k < 4 || k > 11 || ppOr.coups[k - 4] != null) return;
-  const e = Math.abs(t - (ppOr.t0 + k * ppOr.per)); ppOr.coups[k - 4] = e;
-  const p = $('ppPoints').children[k - 4]; if (p) p.className = e < PP_OR_PILE ? 'pile' : e < PP_OR_PRESQUE ? 'presque' : 'rate';
-}
-function ppOrFin(){
-  if (!ppOr) return;
-  ppOr.fin = true;
-  const n = ppOr.coups.filter(e => e != null && e < PP_OR_PILE).length;
-  pp.rep.oreille = n;
-  $('ppPoints').querySelectorAll('i').forEach(i => { if (!i.className) i.className = 'rate'; });
-  const r = $('ppRond'); r.textContent = String(n); r.classList.remove('a-toi');
-  $('ppOrRes').textContent = ppOrPhrase(n); $('ppOrRes').hidden = false; $('ppOrPasse').hidden = false;
-  ppMusiqueBaisse(false); stat1('quiz-oreille', { pile: n });
-  if (n >= 6){ viniJoie($('ppVini')); son('reussi'); } else ppSautille();
-  ppMaj();
-}
-function ppOrStop(){ if (ppOr && !ppOr.fin){ try { cpStop(); } catch (e) {} ppMusiqueBaisse(false); } ppOr = null; }
-// La barre d'espace tape aussi (sur ordinateur) ; jamais pendant qu'on écrit dans un champ
-window.addEventListener('keydown', e => {
-  if (!pp.on || PP_ETAPES[pp.i] !== 'oreille' || e.code !== 'Space' || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
-  e.preventDefault(); e.stopPropagation(); if (!e.repeat) ppOrTouche();
-}, true);
-
 /* ---------- « Ton plan est prêt » (lot 65) ----------
-   Trois étapes selon le niveau et l'appareil (sur un téléphone, on commence par ce qui se fait au doigt), le score de l'oreille,
+   Trois étapes selon le niveau et l'appareil (sur un téléphone, on commence par ce qui se fait au doigt),
    et un seul bouton : « Garder mon plan ». */
 const PP_PLAN = {
   debut: tel => [
@@ -708,12 +635,6 @@ function ppPlanOpts(){
     ol.appendChild(li);
   });
   box.append(res, ol);
-  if (r.oreille !== null){
-    const s = document.createElement('p'); s.className = 'pp-score';
-    s.innerHTML = `<span class="pp-ic" aria-hidden="true">${PP_IC.coche}</span><span></span>`;
-    s.lastChild.textContent = `Ton oreille : ${r.oreille} « boum » sur 8 pile. ${r.oreille >= 5 ? 'On part bien !' : 'On va l’entraîner ensemble.'}`;
-    box.appendChild(s);
-  }
 }
 
 /* ---------- Le compte (lot 65) : obligatoire, sans mot de passe ----------
@@ -834,8 +755,7 @@ function ppPoseDe(){
   const id = PP_ETAPES[pp.i], r = pp.rep;
   if (id === 'niveau') return PP_POSES[r.niveau] || null;
   if (id === 'objectif') return PP_POSES[r.min] || null;
-  // lot 65 : il écoute pendant le test de l'oreille, puis il est content ; il fête le plan, il fait un clin d'œil au compte
-  if (id === 'oreille') return ppOr && !ppOr.fin ? { bras: 'oreille', calme: true } : r.oreille === null ? PP_POSES.ecoute : r.oreille >= 6 ? PP_POSES.branchee : PP_POSES.connue;
+  // lot 65 : il fête le plan, il fait un clin d'œil au compte
   if (id === 'plan' || id === 'envoye') return PP_POSES.branchee;
   if (id === 'compte') return PP_POSES.connue;
   if (id !== 'table') return null;
@@ -1012,7 +932,7 @@ function ppAvance(p){
 const PP_MUSIQUE = 'musique/niv-deep-a.mp3';
 const PP_TEMPS = 60 / 124;   // un temps du morceau, en secondes
 // après le drop (plan, compte, lien envoyé), le filtre reste grand ouvert
-const PP_COUPURE = { salut: 380, niveau: 380, oreille: 600, table: 820, objectif: 1900, plan: 16000, compte: 16000, envoye: 16000 };
+const PP_COUPURE = { salut: 380, niveau: 380, table: 820, objectif: 1900, plan: 16000, compte: 16000, envoye: 16000 };
 const PP_VITESSE = { 5: .94, 10: 1, 15: 1.07 };
 const ppSon = { pret: null, src: null, filtre: null, gain: null, t0: 0, pos0: 0, vitesse: 1 };
 function ppMusiquePrepare(){
@@ -1050,8 +970,6 @@ function ppMusiqueEtape(){
   // pendant qu'on écrit son prénom et son adresse, la musique se fait plus discrète (lot 65)
   if (id === 'compte' || id === 'envoye') ppSon.gain.gain.setTargetAtTime(.32, ac.currentTime, .5);
 }
-// Pendant le test de l'oreille, la musique des questions se tait presque : on n'entend que les « boum » (lot 65)
-function ppMusiqueBaisse(oui){ if (ppSon.src && !document.hidden) ppSon.gain.gain.setTargetAtTime(oui ? .05 : .55, ac.currentTime, .12); }
 function ppMusiqueVitesse(min){
   const v = PP_VITESSE[min] || 1;
   if (!ppSon.src || v === ppSon.vitesse) return;

@@ -3,7 +3,6 @@
 const { test, expect } = require('@playwright/test');
 const { ouvrir, sansBandeau } = require('./outils');
 const { FAUX } = require('./faux-firebase');   // lot 65 : le compte, après le plan
-const passerOreille = page => page.locator('#ppOrPasse').click();   // lot 65 : « Ton oreille », après le niveau
 
 const NOUVEAU = { 'coach-guide-vu': null, 'coach-fiches': null, 'coach-accueil': null };
 const suite = page => page.locator('#ppGo').click();
@@ -52,16 +51,15 @@ test.describe('Premiers pas animés', () => {
     await expect.poll(() => musique(page).then(m => m.joue)).toBe(true);
     await expect(page.locator('#ppAsk')).toHaveText('Tu en es où avec le mix ?');
     await expect.poll(() => cachees(page), { timeout: 5000 }).toBe(0);
-    expect(await avance(page)).toBe('24');
+    expect(await avance(page)).toBe('28');
     const c1 = (await musique(page)).coupure;
     expect(c1).toBeLessThan(500);
+    // lot 100 : plus de « Ton oreille », le niveau mène tout droit à la table
     await choix(page, 'debut'); await suite(page);
-    expect(await avance(page)).toBe('40');
-    await passerOreille(page);
-    expect(await avance(page)).toBe('56');
+    expect(await avance(page)).toBe('52');
     await expect.poll(() => musique(page).then(m => m.coupure)).toBeGreaterThan(650);
     await choix(page, 'souris'); await suite(page);
-    expect(await avance(page)).toBe('72');
+    expect(await avance(page)).toBe('76');
     await expect.poll(() => musique(page).then(m => m.coupure)).toBeGreaterThan(1500);
     // l'objectif change le tempo du morceau, comme le tempo d'une platine
     await choix(page, 15); await expect.poll(() => musique(page).then(m => m.vitesse)).toBe(1.07);
@@ -79,9 +77,6 @@ test.describe('Premiers pas animés', () => {
     await choix(page, 'confirme');
     await expect.poll(() => pose(page).then(p => [p.bras, p.yeux, /vn-lunettes/.test(p.cls)])).toEqual([null, null, true]);
     await suite(page);
-    // lot 65 : il tend l'oreille avant le test du rythme
-    await expect.poll(() => pose(page)).toMatchObject({ bras: 'oreille', fx: 'ondes' });
-    await passerOreille(page);
     // la table : il tend l'oreille en attendant qu'on la branche, sort une souris sans table, lève le pouce pour une table connue
     await choix(page, 'table');
     await expect.poll(() => pose(page)).toMatchObject({ bras: 'oreille', fx: 'ondes', cls: expect.stringContaining('vn-calme') });
@@ -107,7 +102,7 @@ test.describe('Premiers pas animés', () => {
   });
   test('« Voir mon plan » : le drop sur le temps suivant, le plan, puis le premier niveau, et la musique s’arrête', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: { branchee: false }, avant: FAUX });
-    await suite(page); await choix(page, 'debut'); await suite(page); await passerOreille(page); await choix(page, 'souris'); await suite(page); await choix(page, 10);
+    await suite(page); await choix(page, 'debut'); await suite(page); await choix(page, 'souris'); await suite(page); await choix(page, 10);
     await expect.poll(() => musique(page).then(m => m.joue)).toBe(true);
     await suite(page);
     await expect(page.locator('#ppGo')).toBeDisabled();
@@ -157,7 +152,7 @@ test.describe('Premiers pas animés', () => {
     await suite(page);
     await expect(page.locator('#ppAsk')).toHaveText('Tu en es où avec le mix ?');
     expect(await cachees(page)).toBe(0);
-    await choix(page, 'apprenti'); await suite(page); await passerOreille(page); await choix(page, 'souris'); await suite(page); await choix(page, 5);
+    await choix(page, 'apprenti'); await suite(page); await choix(page, 'souris'); await suite(page); await choix(page, 5);
     await suite(page);
     await expect(page.locator('#ppAsk')).toHaveText('Ton plan est prêt !', { timeout: 1000 });
     expect(erreurs).toEqual([]);
@@ -167,7 +162,7 @@ test.describe('Premiers pas animés', () => {
 test.describe('Corrections du gardien (lot 52)', () => {
   test('pendant le drop, un second clic ne saute pas le plan (lot 65)', async ({ page }) => {
     await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: { branchee: false } });
-    await suite(page); await choix(page, 'debut'); await suite(page); await passerOreille(page); await choix(page, 'souris'); await suite(page); await choix(page, 10);
+    await suite(page); await choix(page, 'debut'); await suite(page); await choix(page, 'souris'); await suite(page); await choix(page, 10);
     await suite(page);
     await page.locator('#ppGo').click({ force: true });
     await expect(page.locator('#ppAsk')).toHaveText('Ton plan est prêt !', { timeout: 4000 });
@@ -201,7 +196,7 @@ test.describe('Corrections du gardien (lot 52)', () => {
   });
   test('la table reconnue garde son onde jusqu’au bout', async ({ page }) => {
     await ouvrir(page, { onglet: '', stockage: NOUVEAU, midi: {} });
-    await suite(page); await choix(page, 'debut'); await suite(page); await passerOreille(page);
+    await suite(page); await choix(page, 'debut'); await suite(page);
     await page.evaluate(() => window.__midi.brancher('DDJ-FLX4'));
     const carte = page.locator('#ppOpts .pp-big');
     await expect(carte).toBeVisible();

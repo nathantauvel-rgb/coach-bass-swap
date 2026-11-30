@@ -140,7 +140,7 @@ Dans l'ordre où un joueur les rencontre :
 | `sans-midi` | Le navigateur ne peut pas parler à une table (iPhone, appli TikTok, Safari, Firefox) |
 | `premiers-pas-fin` | Il a répondu aux questions de Vini (avec son parcours et s'il a une table) |
 | `premiers-pas-passes` | Il a appuyé sur « Passer » (avant le lot 65, qui a retiré « Passer ») |
-| `quiz-oreille` | Il a tapé les 8 temps de « Ton oreille » (avec son score, `pile`) |
+| `quiz-oreille` | (jusqu’au lot 99) Il a tapé les 8 temps de « Ton oreille » (avec son score, `pile`). Retiré au lot 100 : plus envoyé |
 | `plan-vu` | Il a vu « Ton plan est prêt » |
 | `mur-vu` | Il a vu l'écran du compte, obligatoire juste après le plan (lot 65) |
 | `mur-sans-compte` | Firebase ne répondait pas : il a continué sans compte |

@@ -78,7 +78,7 @@ test.describe('Page d\'accueil (lot 83)', () => {
     // une question plus loin, la flèche du navigateur ramène tout droit à la page, au même endroit, sans changer d'adresse
     await page.locator('#ppOpts .pp-opt').first().click();
     await page.locator('#ppGo').click();
-    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('oreille');
+    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('table');
     await page.evaluate(() => history.back());
     await expect(page.locator('#vitrine')).toBeVisible();
     await expect(page.locator('#pp')).toBeHidden();
@@ -90,7 +90,7 @@ test.describe('Page d\'accueil (lot 83)', () => {
     await page.locator('#vtGo').click();
     await page.locator('#ppOpts .pp-opt').first().click();
     await page.locator('#ppGo').click();
-    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('oreille');
+    await expect.poll(() => page.evaluate(() => PP_ETAPES[pp.i])).toBe('table');
     await page.locator('#ppBack').click();
     expect(await page.evaluate(() => PP_ETAPES[pp.i])).toBe('niveau');
     await page.locator('#ppBack').click();

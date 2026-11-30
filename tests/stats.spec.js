@@ -105,14 +105,12 @@ test.describe('Statistiques de visite', () => {
     await ouvrir(page, { onglet: '', stockage: NOUVEAU, avant: FAUX_UMAMI });
     const choix = i => page.locator('#ppOpts .pp-opt').nth(i).click(), suite = () => page.locator('#ppGo').click();
     await suite(); await choix(0); await suite();
-    await page.locator('#ppRond').dispatchEvent('pointerdown');
-    await page.evaluate(() => { const o = ppOr; for (let k = 4; k < 12; k++) ppOrFrappe(o.t0 + k * o.per); ppOrFin(); });
-    await expect.poll(() => envois(page)).toContainEqual(['quiz-oreille', { pile: 8 }]);
-    await suite(); await choix(1); await suite(); await choix(1); await suite();
+    await choix(1); await suite(); await choix(1); await suite();   // lot 100 : plus de « Ton oreille »
     await expect.poll(() => envois(page)).toContainEqual(['premiers-pas-fin', { parcours: 'debut', table: 'non' }]);
     await expect.poll(() => noms(page)).toContain('plan-vu');
     await suite();
     await expect.poll(() => noms(page)).toContain('mur-vu');
+    expect(await noms(page)).not.toContain('quiz-oreille');
   });
   test('refuser : plus rien ne part, et rien n\'est marqué', async ({ page }) => {
     await ouvrir(page, { avant: FAUX_UMAMI, stockage: { 'umami.disabled': '1', 'coach-journal': S({ jours: ['2020-01-01'] }) } });

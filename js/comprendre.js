@@ -1,12 +1,13 @@
-// « Comprendre » (lot 48) : sept petites leçons de théorie, sans table, au doigt sur un téléphone (à la souris ou avec la
-// barre d'espace sur un ordinateur). Pour les visiteurs qui arrivent de TikTok sur leur téléphone : ils n'ont pas leur table
+// « Comprendre » (lot 48) : sept petites leçons de théorie, sans table, au doigt sur un téléphone (à la souris sur un
+// ordinateur). Pour les visiteurs qui arrivent de TikTok sur leur téléphone : ils n'ont pas leur table
 // sous la main, mais ils peuvent déjà apprendre à entendre les temps, les phrases et les parties d'un morceau.
 // Tous les fichiers de js/ partagent la même portée et sont chargés dans l'ordre indiqué dans index.html.
 'use strict';
 /* ---------- Comment c'est fait ----------
-   - Une leçon (CP_LECONS) est une liste de cartes : `explique` (une phrase de Vini, un son à écouter), `tape` (taper en
-     rythme : sur chaque temps, sur le « 1 », ou quand la phrase change), `choix` (écoute et choisis, ou une question) et
-     `ordre` (remettre dans l'ordre). La fenêtre reprend le cadre des Premiers pas (classes `pp-…`).
+   - Une leçon (CP_LECONS) est une liste de cartes : `explique` (une phrase de Vini, un son à écouter), `choix` (écoute et
+     choisis, ou une question) et `ordre` (remettre dans l'ordre). Lot 100 (30 nov. 2026, demande de l'utilisateur : « ça sert
+     à rien… ça fait perdre du temps ») : plus de cartes `tape` (taper en rythme sur chaque temps, sur le « 1 », ou quand la
+     phrase change). La fenêtre reprend le cadre des Premiers pas (classes `pp-…`).
    - Les sons sont fabriqués ici, à la volée, par une petite boîte à rythmes (cpJoue) : grosse caisse, charleston, clap,
      basse, accords, nappe, cymbale. Rien à télécharger ni à calculer à l'avance : le son part tout de suite, même sur un téléphone.
    - Note : 3 étoiles si tous les exercices sont justes du premier coup, 2 à partir de 60 %, 1 sinon. 10 XP par étoile.
@@ -26,7 +27,6 @@ const cpFaite = i => (cpStars[i] || 0) >= 1;
 const cpM = (n, o = {}) => Object.assign({ n, bpm: CP_BPM }, o);
 const CP_TOUT = { kick: true, hat: true, clap: true, basse: true, accords: true };
 const cpE = (dit, son, o = {}) => Object.assign({ t: 'explique', dit, son }, o);
-const cpT = (mode, titre, sous, son, o = {}) => Object.assign({ t: 'tape', mode, titre, sous, son }, o);
 const cpC = (titre, options, bonne, juste, faux, o = {}) => Object.assign({ t: 'choix', titre, options: options.map(x => typeof x === 'string' ? { t: x } : x), bonne, juste, faux }, o);
 // `aussi` : d'autres ordres justes (indices de `items`)
 const cpO = (titre, items, juste, faux, aussi = []) => ({ t: 'ordre', titre, items, juste, faux, aussi });
@@ -36,11 +36,9 @@ const CP_LECONS = [
     cartes: [
       cpE('Dans la house, la grosse caisse frappe toujours au même rythme. Chaque « boum », c’est un temps.', cpM(8, { kick: true }), { points: true, astuceSon: true }),
       cpE('Tout le reste se cale sur ces temps : les « tss » entre deux « boum », le clap, la basse.', cpM(8, { kick: true, hat: true, clap: true, basse: true }), { points: true }),
-      cpT('temps', 'Tape sur chaque « boum »', '8 temps. Le rond compte avec toi au début, puis tape avec la grosse caisse.', cpM(12, { kick: true, hat: true })),
       cpC('Lequel garde toujours le même écart ?', [{ t: 'Morceau A', son: cpM(8, { kick: true, irregulier: true }) }, { t: 'Morceau B', son: cpM(8, { kick: true }) }], 1,
         'Bien entendu ! En B, chaque « boum » tombe pile au même écart. C’est ce qui permet de compter.',
-        'C’est B : écoute A, certains « boum » arrivent trop tôt ou trop tard.'),
-      cpT('temps', 'Encore, sans aide', 'Cette fois, le rond ne clignote plus : seulement tes oreilles.', cpM(12, { kick: true, hat: true, clap: true }), { sansAide: true })
+        'C’est B : écoute A, certains « boum » arrivent trop tôt ou trop tard.')
     ] },
   { titre: 'Compter jusqu’à 4', sous: 'Trouver le « 1 »',
     retenir: '4 temps font 1 mesure. Le « 1 » est le temps fort : c’est souvent là que la musique change.',
@@ -48,7 +46,6 @@ const CP_LECONS = [
       cpE('Les temps vont par 4 : 1, 2, 3, 4, et on recommence. Ces 4 temps forment une mesure.', cpM(16, { kick: true, hat: true }), { points: true }),
       cpE('Le « 1 » est le temps fort. Ici, une cymbale le marque à chaque mesure.', cpM(16, { kick: true, hat: true, clap: true, cymbale1: true }), { points: true }),
       cpC('Combien de temps dans une mesure ?', ['4', '8', '2'], 0, 'Oui : 4 temps, puis on repart sur le « 1 ».', 'C’est 4 : 1, 2, 3, 4, puis on repart sur le « 1 ».'),
-      cpT('un', 'Tape seulement sur le « 1 »', 'Une fois par mesure, avec la cymbale.', cpM(20, { kick: true, hat: true, cymbale1: true })),
       cpC('Sur quel temps tombe la cymbale ?', ['Le 1', 'Le 2', 'Le 3', 'Le 4'], 2, 'Bien compté : 1, 2, la cymbale sur le 3, puis 4.',
         'Elle tombe sur le 3 : compte 1, 2, 3, 4 avec les ronds pendant l’écoute.', { son: cpM(8, { kick: true, hat: true, cymbale: 2 }), points: true })
     ] },
@@ -64,15 +61,13 @@ const CP_LECONS = [
         { son: [cpM(8, { kick: true, hat: true }), cpM(8, { kick: true, clap: true, basse: true, nappe: true })], ecoute: 'Le premier, puis le second' }),
       cpC('Pour mélanger deux morceaux, il faut qu’ils aillent…', ['À la même vitesse', 'Au même volume', 'Dans le même style'], 0,
         'Oui : sinon leurs « boum » se décalent et ça galope. Sur ta table, c’est le tempo (ou SYNC) qui règle ça.',
-        'À la même vitesse : sinon leurs « boum » se décalent et ça galope. Sur ta table, c’est le tempo (ou SYNC) qui règle ça.'),
-      cpT('temps', 'Tape en rythme, plus vite', '8 temps, à 130 BPM.', cpM(12, { kick: true, hat: true, clap: true, bpm: 130 }))
+        'À la même vitesse : sinon leurs « boum » se décalent et ça galope. Sur ta table, c’est le tempo (ou SYNC) qui règle ça.')
     ] },
   { titre: 'La phrase', sous: 'Tout change tous les 32 temps',
     retenir: '8 mesures, soit 32 temps, font une phrase. Les DJ lancent et mélangent leurs morceaux au début d’une phrase.',
     cartes: [
       cpE('Les mesures vont par 8 : 8 mesures de 4 temps, ça fait 32 temps. C’est une phrase.', cpM(16, { kick: true, hat: true, clap: true }), { mesures: 1 }),
       cpE('À la fin d’une phrase, la musique change : un instrument arrive ou s’en va. Écoute la fin de cette phrase.', cpM(24, { kick: true, hat: true, clap: true, basse: [16, 24], accords: [16, 24] }), { mesures: 5 }),
-      cpT('change', 'Tape quand ça change', 'Compte les mesures : le changement arrive au début de la phrase suivante.', cpM(24, { kick: true, hat: true, clap: true, basse: [16, 24], accords: [16, 24] }), { change: 16, mesures: 5 }),
       cpC('Une phrase, c’est combien de temps ?', ['32', '16', '8'], 0, 'Oui : 8 mesures de 4 temps.', 'C’est 32 : 8 mesures de 4 temps.'),
       cpC('Tu veux lancer ton morceau B. Le meilleur moment, c’est…', ['Au début d’une phrase', 'Au milieu d’une mesure', 'N’importe quand'], 0,
         'Oui : c’est là que l’oreille attend un changement. B arrive comme s’il faisait partie du morceau.',
@@ -189,7 +184,7 @@ function cpJoue(son, apres = .15){
 const cpEntendu = () => ac ? ac.currentTime - (ac.outputLatency || ac.baseLatency || 0) : 0;
 
 /* ---------- La fenêtre d'une leçon ---------- */
-const cp = { on: false, l: 0, i: 0, ok: 0, notes: 0, debut: 0, essais: 0, jeton: 0, back: null, tape: null, choix: -1, ordre: [], fin: false };
+const cp = { on: false, l: 0, i: 0, ok: 0, notes: 0, debut: 0, essais: 0, jeton: 0, back: null, choix: -1, ordre: [], fin: false };
 const cpCarte = () => CP_LECONS[cp.l].cartes[cp.i];
 const cpNote1 = juste => { if (cp.essais === 0){ cp.notes++; if (juste) cp.ok++; } };
 function cpLecon(l){
@@ -219,7 +214,7 @@ function cpReperes(c){
   if (c.mesures){ const r = cpEl('div', 'cp-mesures'); for (let k = 0; k < 8; k++) r.appendChild(cpEl('i', k < c.mesures - 1 ? 'passe' : '')); return r; }
   const r = cpEl('div', 'cp-points'); for (let k = 0; k < 4; k++) r.appendChild(cpEl('i', k === 0 ? 'un' : '')); return r;
 }
-// Fait vivre les repères pendant que le son joue (et le compte à rebours du rond à taper)
+// Fait vivre les repères pendant que le son joue
 function cpAnime(c){
   const jeton = ++cp.jeton, e = cpEnCours;
   const pas = () => {
@@ -228,7 +223,6 @@ function cpAnime(c){
     corps.querySelectorAll('.cp-points i').forEach((d, k) => d.classList.toggle('on', b >= 0 && b < e.n && b % 4 === k));
     if (c && c.mesures) corps.querySelectorAll('.cp-mesures i').forEach((d, k) => { const m = c.mesures - 1 + Math.floor(b / 4);
       d.classList.toggle('on', b >= 0 && b < e.n && (m % 8) === k); d.classList.toggle('passe', k < (b < 0 ? c.mesures - 1 : m % 8) && m < 8); });
-    if (c && c.t === 'tape') cpTapeAnime(c, b);
     if (cpEntendu() < e.fin + .2) requestAnimationFrame(pas);
     else corps.querySelectorAll('.cp-points i, .cp-mesures i').forEach(d => d.classList.remove('on'));
   };
@@ -249,79 +243,8 @@ function cpRend(){
     return;
   }
   const t = cpEl('h2', 'cp-titre', c.titre); t.id = 'cpTitre'; corps.appendChild(t);
-  if (c.t === 'tape') return cpTapeRend(c, corps);
   if (c.t === 'choix') return cpChoixRend(c, corps);
   if (c.t === 'ordre') return cpOrdreRend(c, corps);
-}
-
-/* ---------- Taper en rythme ----------
-   Les 4 premiers temps du son servent à se caler (les ronds comptent, sauf « sans les ronds »), puis on tape :
-   - `temps` : sur chacun des 8 temps suivants ; réussi avec 6 temps justes ou presque ;
-   - `un` : sur le « 1 » de chacune des 4 mesures suivantes ; réussi avec 3 « 1 » justes et au plus une frappe ailleurs ;
-   - `change` : une seule fois, au début de la phrase suivante (temps `change`) ; réussi de 0,25 s trop tôt à 0,4 s trop tard.
-   Une frappe est « pile » à 0,11 s près, « presque » à 0,2 s (un téléphone ajoute son propre retard au toucher). */
-const CP_PILE = .11, CP_PRESQUE = .2;
-function cpTapeRend(c, corps){
-  corps.appendChild(cpEl('p', 'cp-sous', c.sous));
-  if (c.mesures) corps.appendChild(cpReperes(c));
-  const pad = cpEl('button', 'cp-pad', 'Commencer'); pad.type = 'button'; pad.id = 'cpPad';
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); cpPadAppui(c); });
-  pad.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); cpPadAppui(c); } });
-  corps.appendChild(pad);
-  corps.appendChild(cpEl('p', 'cp-retour', '')).id = 'cpRetour';
-  const n = c.mode === 'temps' ? 8 : c.mode === 'un' ? 4 : 0, coups = cpEl('div', 'cp-coups'); coups.id = 'cpCoups';
-  for (let k = 0; k < n; k++) coups.appendChild(cpEl('i')); corps.appendChild(coups);
-  corps.appendChild(cpEl('p', 'cp-astuce', cpMobile() ? '' : 'Sur ordinateur : clique sur le rond, ou appuie sur Espace.'));
-  cp.tape = null; cpPied('', null);
-}
-function cpPadAppui(c){ if (!cp.tape) cpTapeDemarre(c); else cpFrappe(); }
-function cpTapeDemarre(c){
-  const e = cpJoue(c.son), per = e.per;
-  const attendus = c.mode === 'temps' ? [4, 5, 6, 7, 8, 9, 10, 11] : c.mode === 'un' ? [4, 8, 12, 16] : [c.change];
-  cp.tape = { c, e, attendus: attendus.map(k => e.t0 + k * per), coups: attendus.map(() => null), ailleurs: 0, frappes: [], fini: false };
-  cpAnime(c);
-  setTimeout(() => cpTapeFin(), Math.max(0, (e.fin - ac.currentTime) * 1000) + 350);
-}
-function cpTapeAnime(c, b){
-  const pad = $('cpPad'); if (!pad || !cp.tape) return;
-  const avant = c.mode === 'change' ? c.change : 4;
-  pad.textContent = b < 0 ? 'Écoute…' : b < avant && c.mode !== 'change' ? (c.sansAide ? 'Écoute…' : String(b + 1)) : 'Tape';
-  pad.classList.toggle('bat', b >= 0 && b < cp.tape.e.n && !c.sansAide && (c.mode !== 'un' || b % 4 === 0));
-}
-// Une frappe, à l'instant entendu (les tests passent l'instant eux-mêmes)
-function cpFrappe(t = cpEntendu()){
-  const tp = cp.tape; if (!tp || tp.fini) return; tp.frappes.push(t);
-  const per = tp.e.per, c = tp.c, coups = document.querySelectorAll('#cpCoups i');
-  if (c.mode === 'change'){ if (tp.coups[0] !== null) return; const err = t - tp.attendus[0]; if (err < -2 * per) { cpRetour('Trop tôt', 'mal'); return; } tp.coups[0] = err; cpRetour(cpMot(err), cpClasse(err)); return; }
-  // le temps le plus proche de la frappe (les 4 premiers servent à se caler) ; au « 1 », une frappe sur un autre temps est « ailleurs »
-  const bk = Math.round((t - tp.e.t0) / per), dernier = c.mode === 'un' ? 19 : 11;
-  if (bk < 4 || bk > dernier) return;
-  if (c.mode === 'un' && bk % 4){ tp.ailleurs++; cpRetour('Pas sur le « 1 »', 'mal'); return; }
-  const k = c.mode === 'un' ? bk / 4 - 1 : bk - 4, err = t - tp.attendus[k];
-  if (tp.coups[k] !== null) tp.ailleurs++;   // une deuxième frappe sur le même temps
-  if (tp.coups[k] === null || Math.abs(err) < Math.abs(tp.coups[k])) tp.coups[k] = err;
-  if (coups[k]) coups[k].className = cpClasse(tp.coups[k]);
-  cpRetour(cpMot(err), cpClasse(err));
-}
-const cpClasse = err => Math.abs(err) <= CP_PILE ? 'ok' : Math.abs(err) <= CP_PRESQUE ? 'mid' : 'mal';
-const cpMot = err => Math.abs(err) <= CP_PILE ? 'Pile !' : Math.abs(err) <= CP_PRESQUE ? (err < 0 ? 'Un peu tôt' : 'Un peu tard') : err < 0 ? 'Trop tôt' : 'Trop tard';
-function cpRetour(txt, cls){ const r = $('cpRetour'); if (r){ r.textContent = txt; r.className = 'cp-retour ' + cls; } }
-function cpTapeFin(){
-  const tp = cp.tape; if (!tp || tp.fini || !cp.on || cpCarte() !== tp.c) return; tp.fini = true;
-  const c = tp.c, bons = tp.coups.filter(e => e !== null && Math.abs(e) <= CP_PRESQUE).length;
-  let juste, texte;
-  if (c.mode === 'temps'){ juste = bons >= 6 && tp.ailleurs <= 2;
-    texte = juste ? `${bons} temps sur 8 dans le rythme.` : tp.ailleurs > 2 ? 'Un seul tap par « boum » : écoute la grosse caisse et tape avec elle, sans te presser.' : `${bons} temps sur 8 dans le rythme. Écoute la grosse caisse et tape avec elle, sans te presser.`; }
-  else if (c.mode === 'un'){ juste = bons >= 3 && tp.ailleurs <= 1; texte = juste ? `${bons} « 1 » sur 4.` : tp.ailleurs > 1 ? 'Tu as tapé sur d’autres temps : attends la cymbale, une fois par mesure.' : `${bons} « 1 » sur 4. Compte 1, 2, 3, 4 dans ta tête et tape sur le 1.`; }
-  else { const e = tp.coups[0]; juste = e !== null && e >= -.25 && e <= .4;
-    texte = juste ? 'Pile au début de la nouvelle phrase.' : e === null ? 'Tu n’as pas tapé. Compte les mesures : le changement arrive après la 8e.' : e < 0 ? 'Trop tôt : compte les mesures jusqu’à la 8e, puis tape sur le « 1 » suivant.' : 'Un peu tard : en comptant les mesures, tu peux le sentir arriver.'; }
-  const errs = tp.coups.filter(e => e !== null);
-  if (!juste && errs.length >= 3 && errs.every(e => e > .06) && errs.reduce((a, e) => a + e, 0) / errs.length > .12)
-    texte += ' Tes frappes arrivent toutes un peu tard : avec des écouteurs sans fil, le son a du retard. Essaie avec le haut-parleur.';
-  const premier = cp.essais === 0; cpNote1(juste);
-  const pad = $('cpPad'); if (pad){ pad.textContent = juste ? 'Bravo' : 'Fini'; pad.classList.remove('bat'); }
-  if (juste) cpVerdict(true, 'Bien joué !', texte, [['Continuer', cpSuivante]]);
-  else cpVerdict(false, 'Presque', texte, premier ? [['Réessayer', () => { cp.essais++; cpRend(); }], ['Passer', cpSuivante, true]] : [['Continuer', cpSuivante]]);
 }
 
 /* ---------- Écoute et choisis ---------- */
@@ -448,5 +371,4 @@ $('homeLienBtn').addEventListener('click', e => cpEnvoieLien(e.currentTarget));
 window.addEventListener('keydown', e => {
   if (!cp.on || !$('serie').hidden) return;
   if (e.key === 'Escape'){ e.stopPropagation(); cpFerme(); return; }
-  if (e.code === 'Space' && cp.tape !== undefined && cpCarte() && cpCarte().t === 'tape' && !cp.fin && $('cpVerdict').hidden){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) cpPadAppui(cpCarte()); }
 }, true);

@@ -203,7 +203,7 @@ test.describe('Le bouton FR | EN, dans le menu de l\'en-tête', () => {
 });
 
 test.describe('En anglais, rien ne reste en français', () => {
-  // Lot 80 : le déroulé d'aujourd'hui (niveau, oreille, table, objectif, puis le plan)
+  // Lot 80 : le déroulé d'aujourd'hui (niveau, table, objectif, puis le plan ; lot 100 : plus de « Ton oreille »)
   test('Premiers pas : Vini parle anglais, lettre par lettre, et le parcours mène au plan', async ({ page }) => {
     const erreurs = await ouvrir(page, { onglet: 'accueil', midi: { branchee: false }, stockage: { ...EN, 'coach-accueil': null, 'coach-guide-vu': null, 'coach-fiches': null } });
     await expect(page.locator('#pp')).toBeVisible();
@@ -214,8 +214,6 @@ test.describe('En anglais, rien ne reste en français', () => {
     await page.locator('.pp-opt[data-v="debut"]').click();
     await expect(page.locator('#ppAsk')).toHaveText("Perfect, we'll start from scratch. Every button, one at a time!");
     await page.locator('#ppGo').click();
-    await expect(page.locator('#ppOrPasse')).toHaveText('Skip this question');
-    await page.locator('#ppOrPasse').click();
     await page.locator('#ppOpts .pp-opt').nth(1).click();   // pas encore de table : à la souris
     await page.locator('#ppGo').click();
     await page.locator('#ppOpts .pp-opt').nth(1).click();   // 10 min par jour
