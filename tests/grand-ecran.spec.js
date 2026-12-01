@@ -124,8 +124,9 @@ test.describe('Autres tailles', () => {
         const r = await page.locator(id).boundingBox(); expect(r.y + r.height, id).toBeLessThanOrEqual(913); expect(r.y, id).toBeGreaterThanOrEqual(0); }
     });
   }
-  // la bulle de Vini ne passe pas sous son disque (défaut du lot 62, vu sur les captures du lot 75)
-  for (const [l, h, r] of [[1920, 913, 115], [1366, 768, 115], [375, 812, 66]]){
+  // la bulle de Vini ne passe pas sous son disque (défaut du lot 62, vu sur les captures du lot 75) ; lot 102 : sur ordinateur, le
+  // disque passe de 230 à 176 px (rayon 88)
+  for (const [l, h, r] of [[1920, 913, 88], [1366, 768, 88], [375, 812, 66]]){
     test(`${l} × ${h} : la bulle de Vini sur l'accueil n'est pas cachée par son disque`, async ({ page }) => {
       await page.setViewportSize({ width: l, height: h });
       await ouvrir(page, { stockage: VENU, onglet: 'accueil' });

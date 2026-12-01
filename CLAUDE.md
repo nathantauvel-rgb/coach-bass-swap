@@ -32,6 +32,27 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 102 « L'accueil plus net » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé, écrit avec une autre IA) : un
+  polish CSS de l'accueil d'un joueur (`#vHome`), sans toucher ni à la logique ni aux identifiants. Copie
+  `Documents\coach-dj-lot102`, branche `lot-102-accueil-net` depuis `3cbb2fd` (= `origin/main`) ; le numéro 101 était pris
+  le même jour par une autre session (`lot-101-polish`, « Le niveau plus net », écran d'un niveau) : **les deux ajoutent un
+  bloc à la fin de `styles.css`, fusionner `origin/main` avant de publier le second.** Tout est dans un bloc « Lot 102 » à la
+  fin de `styles.css` (+ 3 couleurs dans `:root` : `--reflet-haut`, `--coffre-fond`, `--onglet-actif`). Contenu : l'accueil
+  tient dans 1366 × 768 sans défiler (abonné, sans abonnement, nouveau joueur, choix du niveau ; avant : 1073 et 1190 px de
+  haut) ; carte du haut 382 → 224 px ; l'objectif du jour en badge rond à droite de « Ta prochaine étape » (à côté du bouton,
+  « Chapitre 7, niveau 1 : Premier enchaînement » ne laissait pas la place en 1366 px) ; « Ou fais le défi du jour » à côté
+  du bouton ; Vini 112 px et son disque 176 px, rentrés dans la carte (le disque dépassait de 4 px) ; bouton de l'étape à
+  coins de 12 px, 46 px de haut, reflet en haut (sur téléphone il passe à la ligne) ; quêtes : coffres sur fond violet bordé
+  (doré quand ils attendent), « 0 / 3 » centré à côté du coffre (grille, `display:contents` sur `.qt-mid` / `.qt-haut`),
+  lignes plus serrées ; liens du pied soulignés au survol seulement ; onglet affiché sur une pastille de fond, plus de trait
+  (ordinateur seulement ; la barre du bas des téléphones garde son style) ; moins de marge sous le pied (`:has`). Captures :
+  `node captures/lot102/captures.js [avant|apres|tout]` (avant = copie du lot 100, ports 9024 / 9025), planche
+  `captures/lot102/planche.png` (`planche.js`). Tests `DJ_PORT=9027`. Écart bulle / Vini : 44 px dès 1100 px de large, 14 px
+  en dessous (comme avant, gardien du 19 nov.) ; le bouton passe à la ligne s'il manque de place. `tests/grand-ecran.spec.js` :
+  rayon du disque 115 → 88 sur ordinateur. **Tests** : quarts 1 et 3 verts (300 + 247), quart 2 : 6 échecs de
+  `grand-ecran.spec.js` corrigés (23 sur 23), quart 4 coupé par Claude Code faute de mémoire (ses échecs n'étaient que ça :
+  `vini-sons` + `vini-partout` relancés, 15 sur 15). **Reste avant de publier** : la suite complète et le gardien, puis son
+  accord.
 - **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
   `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
   **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans
