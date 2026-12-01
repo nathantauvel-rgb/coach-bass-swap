@@ -32,6 +32,15 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 99 « Les mails de Vini en anglais » : FAIT (30 nov. 2026), NON PUBLIÉ.** Sa demande : « allume les mails de Vini en
+  anglais ». Copie `Documents\coach-dj-lot99`, branche `lot-99-mails-en` depuis `72a8a5f` (= `origin/main`, lot 98 publié) ;
+  tests `DJ_PORT=8991`. Seul changement : `ML_PRET_EN = true` (js/mails.js) ; tout le reste (api/mails.js et `BREVO_LISTE_EN`,
+  `mails/en/`, textes de la case) était déjà publié avec le lot 98. Tests : test anglais du lot 80 mis à jour (la case existe
+  en anglais) ; 3 tests neufs dans `tests/mails.spec.js` (« Lot 99 » : case en anglais jamais cochée, interrupteur allumer /
+  couper avec `langue: 'en'`, Brevo pas prêt → message anglais) ; mails + anglais + compte + premiers + usa : 148 sur 148 ;
+  commit `7ce9f32` ; **suite complète 1099 sur 1099** (`captures/lot99/suite-N.txt`). **À NE PUBLIER qu'après ses réglages** (sinon `api/mails.js` répond 503 et la case dit « That didn't
+  work ») : Brevo → liste « Vini's emails », les 3 modèles de `mails/en/`, l'automatisation ; Vercel → `BREVO_LISTE_EN` =
+  numéro de la liste (MAILS.md, « Les mails en anglais »). Après publication : essayer avec son compte sur djingood.com.
 - **Lot 98 « Prêt pour les États-Unis » : PUBLIÉ le 30 nov. 2026** (« Oui, publie » ; `e3888ae` puis cette note =
   `origin/main`). Juste avant : dollars ajoutés aux deux prix de Stripe (`stripe-dollars.js --creer`, relu : 4,99 $ et
   49,99 $ sur les prix utilisés par le site). Déployé en ~20 s. **Production vérifiée** (`captures/lot98/prod.js`, stats
