@@ -164,6 +164,9 @@
      marqués, les cartes des tables (et au survol), le champ de recherche, le fond des petites pastilles, les ombres */
   --ct-voile:rgba(5,6,9,.74); --ct-panneau-1:#17191E; --ct-panneau-2:#101114; --ct-bord:rgba(255,255,255,.09); --ct-bord-fort:rgba(255,255,255,.24);
   --ct-carte:#0C0D10; --ct-carte-survol:#16181D; --ct-champ:#0A0B0E; --ct-puce:rgba(255,255,255,.06); --ct-ombre:rgba(0,0,0,.6); --ct-photo-ombre:rgba(0,0,0,.55);
+  /* Lot 101 « Le niveau plus net » : le reflet en haut du bouton « Jouer », la pastille de l'onglet affiché dans l'en-tête, les
+     noms imprimés sur la table un peu plus clairs (avant : --t-serig), le fin liseré de lumière en haut du châssis de la table */
+  --reflet-bouton:rgba(255,255,255,.2); --onglet-actif:rgba(255,255,255,.08); --t-serig-clair:#ADB2BC; --t-lisere:rgba(255,255,255,.2);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -4615,3 +4618,62 @@ html.ct-ouvert{overflow:hidden}
   .ct-choix.ct-avec-photo .ct-choix-txt{padding-left:4px}
 }
 @media (prefers-reduced-motion:reduce){ .ct-fond,.ct-panneau,.ct-carte,.ct-choix{transition:none!important} .ct-photo.ct-arrive{animation:none} }
+
+/* ---------- Lot 101 « Le niveau plus net » (demande de l'utilisateur du 1er déc. 2026 : un polish de l'écran d'un niveau) ----------
+   Rien ne change dans le fonctionnement : mêmes éléments, mêmes identifiants. Seulement les jetons de :root.
+   1. Les titres de la vraie musique passent dans « Comment faire ? », replié (index.html) : le bas de l'écran est plus net.
+   2. « Jouer » et « Regarde d'abord » : des boutons de logiciel (coins de 12 px, 44 à 48 px de haut) au lieu des grosses
+      pilules ; un fin reflet en haut du bouton violet.
+   3. La carte du niveau plus serrée (environ 25 % de marges en moins) ; pendant la partie, la scène se resserre aussi : toute la
+      table (jusqu'au crossfader et à LANCE B) tient dans un écran de 1366 × 768.
+   4. La table : les noms imprimés un peu plus clairs, un fin liseré de lumière sur le haut du châssis.
+   5. L'en-tête : l'onglet affiché sur une pastille sombre, à la place du trait violet dessous. */
+
+/* 1. Les titres des morceaux, sous la phrase de « Comment faire ? » */
+.howto .credit-ligne{margin:6px 0 0;text-align:left;font-size:13px;color:var(--muted)}
+
+/* 2. Les deux boutons de la barre d'action (avant la partie : « Jouer » 48 px, « Regarde d'abord » 44 px comme ⚙ ;
+   pendant la partie : « Arrêter » et « Regarde d'abord » 44 px) */
+.stage .actionbar .btnrow :is(.start,.watch){border-radius:12px;padding-block:0;line-height:1.2}
+.stage .actionbar .btnrow .start{box-shadow:inset 0 1px 0 var(--reflet-bouton),0 3px 0 var(--brand-edge)}
+.stage .actionbar .btnrow .start:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 var(--reflet-bouton),0 1px 0 var(--brand-edge)}
+.stage .actionbar .btnrow .start:disabled{box-shadow:0 3px 0 var(--off-edge)}
+.stage .actionbar .btnrow .start.stop{box-shadow:0 3px 0 var(--line)}
+.stage .actionbar .btnrow .start.stop:active:not(:disabled){box-shadow:0 1px 0 var(--line)}
+.stage:not(.joue) .actionbar .btnrow .start{min-height:0;height:48px;font-size:19px}
+.stage:not(.joue) .actionbar .btnrow .watch{min-height:0;height:44px;font-size:15px}
+.stage.joue .actionbar .btnrow :is(.start,.watch){min-height:0;height:44px;font-size:16px}
+@keyframes readyPulse{50%{box-shadow:inset 0 1px 0 var(--reflet-bouton),0 3px 0 var(--brand-edge),0 0 0 6px color-mix(in srgb,var(--brand) 35%,transparent)}}
+/* téléphone : les boutons sont sur une ligne avec ⚙ (46 px) : la même hauteur pour tous */
+@media (max-width:1039px){
+  .stage:not(.joue) .actionbar .btnrow :is(.start,.watch),.stage.joue .actionbar .btnrow :is(.start,.watch){height:46px}
+}
+
+/* 3. La carte du niveau, plus serrée */
+.consigne{padding-top:14px;padding-bottom:14px}
+.consigne .plan{margin-top:10px;padding-top:9px;padding-bottom:9px}
+.consigne .howto{margin-top:9px}
+.table3{padding-top:10px;padding-bottom:12px}
+@media (min-width:1040px){
+  .stage:not(.joue) .actionbar{padding:10px;gap:9px}
+  /* pendant la partie : Vini, le compte à rebours et « Arrêter » sur une ligne moins haute, moins d'espace entre la piste et la
+     table (avant : le bas de la table passait de 30 px sous le bas d'un écran de 768 px) */
+  .stage.joue{padding-top:14px;row-gap:10px}
+  .stage.joue .ring{width:66px;height:66px}
+  .stage.joue .ring .big{font-size:32px}
+  .stage.joue .ringwrap{gap:4px}
+  .stage.joue .actionbar{padding:8px}
+  .stage.joue .deck{padding-top:4px}
+}
+
+/* 4. La table : les noms imprimés plus lisibles (CUE, HOT CUE, BOUCLE, ECHO, TRIM, HI, MID, LOW, FILTRE, MOLETTE, CROSSFADER),
+   et un fin liseré de lumière sur le haut du châssis */
+.table3{--t-serig:var(--t-serig-clair);
+  box-shadow:inset 0 1px 0 var(--t-lisere),0 5px 0 var(--t-cote),0 5px 0 1px var(--t-cote-bord),0 24px 40px var(--t-ombre-douce)}
+
+/* 5. L'en-tête (ordinateur) : l'onglet affiché sur une pastille sombre ; le texte reste centré (plus de trait dessous) */
+@media (min-width:761px){
+  .app > .top .tabs a{padding-top:11px;padding-bottom:11px}
+  .app > .top .tabs a[aria-current="page"]{background:var(--onglet-actif)}
+  .app > .top .tabs a[aria-current="page"]::after{display:none}
+}

@@ -498,7 +498,7 @@ function startRun(demo = false){
     if (lw.wave){ const tk = tkW; waveTk = tk; tk.bufA = tk.bufA || bufferOf(tk.A); tk.bufB = tk.bufB || bufferOf(tk.B); tracks = { A: tk.bufA, B0: tk.bufB, B1: tk.bufB }; if (deck.A.delay) deck.A.delay.delayTime.value = P * .75; $('styleTag').textContent = styleLabel(); }
     else { const d = STYLE_DEFS[styW]; BPM = d.bpm * speed; P = 60 / BPM; if (chapter === 4) $('styleTag').textContent = `${d.label} · ${Math.round(BPM)} BPM` + (speed !== 1 ? ` · ralenti ${Math.round(speed * 100)} %` : ''); tracks = { A: bufOf(songA), B0: bufOf(songB), B1: bufOf(songB) }; if (deck.A.delay) deck.A.delay.delayTime.value = P * .75;
       // vraie musique pas chargée (hors ligne…) : l'étiquette le dit pendant toute la partie
-      if (songA.panne || songB.panne){ $('styleTag').textContent = 'House · 124 BPM · la vraie musique n’a pas pu se charger'; $('stage').classList.remove('credit-vrai'); $('lcredit').hidden = true; } }   // lot 89 : la ligne des titres, sous la table, ne nomme pas des morceaux qui ne jouent pas
+      if (songA.panne || songB.panne){ $('styleTag').textContent = 'House · 124 BPM · la vraie musique n’a pas pu se charger'; $('stage').classList.remove('credit-vrai'); $('lcredit').hidden = true; } }   // lot 89 : la ligne des titres (dans « Comment faire ? » depuis le lot 101) ne nomme pas des morceaux qui ne jouent pas
     // lot 94 : les formes d'onde de la piste, calculées une fois avant que le son parte (pas pendant la première image)
     for (const t of new Set([tracks.A, tracks.B0, tracks.B1])) ondeDe(t);
     const l = LESSONS[li]; Object.assign(ctrl, CTRL_NEUTRE, l.init); if (needSetup()) for (const k of l.user) if (phys[k] != null) ctrl[k] = phys[k]; applyCtrl();

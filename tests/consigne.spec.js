@@ -53,15 +53,17 @@ test.describe('La carte du niveau', () => {
 });
 
 test.describe('« Comment faire ? » en une ligne', () => {
-  test('la phrase et « Revoir la fiche » ; plus de ligne du clavier ni de titres de morceaux', async ({ page }) => {
+  // lot 101 : les titres des morceaux reviennent ici, en dernière ligne (demande de l'utilisateur : le bas de l'écran plus net)
+  test('la phrase et « Revoir la fiche » ; plus de ligne du clavier ; les titres des morceaux en dernier', async ({ page }) => {
     await ouvrir(page, { stockage: { 'coach-style': 'vrai' } });
     await page.locator('.node').nth(2).click();
     await page.locator('.howto summary').click();
     await expect(page.locator('.howto .how-ligne')).toHaveText('Sur la ligne, lance B et baisse d\'un coup le fader de A, dans le même geste. Revoir la fiche : le bouton PLAY · les faders');
     await expect(page.locator('.howto')).not.toContainText('Clavier');
-    await expect(page.locator('.howto')).not.toContainText('Pixabay');
-    // la phrase et les liens tiennent dans un seul paragraphe ; les mots du DJ restent dessous
-    await expect(page.locator('.howto > p')).toHaveCount(2);
+    await expect(page.locator('.howto .how-ligne')).not.toContainText('Pixabay');
+    // la phrase et les liens tiennent dans un seul paragraphe ; les mots du DJ dessous, puis les titres des morceaux
+    await expect(page.locator('.howto > p')).toHaveCount(3);
+    await expect(page.locator('.howto > p').last()).toHaveText(/^Morceaux : .+ · Pixabay$/);
     await expect(page.locator('#llex')).toContainText('Drop : ');
     await page.locator('#lfiches button', { hasText: 'les faders' }).click();
     await expect(page.locator('#onbTitle')).toHaveText('Les faders de volume');
@@ -96,13 +98,16 @@ test.describe('La touche du clavier sur l\'étape', () => {
 });
 
 test.describe('Les titres de la vraie musique', () => {
-  test('une ligne sous la table, là pendant la partie aussi', async ({ page }) => {
+  // lot 101 : la ligne n'est plus sous la table, elle est dans « Comment faire ? » (replié), et la consigne se replie pendant la partie
+  test('une ligne dans « Comment faire ? », rangée pendant la partie', async ({ page }) => {
     await ouvrir(page, { stockage: { 'coach-style': 'vrai' } });
     await page.locator('.node').nth(0).click();
     await expect(page.locator('#lcredit')).toHaveText(/^Morceaux : « .+ » puis « .+ » · Pixabay$/);
+    await expect(page.locator('#lcredit')).toBeHidden();
+    await page.locator('.howto summary').click();
     await expect(page.locator('#lcredit')).toBeVisible();
     await jouer(page);
-    await expect(page.locator('#lcredit')).toBeVisible();
+    await expect(page.locator('#lcredit')).toBeHidden();
     await page.locator('#startBtn').click();
     // la house du site : pas de ligne
     await page.evaluate(() => { styleChoice = 'house'; selectLesson(0); });

@@ -815,8 +815,9 @@
         <!-- Lot 89 : les étapes portent les pastilles A (orange) et B (bleu), et la touche du clavier quand on joue sans table -->
         <div class="plan" id="plan" hidden><h3>Pendant le niveau</h3><ol id="planList"></ol><p id="planNote"></p></div>
         <!-- Lot 89 : « Comment faire ? » en une ligne, la phrase et le lien vers la fiche (les mots du DJ dessous, s'il y en a) ;
-             les titres de la vraie musique sont sous la table (#lcredit), la ligne du clavier est devenue la touche de l'étape -->
-        <details class="howto"><summary>Comment faire ?</summary><p class="how how-ligne"><span id="lhow"></span> <span class="lfiches" id="lfiches" hidden></span></p><p class="how lex" id="llex" hidden></p></details>
+             la ligne du clavier est devenue la touche de l'étape. Lot 101 : les titres de la vraie musique et leur source
+             (Pixabay) reviennent ici, repliés (#lcredit, creditVrai dans js/audio.js) : le bas de l'écran reste net -->
+        <details class="howto"><summary>Comment faire ?</summary><p class="how how-ligne"><span id="lhow"></span> <span class="lfiches" id="lfiches" hidden></span></p><p class="how lex" id="llex" hidden></p><p class="how credit-ligne" id="lcredit" hidden></p></details>
         <!-- Chapitre 7 (lot 44) : la note du set, repliée -->
         <details class="setnotebox" id="setNoteBox" hidden><summary>Comment c'est noté ?</summary><p class="how setnote" id="setNoteTxt"></p></details>
       </div>
@@ -921,9 +922,6 @@
     <div class="setroute" id="setRoute" hidden><h3>Ta feuille de route</h3><ol id="setRouteList"></ol><p id="setRouteNote"></p></div>
     </div>
     </div>
-    <!-- Lot 89 : les titres de la vraie musique et leur source (Pixabay), en une ligne discrète sous la table (creditVrai, js/audio.js) -->
-    <p class="credit-ligne" id="lcredit" hidden></p>
-
 
     <div class="result" id="result" hidden>
       <div class="rcard">
