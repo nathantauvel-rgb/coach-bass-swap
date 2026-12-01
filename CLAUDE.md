@@ -53,7 +53,9 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   **Suite complète sur la version fusionnée : 1103 sur 1103** (`DJ_PORT=9033`, journaux `captures/lot102/suite3-N.txt`).
   Gardien 1 : feu rouge (badge sur téléphone, fusion), tout corrigé. Captures : `node captures/lot102/captures.js
   [avant|apres|tout]` (avant = copie du lot 100, ports 9024 / 9025 ; états `serie`, `telserie`, `telserieen` avec une série),
-  planche `captures/lot102/planche.png` (`planche.js`). **Reste** : second passage du gardien, puis son accord pour publier.
+  planche `captures/lot102/planche.png` (`planche.js`). Après la fusion du lot 103 (`ab50874`) : 147 tests ciblés verts.
+  **Second passage du gardien : feu orange, aucun blocage** (48 tests sur `ab50874` ; orange seulement parce que la suite
+  complète a tourné avant la fusion du 103, qui ne touche pas l'accueil). **Reste** : son accord pour publier.
 - **Lot 103 « La vitrine polie » : PUBLIÉ le 1er déc. 2026** (« publie les lots pas encore publiés » ; `f351346` puis cette
   note = `origin/main` ; production vérifiée en 1366 × 768 sur djingood.fr/?accueil=page et djingood.com/?accueil=page, aucune
   erreur). Publié **seul** : un essai 102 + 103 réunis (branche locale `essai-fusion-102-103`, 1102 tests sur 1102) a reçu un
