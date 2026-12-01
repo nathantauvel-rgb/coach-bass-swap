@@ -32,6 +32,11 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 101 « Le niveau plus net » : PUBLIÉ le 1er déc. 2026** (« oui » ; `f6fa5f8` puis cette note = `origin/main`, aucune
+  fusion à faire). **Production vérifiée** (`captures/lot101/prod.js`, stats bloquées) : djingood.fr, djingood.fr/?lang=en et
+  djingood.com en 1366 × 768 : « Jouer » 48 px à coins de 12 px, titres des morceaux dans « Comment faire ? » (traduits en
+  anglais), onglet en pastille ; pendant la partie, bas de la table à 751 px ; aucune erreur. **Reste, par lui** : un coup
+  d'œil avec sa FLX4 (rien ne touche au MIDI ni au son). Ci-dessous, l'entrée d'avant la publication.
 - **Lot 101 « Le niveau plus net » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé, écrit avec une autre IA) : un
   polish CSS de l'écran d'un niveau (`#vLearn`), sans toucher au fonctionnement ni aux identifiants. Copie
   `Documents\coach-dj-lot101`, branche `lot-101-polish` depuis `3cbb2fd` (= `origin/main`) ; tests `DJ_PORT=9016` / `9017`.
