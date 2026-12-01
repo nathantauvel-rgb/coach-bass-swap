@@ -162,6 +162,8 @@
      l'écran du jeu ; la police des titres (celle des vidéos TikTok) */
   --vt-fond:#0D0E11; --vt-panneau:#15171B; --vt-panneau-2:#1C1F25; --vt-ligne:rgba(255,255,255,.08); --vt-trait:rgba(255,255,255,.16);
   --vt-voile:rgba(13,14,17,.96); --vt-pastille:rgba(255,255,255,.04); --vt-ombre:rgba(0,0,0,.55); --vt-titre:'Montserrat',var(--sans);
+  /* lot 103 : la lueur violette sous « C'est parti » et son reflet fin en haut ; le trait de « Choisis ta table » au survol */
+  --vt-go-lueur:rgba(139,92,246,.45); --vt-go-lueur-basse:rgba(139,92,246,.3); --vt-go-reflet:rgba(255,255,255,.2); --vt-trait-survol:rgba(255,255,255,.34);
   /* « Choisis ta table » (lot 97) : le voile derrière la fenêtre, son panneau (haut et bas du dégradé), ses traits fins et plus
      marqués, les cartes des tables (et au survol), le champ de recherche, le fond des petites pastilles, les ombres */
   --ct-voile:rgba(5,6,9,.74); --ct-panneau-1:#17191E; --ct-panneau-2:#101114; --ct-bord:rgba(255,255,255,.09); --ct-bord-fort:rgba(255,255,255,.24);
@@ -4074,14 +4076,18 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .vt-haut .langbtn{height:40px;padding:0 4px;border:1.5px solid var(--vt-trait);background:var(--vt-pastille)}
 .vt-haut .langbtn button{height:30px}
 .vt-pill:focus-visible,.vt-go:focus-visible,.vt summary:focus-visible,.vt-pied a:focus-visible,.vt-play:focus-visible,.vt-etape:focus-visible,.vt-table select:focus-visible{outline:3px solid var(--brand-light);outline-offset:2px}
-.vt-une{flex:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:52px;align-items:center}
+/* lot 103 : le texte un peu plus large (le titre en 3 lignes, en français comme en anglais), toujours centré sur la hauteur du jeu */
+.vt-une{flex:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:48px;align-items:center}
 .vt-texte{min-width:0}
-.vt h1{font-family:var(--vt-titre);font-weight:900;font-size:54px;line-height:1;letter-spacing:-.5px;text-transform:uppercase;margin:0 0 30px}
+/* lot 103 : le titre en casse normale, serré (plus en capitales) */
+.vt h1{font-family:var(--vt-titre);font-weight:800;font-size:52px;line-height:1.08;letter-spacing:-.03em;margin:0 0 30px}
 .vt-ensemble{white-space:nowrap}
+/* lot 103 : en casse normale, une lueur violette dessous et un reflet fin en haut (à la place du bord épais) */
 .vt-go{display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 44px;border-radius:14px;border:0;cursor:pointer;
-  background:var(--brand);color:var(--fg);font-family:var(--vt-titre);font-weight:800;font-size:19px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 5px 0 var(--brand-edge)}
+  background:var(--brand);color:var(--fg);font-family:var(--vt-titre);font-weight:800;font-size:20px;letter-spacing:-.01em;
+  box-shadow:0 10px 28px -6px var(--vt-go-lueur),inset 0 1px 0 var(--vt-go-reflet);transition:transform .12s,box-shadow .12s,filter .12s}
 .vt-go:hover{filter:brightness(1.08)}
-.vt-go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brand-edge)}
+.vt-go:active{transform:translateY(2px);box-shadow:0 5px 16px -6px var(--vt-go-lueur-basse),inset 0 1px 0 var(--vt-go-reflet)}
 .vt-apres{margin:14px 0 0;font-size:15px;color:var(--muted);font-weight:700}
 .vt-tel{display:none}
 /* « Ta table est reconnue ? » : la liste des Premiers pas (PP_LISTE), la réponse en quelques mots (ppStatutDe) */
@@ -4092,9 +4098,9 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .vt-statut svg{width:22px;height:22px;flex:none}
 .vt-st-ok svg{color:var(--ok)}
 .vt-st-non svg{color:var(--bad)}
-/* le jeu, filmé dans le vrai site (tests/video-vitrine.js) */
+/* le jeu, filmé dans le vrai site (tests/video-vitrine.js) ; lot 103 : sans sa barre du haut (1120 × 760 au lieu de 890) */
 .vt-ecran{position:relative;min-width:0}
-.vt-ecran video{display:block;width:100%;height:auto;aspect-ratio:1120/890;object-fit:cover;border-radius:18px;border:1px solid var(--vt-trait);background:var(--ecran);box-shadow:0 24px 60px var(--vt-ombre)}
+.vt-ecran video{display:block;width:100%;height:auto;aspect-ratio:1120/760;object-fit:cover;border-radius:18px;border:1px solid var(--vt-trait);background:var(--ecran);box-shadow:0 24px 60px var(--vt-ombre)}
 .vt-lecture{position:absolute;left:16px;bottom:16px}
 .vt-lecture[hidden]{display:none}
 /* Vini, debout sur le bord de l'écran du jeu (il ne cache rien) : il écoute, et saute de joie quand le swap tombe dans la
@@ -4171,7 +4177,7 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 .vt-pied a:hover{color:var(--fg)}
 .vt-colle{display:none}
 @media (max-width:960px) and (min-width:761px){
-  .vt h1{font-size:44px}
+  .vt h1{font-size:42px}
   .vt-une{gap:36px}
   .vt-comment{grid-template-columns:240px minmax(0,1fr)}
 }
@@ -4211,7 +4217,7 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 @media (min-width:761px) and (max-height:700px){ .vt h1{font-size:46px;margin-bottom:22px} .vt-table{margin-top:24px;padding-top:18px} }
 /* un petit téléphone : le bouton de langue laisse la place à « J'ai déjà un compte » (les questions de Vini ont le leur) */
 @media (max-width:420px){ #vtLang{display:none} }
-@media (prefers-reduced-motion:reduce){ .vt-colle{transition:none} }
+@media (prefers-reduced-motion:reduce){ .vt-colle,.vt-go{transition:none} }
 /* ---------- Lot 82 : le chapitre 1 offert ----------
    Maquette v2 validée le 22 nov. 2026 (captures/maquette-ch1-offert/ du dossier principal). Sa règle du même jour : très peu
    d'écriture, très visuel. */
@@ -4556,7 +4562,7 @@ html.vitrine-open #compte{z-index:45}   /* « J'ai déjà un compte » : la fen�
 /* page d'accueil : les couleurs de la page, la photo plus petite, une flèche au lieu de « Changer » (la place manque) ; ce que
    dit la pastille est aussi lu par #vtStatut, gardé hors de la vue pour les lecteurs d'écran */
 .ct-choix-vt{min-height:64px;border-width:1.5px;border-color:var(--vt-trait);border-radius:14px;background:var(--vt-panneau);padding:10px 14px;gap:14px}
-.ct-choix-vt:hover{background:var(--vt-panneau-2)}
+.ct-choix-vt:hover,.ct-choix-vt.ct-choisie:hover{background:var(--vt-panneau-2);border-color:var(--vt-trait-survol)}   /* lot 103 : un trait plus marqué au survol */
 .ct-choix-vt:focus-visible{outline-offset:2px}
 .ct-choix-vt .ct-choix-txt b{font-size:16.5px}
 .ct-choix-vt.ct-choisie{background:var(--vt-panneau);border-color:var(--vt-trait)}
