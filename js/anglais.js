@@ -2873,7 +2873,7 @@ enDe({
   // le titre posé sur la vidéo (habillage « moins IA », 23 nov.) : traduit d'un bloc, avec ses retours à la ligne
   'Apprends <span class="vt-ensemble">à mixer</span><br>sur ta table,<br>en jouant': 'Learn <span class="vt-ensemble">to mix</span><br>on your controller,<br>by playing',
   "C'est parti": "Let's go",
-  'Gratuit · rien à installer': 'Free · nothing to install',
+  'Gratuit · Avec ta table USB ou à la souris': 'Free · With your USB controller or your mouse',   // lot 103 (avant : « rien à installer »)
   'Voir la vidéo': 'Watch the video',   // moins d'animations demandées : le bouton qui lance la vidéo (gardien)
   'Mettre en pause': 'Pause',
   "Commence ici, joue avec ta table sur l'ordi.": 'Start here, play with your controller on your computer.',

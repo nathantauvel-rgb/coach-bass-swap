@@ -467,3 +467,77 @@ test.describe('Page d\'accueil refaite (lot 95)', () => {
     expect(manque).toEqual([]);
   });
 });
+
+// Lot 103 « La vitrine polie » : le titre et le bouton en casse normale, le bouton avec une lueur, la ligne dessous qui dit
+// comment on joue, la vidéo du jeu sans sa barre du haut (plus de petit Vini sous le grand), le texte centré sur le jeu
+test.describe('Page d\'accueil polie (lot 103)', () => {
+  const style = page => page.evaluate(() => {
+    const cs = s => getComputedStyle(document.querySelector(s)), b = s => document.querySelector(s).getBoundingClientRect();
+    const h = cs('#vtTitre'), go = cs('#vtGo'), t = b('.vt-texte'), v = b('#vtVideo');
+    return { casse: h.textTransform, taille: parseFloat(h.fontSize), espace: parseFloat(h.letterSpacing), interligne: parseFloat(h.lineHeight),
+      hauteur: b('#vtTitre').height, casseGo: go.textTransform, ombreGo: go.boxShadow,
+      sous: document.querySelector('.vt-heros .vt-apres').textContent, sousFin: document.querySelector('.vt-fin .vt-apres').textContent,
+      centreTexte: t.top + t.height / 2, centreVideo: v.top + v.height / 2 };
+  });
+
+  for (const [nom, vue] of [['1366 × 768', { width: 1366, height: 768 }], ['1920 × 913', { width: 1920, height: 913 }]]){
+    test(`titre et bouton en casse normale, le titre en 3 lignes, le texte centré sur le jeu (${nom})`, async ({ page }) => {
+      await page.setViewportSize(vue);
+      const erreurs = await ouvrir(page, { onglet: '', stockage: PAGE });
+      await expect(page.locator('#vitrine')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const r = await style(page);
+      expect(r.casse).toBe('none');
+      expect(r.espace / r.taille).toBeCloseTo(-0.03, 3);
+      expect(r.interligne / r.taille).toBeCloseTo(1.08, 2);
+      expect(Math.round(r.hauteur / r.interligne)).toBe(3);    // « Apprends à mixer / sur ta table, / en jouant »
+      expect(r.casseGo).toBe('none');
+      await expect(page.locator('#vtGo')).toHaveText('C\'est parti');
+      expect(r.ombreGo).toContain('inset');                     // le reflet fin en haut
+      expect(r.ombreGo).toContain('rgba(139, 92, 246, 0.45)');   // la lueur violette
+      expect(r.sous).toBe('Gratuit · Avec ta table USB ou à la souris');
+      expect(r.sousFin).toBe('Gratuit · Avec ta table USB ou à la souris');
+      expect(Math.abs(r.centreTexte - r.centreVideo)).toBeLessThan(4);
+      expect(erreurs).toEqual([]);
+    });
+  }
+
+  test('en anglais : le titre aussi en 3 lignes, la ligne sous le bouton traduite', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await ouvrir(page, { onglet: '', stockage: Object.assign({ 'coach-langue': 'en' }, PAGE) });
+    await expect(page.locator('#vtTitre')).toHaveText(/^Learn\s*to mix\s*on your controller,\s*by playing$/);
+    await page.evaluate(() => document.fonts.ready);
+    const r = await style(page);
+    expect(Math.round(r.hauteur / r.interligne)).toBe(3);
+    expect(r.sous).toBe('Free · With your USB controller or your mouse');
+    await expect(page.locator('#vtGo')).toHaveText('Let\'s go');
+  });
+
+  test('la vidéo du jeu sans sa barre du haut : la page lui donne exactement sa forme (français et anglais)', async ({ page }) => {
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    for (const src of ['img/vitrine/jeu.mp4', 'img/vitrine/en/jeu.mp4']){
+      const r = await page.evaluate(src => new Promise(ok => {
+        const v = document.createElement('video'); v.muted = true; v.preload = 'metadata';
+        v.onloadedmetadata = () => ok({ l: v.videoWidth, h: v.videoHeight }); v.onerror = () => ok(null); v.src = src;
+      }), src);
+      expect(r, src).not.toBeNull();
+      expect(r.l).toBe(1120);
+      // 890 px avec la barre du haut (bulle, petit Vini, compte à rebours, « Regarde d'abord / Arrêter ») ; ~760 sans
+      expect(r.h).toBeGreaterThan(740); expect(r.h).toBeLessThan(780);
+      const b = await page.locator('#vtVideo').boundingBox();
+      expect(Math.abs(b.width / b.height - r.l / r.h)).toBeLessThan(0.01);
+    }
+  });
+
+  test('« Choisis ta table » : un trait plus marqué au survol', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await ouvrir(page, { onglet: '', stockage: PAGE });
+    const bouton = page.locator('.vt-table .ct-choix');
+    await expect(bouton).toBeVisible();
+    const repos = await bouton.evaluate(e => getComputedStyle(e).borderTopColor);
+    await bouton.hover();
+    await expect.poll(() => bouton.evaluate(e => getComputedStyle(e).borderTopColor)).not.toBe(repos);
+    const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number); return m.length > 3 ? m[3] : 1; };
+    expect(alpha(await bouton.evaluate(e => getComputedStyle(e).borderTopColor))).toBeGreaterThan(alpha(repos));
+  });
+});

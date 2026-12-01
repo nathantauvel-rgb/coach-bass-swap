@@ -32,6 +32,32 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 103 « La vitrine polie » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé) : un polish de la page
+  d'accueil (`#vitrine`, `?accueil=page`), même structure en 2 colonnes, sans texte en plus. Copie `Documents\coach-dj-lot103`,
+  branche `lot-103-vitrine-polie` depuis `3cbb2fd` (= `origin/main`) ; 101 (`lot-101-polish`, l'écran d'un niveau) et 102
+  (`lot-102-accueil-net`, l'accueil `#vHome`) étaient déjà pris le même jour par deux autres sessions. Ce qui change :
+  1. titre en casse normale, Montserrat 800 gardée (son choix du 23 nov.), `letter-spacing:-.03em`, `line-height:1.08`, 52 px :
+  3 lignes en français et en anglais (« Apprends à mixer / sur ta table, / en jouant ») ; colonnes `.92fr / 1.08fr`, écart
+  48 px (le texte gagne 12 px, la vidéo perd 8 px) ; 42 px entre 761 et 960 px de large ;
+  2. les boutons `.vt-go` (« C'est parti » ×2, « Commencer gratuitement », celui collé en bas du téléphone) en casse normale,
+  lueur violette `0 10px 28px -6px` + reflet `inset 0 1px 0` **à la place** du bord épais violet foncé ; la ligne sous les deux
+  « C'est parti » : « Gratuit · Avec ta table USB ou à la souris » (anglais : « Free · With your USB controller or your
+  mouse », l'ancienne traduction « rien à installer » retirée de `js/anglais.js`) ;
+  3. **la vidéo du jeu sans sa barre du haut** (bulle + petit Vini, compte à rebours, « Regarde d'abord / Arrêter ») :
+  `img/vitrine/jeu.mp4` et `en/jeu.mp4` (+ `.jpg`) refaits par `node tests/video-vitrine.js jeu [en] --reencode` à partir des
+  images d'origine du lot 95 (copiées de `coach-dj-lot95\captures\lot95\video[-en]\jeu\` dans `captures/lot95/` de cette
+  copie). Nouvelle fonction `recadreJeu` : le cadre suit le haut de la piste image par image (lu dans une colonne de pixels ;
+  la piste ne saute plus au swap), 22 px d'air au-dessus de la piste (la bande repeinte de la couleur du fond, #141926, sinon on
+  voyait le bas de la bulle), puis le cadre passe tout en haut d'un coup à l'arrivée de la carte « Parfait » (un recadrage
+  fixe coupait la tête de Vini sur la carte). 1120 × 760 (anglais 762), `aspect-ratio:1120/760`, `setsar=1` ;
+  4. le texte reste centré sur la hauteur du jeu (mesuré : 0,5 px d'écart en 1366 × 768 et 1920 × 913) ; « Choisis ta table »
+  au survol : trait `rgba(255,255,255,.34)` au lieu de .16 (`--vt-trait-survol`, aussi quand une table est choisie).
+  Couleurs nouvelles dans `:root` : `--vt-go-lueur`, `--vt-go-lueur-basse`, `--vt-go-reflet`, `--vt-trait-survol`.
+  Tests : 5 neufs dans `tests/vitrine.spec.js` (« Page d'accueil polie (lot 103) »). Captures : `captures/lot103/`
+  (`captures.js` avant = copie du lot 100 port 9034, après = cette copie port 9035 ; la vidéo y est chargée en entier pour
+  pouvoir avancer, `tests/serveur.js` ne sert pas les morceaux de fichier) ; planche `captures/lot103/planche.png`.
+  **Attend : son avis sur la planche, le gardien, puis son accord pour publier.** Les lots 101 et 102 ajoutent peut-être
+  aussi du CSS : fusionner `origin/main` avant de publier si l'un d'eux part avant.
 - **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
   `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
   **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans

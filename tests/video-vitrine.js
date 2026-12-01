@@ -8,7 +8,8 @@
 //   table → table.mp4 (les Premiers pas : la DDJ-FLX4 branchée, on bouge le fader de gauche, le dessin suit)
 //   en    → les mêmes, le site en anglais, dans img/vitrine/en/
 //   --essai → quelques images entières dans captures/lot95/essai/, pour régler le cadrage
-//   --reencode → refait seulement les mp4 à partir des images déjà filmées (captures/lot95/video[-en]/)
+//   --reencode → refait seulement les mp4 à partir des images déjà filmées (captures/lot95/video[-en]/) ; avec « jeu », seulement
+//               jeu.mp4 (lot 103 : recadré sans la barre du haut, voir recadreJeu)
 //   ecoute → musique/vitrine-ecoute-a.mp3 (les 16 derniers temps de niv-luxury-a) et vitrine-ecoute-b.mp3 (les 16 premiers de
 //            niv-diva-b1), pour « Écoute la différence » (124 BPM : les extraits de musique/ sont coupés pile sur un temps)
 // Demande ffmpeg (installé avec winget). Le serveur de test est lancé tout seul sur un port libre.
@@ -27,13 +28,53 @@ const vider = d => { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSyn
 const STOCK = { 'umami.disabled': '1', 'coach-guide-vu': '1', 'coach-fiches': S(['play', 'fader', 'low', 'cfx', 'echo', 'mid']), 'coach-ordre': '2',
   'coach-accueil': S({ passe: true, fini: '2026-10-16' }), 'coach-parcours': 'apprenti', 'coach-sons': '0', 'coach-chapitre': '1' };
 
-// Encode des images numérotées en mp4 (H.264, lisible partout), à la largeur `w`, et garde une image d'attente
-function encoder(dos, nom, w, poster){
-  const sortie = path.join(OUT, nom + '.mp4');
+// Encode des images numérotées en mp4 (H.264, lisible partout), à la largeur `w`, et garde une image d'attente.
+// `recadre` (le jeu seulement, lot 103) : { video, poster }, les recadrages ffmpeg de la vidéo et de l'image d'attente.
+function encoder(dos, nom, w, poster, recadre){
+  const sortie = path.join(OUT, nom + '.mp4'), avant = recadre ? recadre.video + ',' : '', avantP = recadre ? recadre.poster(poster) + ',' : '';
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', path.join(dos, '%04d.jpg'),
-    '-vf', `scale=${w}:-2:flags=lanczos:out_range=tv,format=yuv420p`, '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', sortie]);
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(dos, String(poster).padStart(4, '0') + '.jpg'), '-vf', `scale=${w}:-2:flags=lanczos`, '-q:v', '4', path.join(OUT, nom + '.jpg')]);
+    '-vf', `${avant}scale=${w}:-2:flags=lanczos:out_range=tv,setsar=1,format=yuv420p`, '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', sortie]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(dos, String(poster).padStart(4, '0') + '.jpg'), '-vf', `${avantP}scale=${w}:-2:flags=lanczos`, '-q:v', '4', path.join(OUT, nom + '.jpg')]);
   console.log(path.relative(RACINE, sortie), (fs.statSync(sortie).size / 1024).toFixed(0) + ' Ko');
+}
+
+// Lot 103 « La vitrine polie » : le jeu de la page d'accueil sans sa barre du haut (bulle et petit Vini, compte à rebours,
+// « Regarde d'abord / Arrêter ») : le grand Vini est déjà posé sur le cadre, on ne le voyait plus en double. Le cadre suit le
+// haut de la piste image par image (la piste remonte quand la bulle raccourcit, au swap : elle ne bouge plus à l'écran), puis
+// passe tout en haut à l'arrivée de la carte « Parfait », pour la montrer en entier (Vini compris) : tout change d'un coup à cet
+// instant (le jeu passe flou derrière la carte), un glissement montrait Vini coupé pendant quelques images.
+// Le haut de la piste est lu dans les images : une colonne de pixels (à 45 % de la largeur, entre la bulle et le compte à
+// rebours), le premier rang presque noir après le fond du jeu. La bulle s'arrête ~14 px au-dessus de la piste : pour laisser
+// 22 px d'air sans en montrer le bas, la bande du haut est repeinte de la couleur du fond du jeu (lue dans l'image), sauf sur la carte.
+function recadreJeu(dos, carteImg){
+  const [W, H] = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(dos, '0000.jpg')]).toString().trim().split(',').map(Number);
+  const n = fs.readdirSync(dos).filter(f => /^\d{4}\.jpg$/.test(f)).length;
+  const col = execFileSync('ffmpeg', ['-v', 'error', '-framerate', String(FPS), '-i', path.join(dos, '%04d.jpg'),
+    '-vf', `crop=8:${H}:${Math.round(W * .45)}:0,scale=1:${H},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  const marge = Math.round(W * 22 / 1120), haut = [];   // 22 px au-dessus de la piste dans la vidéo finale (comme sur les côtés)
+  for (let i = 0; i < n; i++){
+    const c = col.subarray(i * H, (i + 1) * H);
+    let y = -1;
+    for (let k = Math.round(H * .03); k < H * .4 && y < 0; k++) if (c[k] < 15 && c[k + 1] < 15 && c[k + 2] < 15 && c[k + 3] < 15) y = k;
+    haut.push(y < 0 ? null : Math.max(0, y - 2 - marge));
+  }
+  // la carte « Parfait » : y n'a plus de sens (fond flou) ; avant, une image sans piste lisible garde le cadre d'avant
+  const fin = carteImg != null ? carteImg : n;
+  for (let i = 0; i < fin; i++) if (haut[i] == null) haut[i] = i ? haut[i - 1] : 0;
+  const lus = haut.slice(0, fin), yMax = Math.max(...lus), hc = H - yMax;   // la hauteur du cadre : la piste au plus bas
+  // l'expression ffmpeg : des paliers (y change quand la bulle change de hauteur), puis 0 dès la carte
+  const paliers = []; for (let i = 0; i < fin; i++) if (!paliers.length || paliers[paliers.length - 1][1] !== lus[i]) paliers.push([i, lus[i]]);
+  let expr = carteImg != null ? '0' : `${lus[fin - 1] || 0}`;
+  for (let k = paliers.length - 1; k >= 0; k--){ const fe = k + 1 < paliers.length ? paliers[k + 1][0] : fin; expr = `if(lt(n,${fe}),${paliers[k][1]},${expr})`; }
+  const yDe = i => i < fin ? lus[i] : 0;
+  // la bande repeinte : tout ce qui est à plus de 10 px au-dessus de la piste ; sa couleur, le fond juste au-dessus de la piste
+  const peint = marge + 2 - Math.round(W * 10 / 1120);
+  const fond = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(dos, '0000.jpg'), '-vf', `format=rgb24,crop=1:1:${Math.round(W * .45)}:${lus[0] + 2 + marge - 8}`, '-f', 'rawvideo', '-'])
+    .toString('hex').slice(0, 6);
+  const boite = `drawbox=x=0:y=0:w=iw:h=${peint}:color=0x${fond}@1:t=fill`;
+  console.log(`recadrage du jeu : ${W}×${H} → ${W}×${hc}, paliers ${S(paliers)}, carte à l'image ${carteImg}, bande de ${peint} px en #${fond}`);
+  // en RGB d'abord : la bande garde exactement la couleur lue (peinte en YUV, elle sortait plus claire)
+  return { video: `format=rgb24,crop=${W}:${hc}:0:'${expr}',${boite}:enable='lt(n,${fin})'`, poster: i => `format=rgb24,crop=${W}:${hc}:0:${yDe(i)}` + (i < fin ? ',' + boite : ''), hauteur: hc, largeur: W };
 }
 
 // Tient l'horloge d'une page : `pas()` avance d'une image (le temps des animations CSS compris)
@@ -143,7 +184,7 @@ async function filmeJeu(nav, base){
     if (f.startsWith('p')) fs.renameSync(path.join(dos, f), path.join(dp, f.slice(1)));
     else if (f.startsWith('c')) fs.renameSync(path.join(dos, f), path.join(dc, f.slice(1)));
   }
-  encoder(dos, 'jeu', 1120, swapImg + Math.round(FPS * .4));
+  encoder(dos, 'jeu', 1120, swapImg + Math.round(FPS * .4), recadreJeu(dos, carteImg));
   encoder(dp, 'piste', 960, Math.max(0, swapImg - Math.round(FPS * 1.5)));
   encoder(dc, 'note', 960, Math.min(fs.readdirSync(dc).length - 1, Math.round(FPS * 1.2)));
   fs.writeFileSync(path.join(OUT, 'jeu.json'), S({ swap: +(swapImg / FPS).toFixed(2), carte: +(carteImg / FPS).toFixed(2), duree: +(N / FPS).toFixed(2) }) + '\n');
@@ -202,7 +243,8 @@ function ecoute(){
 function reencode(){
   const j = JSON.parse(fs.readFileSync(path.join(OUT, 'jeu.json'), 'utf8')), swap = Math.round(j.swap * FPS);
   const n = d => fs.readdirSync(path.join(TRAV, d)).filter(f => f.endsWith('.jpg')).length;
-  encoder(path.join(TRAV, 'jeu'), 'jeu', 1120, swap + Math.round(FPS * .4));
+  encoder(path.join(TRAV, 'jeu'), 'jeu', 1120, swap + Math.round(FPS * .4), recadreJeu(path.join(TRAV, 'jeu'), Math.round(j.carte * FPS)));
+  if (QUOI === 'jeu') return;   // lot 103 : « jeu --reencode » ne refait que jeu.mp4
   encoder(path.join(TRAV, 'piste'), 'piste', 960, Math.max(0, swap - Math.round(FPS * 1.5)));
   encoder(path.join(TRAV, 'note'), 'note', 960, Math.min(n('note') - 1, Math.round(FPS * 1.2)));
   encoder(path.join(TRAV, 'table'), 'table', 960, n('table') - 6);
