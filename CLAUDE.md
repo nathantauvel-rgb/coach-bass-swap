@@ -48,7 +48,12 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   `styles.css` (jetons en fin du premier `:root`). Tests : `consigne.spec.js` et `niveau-dabord.spec.js` adaptés (titres dans
   « Comment faire ? »), `tests/niveau-net.spec.js` neuf (5 tests) ; **suite complète 1097 sur 1097** (`captures/lot101/suite-N.txt`). Captures et planche : `captures/lot101/` de la copie
   (`captures.js` avant = copie du lot 100, `planche.js`, `inspecte.js` qui mesure les boîtes). Laissé pour un autre lot : les
-  ~7 traductions anglaises inutiles du lot 100 et le titre anglais de djingood.com (lot 98).
+  ~7 traductions anglaises inutiles du lot 100 et le titre anglais de djingood.com (lot 98). **Gardien (port 9031) : feu
+  orange, aucun blocage, 1097 sur 1097** ; sa remarque corrigée : sur téléphone, « Jouer » passait de 15 à 19 px et « Mets ta
+  table en place » débordait de la barre (⚙ caché) → la taille du texte n'est changée qu'à partir de 1040 px (vérifié en 390 et
+  360 px : identique à la version en ligne, `captures/lot101/tel-texte.js`) ; tests touchés 81 sur 81. Vu par le gardien,
+  pendant la partie en 1366 × 768 : chapitres 5, 6, 7 tous mieux qu'avant, aucun pire (chapitre 5 : LANCE B encore coupé
+  d'environ 20 px ; chapitre 6 niveau 3 : 2 px). **Attend : son avis sur la planche, puis son accord pour publier.**
 - **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
   `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
   **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans

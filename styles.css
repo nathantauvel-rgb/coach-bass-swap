@@ -4640,9 +4640,16 @@ html.ct-ouvert{overflow:hidden}
 .stage .actionbar .btnrow .start:disabled{box-shadow:0 3px 0 var(--off-edge)}
 .stage .actionbar .btnrow .start.stop{box-shadow:0 3px 0 var(--line)}
 .stage .actionbar .btnrow .start.stop:active:not(:disabled){box-shadow:0 1px 0 var(--line)}
-.stage:not(.joue) .actionbar .btnrow .start{min-height:0;height:48px;font-size:19px}
-.stage:not(.joue) .actionbar .btnrow .watch{min-height:0;height:44px;font-size:15px}
-.stage.joue .actionbar .btnrow :is(.start,.watch){min-height:0;height:44px;font-size:16px}
+.stage:not(.joue) .actionbar .btnrow .start{min-height:0;height:48px}
+.stage:not(.joue) .actionbar .btnrow .watch{min-height:0;height:44px}
+.stage.joue .actionbar .btnrow :is(.start,.watch){min-height:0;height:44px}
+/* la taille du texte seulement sur ordinateur (gardien : sur téléphone, « Mets ta table en place » en 19 px débordait de la
+   barre collée en bas et cachait ⚙ ; le téléphone garde ses tailles d'avant) */
+@media (min-width:1040px){
+  .stage:not(.joue) .actionbar .btnrow .start{font-size:19px}
+  .stage:not(.joue) .actionbar .btnrow .watch{font-size:15px}
+  .stage.joue .actionbar .btnrow :is(.start,.watch){font-size:16px}
+}
 @keyframes readyPulse{50%{box-shadow:inset 0 1px 0 var(--reflet-bouton),0 3px 0 var(--brand-edge),0 0 0 6px color-mix(in srgb,var(--brand) 35%,transparent)}}
 /* téléphone : les boutons sont sur une ligne avec ⚙ (46 px) : la même hauteur pour tous */
 @media (max-width:1039px){
