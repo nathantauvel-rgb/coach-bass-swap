@@ -34,25 +34,52 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 ## Pour reprendre (état au 28 oct. 2026)
 - **Lot 102 « L'accueil plus net » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé, écrit avec une autre IA) : un
   polish CSS de l'accueil d'un joueur (`#vHome`), sans toucher ni à la logique ni aux identifiants. Copie
-  `Documents\coach-dj-lot102`, branche `lot-102-accueil-net` depuis `3cbb2fd` (= `origin/main`) ; le numéro 101 était pris
-  le même jour par une autre session (`lot-101-polish`, « Le niveau plus net », écran d'un niveau) : **les deux ajoutent un
-  bloc à la fin de `styles.css`, fusionner `origin/main` avant de publier le second.** Tout est dans un bloc « Lot 102 » à la
-  fin de `styles.css` (+ 3 couleurs dans `:root` : `--reflet-haut`, `--coffre-fond`, `--onglet-actif`). Contenu : l'accueil
-  tient dans 1366 × 768 sans défiler (abonné, sans abonnement, nouveau joueur, choix du niveau ; avant : 1073 et 1190 px de
-  haut) ; carte du haut 382 → 224 px ; l'objectif du jour en badge rond à droite de « Ta prochaine étape » (à côté du bouton,
-  « Chapitre 7, niveau 1 : Premier enchaînement » ne laissait pas la place en 1366 px) ; « Ou fais le défi du jour » à côté
-  du bouton ; Vini 112 px et son disque 176 px, rentrés dans la carte (le disque dépassait de 4 px) ; bouton de l'étape à
-  coins de 12 px, 46 px de haut, reflet en haut (sur téléphone il passe à la ligne) ; quêtes : coffres sur fond violet bordé
-  (doré quand ils attendent), « 0 / 3 » centré à côté du coffre (grille, `display:contents` sur `.qt-mid` / `.qt-haut`),
-  lignes plus serrées ; liens du pied soulignés au survol seulement ; onglet affiché sur une pastille de fond, plus de trait
-  (ordinateur seulement ; la barre du bas des téléphones garde son style) ; moins de marge sous le pied (`:has`). Captures :
-  `node captures/lot102/captures.js [avant|apres|tout]` (avant = copie du lot 100, ports 9024 / 9025), planche
-  `captures/lot102/planche.png` (`planche.js`). Tests `DJ_PORT=9027`. Écart bulle / Vini : 44 px dès 1100 px de large, 14 px
-  en dessous (comme avant, gardien du 19 nov.) ; le bouton passe à la ligne s'il manque de place. `tests/grand-ecran.spec.js` :
-  rayon du disque 115 → 88 sur ordinateur. **Tests** : quarts 1 et 3 verts (300 + 247), quart 2 : 6 échecs de
-  `grand-ecran.spec.js` corrigés (23 sur 23), quart 4 coupé par Claude Code faute de mémoire (ses échecs n'étaient que ça :
-  `vini-sons` + `vini-partout` relancés, 15 sur 15). **Reste avant de publier** : la suite complète et le gardien, puis son
-  accord.
+  `Documents\coach-dj-lot102`, branche `lot-102-accueil-net` : commit `1bd6234` (depuis `3cbb2fd`), puis **fusion
+  d'`origin/main` = `a316c3d` (lot 101 publié)**. Piège de cette fusion (gardien) : les deux blocs de fin de `styles.css`
+  finissaient par les mêmes lignes (l'onglet) ; Git les laissait hors des marques de conflit et « garder les deux » enfermait
+  un lot dans le `@media` de l'autre. Refait à la main : `styles.css` = version en ligne + le bloc « Lot 102 » entier, sans
+  sa section de l'onglet (déjà dans le lot 101, à l'identique) ; `--reflet-haut` remplacé par `--reflet-bouton` du lot 101.
+  Contenu : l'accueil tient dans 1366 × 768 sans défiler (abonné, Pro fermé, Pro fermé avec une série, nouveau joueur,
+  choix du niveau ; avant : 1073 et 1190 px de haut) ; carte du haut 382 → 218 px ; l'objectif du jour en badge à droite de
+  « Ta prochaine étape », la série en petit dessous (sur une ligne, elle faisait déborder un téléphone : feu rouge du
+  gardien) ; « Ou fais le défi du jour » à côté du bouton ; Vini 112 px, disque 176 px, rentrés dans la carte ; bouton de
+  l'étape à coins de 12 px, 46 px, reflet en haut, qui passe à la ligne s'il manque de place ; quêtes en grille
+  (`display:contents` sur `.qt-mid` / `.qt-haut`), « 0 / 3 » centré à côté du coffre, dernière colonne de 76 px (56 sur
+  téléphone) pour que les barres s'arrêtent au même endroit quand une quête est ouverte ; coffres sur fond violet, ceux à
+  ouvrir sur fond doré (`--coffre-fond`, `--coffre-pret-fond`, `--coffre-pret-survol`) ; liens du pied soulignés au survol
+  seulement ; moins de marge sous le pied (`:has`). Écart bulle / Vini : 44 px dès 1100 px, 14 px en dessous (comme avant).
+  Tests : `tests/accueil-net.spec.js` (6, nouveau) ; `tests/grand-ecran.spec.js` : rayon du disque 115 → 88 sur ordinateur.
+  **Suite complète sur la version fusionnée : 1103 sur 1103** (`DJ_PORT=9033`, journaux `captures/lot102/suite3-N.txt`).
+  Gardien 1 : feu rouge (badge sur téléphone, fusion), tout corrigé. Captures : `node captures/lot102/captures.js
+  [avant|apres|tout]` (avant = copie du lot 100, ports 9024 / 9025 ; états `serie`, `telserie`, `telserieen` avec une série),
+  planche `captures/lot102/planche.png` (`planche.js`). **Reste** : second passage du gardien, puis son accord pour publier.
+- **Lot 101 « Le niveau plus net » : PUBLIÉ le 1er déc. 2026** (« oui » ; `f6fa5f8` puis cette note = `origin/main`, aucune
+  fusion à faire). **Production vérifiée** (`captures/lot101/prod.js`, stats bloquées) : djingood.fr, djingood.fr/?lang=en et
+  djingood.com en 1366 × 768 : « Jouer » 48 px à coins de 12 px, titres des morceaux dans « Comment faire ? » (traduits en
+  anglais), onglet en pastille ; pendant la partie, bas de la table à 751 px ; aucune erreur. **Reste, par lui** : un coup
+  d'œil avec sa FLX4 (rien ne touche au MIDI ni au son). Ci-dessous, l'entrée d'avant la publication.
+- **Lot 101 « Le niveau plus net » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé, écrit avec une autre IA) : un
+  polish CSS de l'écran d'un niveau (`#vLearn`), sans toucher au fonctionnement ni aux identifiants. Copie
+  `Documents\coach-dj-lot101`, branche `lot-101-polish` depuis `3cbb2fd` (= `origin/main`) ; tests `DJ_PORT=9016` / `9017`.
+  Ce qui change : 1. `#lcredit` (« Morceaux : … · Pixabay ») déplacé dans `details.howto` (« Comment faire ? », replié), plus
+  sous la table (retour sur le choix du lot 89 ; seul changement d'`index.html`, même identifiant, `creditVrai` inchangé) ;
+  2. « Jouer » 48 px et « Regarde d'abord » 44 px (« Arrêter » 44 px pendant la partie), coins de 12 px au lieu des pilules,
+  reflet `--reflet-bouton` en haut du violet, bord dessous de 3 px, pulsation `readyPulse` refaite ; 3. carte du niveau
+  serrée (~25 % de marges en moins : `.consigne`, `.plan`, `.howto`, barre d'action) et, pendant la partie (≥ 1040 px), scène
+  resserrée (haut 14 px, compte à rebours 66 px, écarts 10 px, `.table3` 10 / 12 px) : **en 1366 × 768, toute la table tient
+  pendant la partie** (bas de `.table3` 789 → 751 px) ; avant de jouer, la table remonte de 40 px mais reste sous le bas de
+  l'écran (impossible sans déplacer la piste) ; 4. noms imprimés de la table plus clairs (`.table3{--t-serig:var(--t-serig-clair)}`,
+  `#ADB2BC` au lieu de `#8D929C`) et liseré `--t-lisere` (blanc .2) en haut du châssis ; 5. en-tête (≥ 761 px) : l'onglet affiché
+  sur une pastille `--onglet-actif` (blanc .08) au lieu du trait violet. Tout le CSS est le bloc « Lot 101 » à la fin de
+  `styles.css` (jetons en fin du premier `:root`). Tests : `consigne.spec.js` et `niveau-dabord.spec.js` adaptés (titres dans
+  « Comment faire ? »), `tests/niveau-net.spec.js` neuf (5 tests) ; **suite complète 1097 sur 1097** (`captures/lot101/suite-N.txt`). Captures et planche : `captures/lot101/` de la copie
+  (`captures.js` avant = copie du lot 100, `planche.js`, `inspecte.js` qui mesure les boîtes). Laissé pour un autre lot : les
+  ~7 traductions anglaises inutiles du lot 100 et le titre anglais de djingood.com (lot 98). **Gardien (port 9031) : feu
+  orange, aucun blocage, 1097 sur 1097** ; sa remarque corrigée : sur téléphone, « Jouer » passait de 15 à 19 px et « Mets ta
+  table en place » débordait de la barre (⚙ caché) → la taille du texte n'est changée qu'à partir de 1040 px (vérifié en 390 et
+  360 px : identique à la version en ligne, `captures/lot101/tel-texte.js`) ; tests touchés 81 sur 81. Vu par le gardien,
+  pendant la partie en 1366 × 768 : chapitres 5, 6, 7 tous mieux qu'avant, aucun pire (chapitre 5 : LANCE B encore coupé
+  d'environ 20 px ; chapitre 6 niveau 3 : 2 px). **Attend : son avis sur la planche, puis son accord pour publier.**
 - **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
   `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
   **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans

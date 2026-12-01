@@ -253,16 +253,17 @@ test.describe('La carte de fin et les 7 jours gratuits', () => {
 });
 
 test.describe('Le reste de la page', () => {
-  // lot 89 : « Comment faire ? » tient en une ligne : les titres sont une ligne discrète sous la table
-  test('la vraie musique : ses titres sont sous la table, plus sous le titre du niveau ni dans « Comment faire ? »', async ({ page }) => {
+  // lot 89 : « Comment faire ? » tient en une ligne : les titres étaient une ligne discrète sous la table ; lot 101 (demande de
+  // l'utilisateur : le bas de l'écran plus net) : ils reviennent dans « Comment faire ? », repliés, sous la phrase
+  test('la vraie musique : ses titres sont dans « Comment faire ? », plus sous le titre du niveau ni sous la table', async ({ page }) => {
     await ouvrir(page, { stockage: { 'coach-style': 'vrai' } });
     await expect(page.locator('#styleTag')).toBeHidden();
-    await expect(page.locator('#lcredit')).toContainText('Morceaux : ');
+    await expect(page.locator('.howto #lcredit')).toContainText('Morceaux : ');
+    await expect(page.locator('#lcredit')).toBeHidden();   // « Comment faire ? » est replié
+    await expect(page.locator('.stage > #lcredit')).toHaveCount(0);
+    await page.locator('.howto summary').click();
     await expect(page.locator('#lcredit')).toBeVisible();
-    await expect(page.locator('.howto #lcredit')).toHaveCount(0);
-    const [table, ligne] = await page.evaluate(() => [document.querySelector('.deck').getBoundingClientRect().bottom, $('lcredit').getBoundingClientRect().top]);
-    expect(ligne).toBeGreaterThanOrEqual(table);
-    // la house du site : la ligne reste
+    // la house du site : la ligne sous le titre reste
     await page.evaluate(() => { styleChoice = 'house'; selectLesson(0); });
     await expect(page.locator('#styleTag')).toBeVisible();
     await expect(page.locator('#lcredit')).toBeHidden();
