@@ -109,7 +109,8 @@ function chooseSongs(){
 // Lot 76 : avec la vraie musique, la ligne sous le titre du niveau ne montre plus les titres des morceaux et leur source (ils
 // encombraient le premier écran d'un débutant) : ils sont dans « Comment faire ? ». Une panne de la vraie musique, elle,
 // reste sous le titre (niveaux.js retire alors .credit-vrai). Lot 89 : « Comment faire ? » tient en une ligne ; les titres et
-// leur source (Pixabay) sont une ligne discrète sous la table (#lcredit, index.html), là pendant toute la partie.
+// leur source (Pixabay) sont une ligne discrète sous la table (#lcredit, index.html), là pendant toute la partie. Lot 101 :
+// la ligne revient dans « Comment faire ? », repliée (demande de l'utilisateur : le bas de l'écran plus net).
 function creditVrai(t){ $('stage').classList.toggle('credit-vrai', !!t); $('lcredit').hidden = !t; $('lcredit').textContent = t ? 'Morceaux : ' + t : ''; }
 // Prépare à l'avance les morceaux du niveau choisi. La vraie musique (environ 2 Mo) n'est téléchargée que sur l'écran des
 // leçons : pas sur l'accueil (setView la prépare en arrivant dans Apprendre).

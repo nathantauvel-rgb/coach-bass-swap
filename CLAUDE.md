@@ -56,8 +56,40 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
   Tests : 5 neufs dans `tests/vitrine.spec.js` (« Page d'accueil polie (lot 103) »). Captures : `captures/lot103/`
   (`captures.js` avant = copie du lot 100 port 9034, après = cette copie port 9035 ; la vidéo y est chargée en entier pour
   pouvoir avancer, `tests/serveur.js` ne sert pas les morceaux de fichier) ; planche `captures/lot103/planche.png`.
-  **Attend : son avis sur la planche, le gardien, puis son accord pour publier.** Les lots 101 et 102 ajoutent peut-être
-  aussi du CSS : fusionner `origin/main` avant de publier si l'un d'eux part avant.
+  Suite complète sur `14d7bee` (`DJ_PORT=9037`, un quart à la fois) : **1097 sur 1097** (`captures/lot103/suite-N.txt`).
+  **Gardien : feu orange, aucun blocage** (vitrine 35 / 35, anglais + choix-table + présentation 42 / 42 sur le port 9038) ;
+  ses remarques de texte laissées à son choix : sur téléphone, « Gratuit · Avec ta table USB ou à la souris » suit
+  « Commence ici, joue avec ta table sur l'ordi. » (presque la même chose, et « à la souris » sur un téléphone) ; « Avec » en
+  majuscule après le point médian (écrit comme dans sa demande). Le lot 101 publié entre-temps (`a316c3d`) est fusionné
+  (seul conflit : CLAUDE.md). **Attend : son avis sur la planche, puis son accord pour publier.** Le lot 102 (pas publié)
+  ne touche que `#vHome` : celui qui part en second fusionne (seul conflit attendu : CLAUDE.md).
+- **Lot 101 « Le niveau plus net » : PUBLIÉ le 1er déc. 2026** (« oui » ; `f6fa5f8` puis cette note = `origin/main`, aucune
+  fusion à faire). **Production vérifiée** (`captures/lot101/prod.js`, stats bloquées) : djingood.fr, djingood.fr/?lang=en et
+  djingood.com en 1366 × 768 : « Jouer » 48 px à coins de 12 px, titres des morceaux dans « Comment faire ? » (traduits en
+  anglais), onglet en pastille ; pendant la partie, bas de la table à 751 px ; aucune erreur. **Reste, par lui** : un coup
+  d'œil avec sa FLX4 (rien ne touche au MIDI ni au son). Ci-dessous, l'entrée d'avant la publication.
+- **Lot 101 « Le niveau plus net » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé, écrit avec une autre IA) : un
+  polish CSS de l'écran d'un niveau (`#vLearn`), sans toucher au fonctionnement ni aux identifiants. Copie
+  `Documents\coach-dj-lot101`, branche `lot-101-polish` depuis `3cbb2fd` (= `origin/main`) ; tests `DJ_PORT=9016` / `9017`.
+  Ce qui change : 1. `#lcredit` (« Morceaux : … · Pixabay ») déplacé dans `details.howto` (« Comment faire ? », replié), plus
+  sous la table (retour sur le choix du lot 89 ; seul changement d'`index.html`, même identifiant, `creditVrai` inchangé) ;
+  2. « Jouer » 48 px et « Regarde d'abord » 44 px (« Arrêter » 44 px pendant la partie), coins de 12 px au lieu des pilules,
+  reflet `--reflet-bouton` en haut du violet, bord dessous de 3 px, pulsation `readyPulse` refaite ; 3. carte du niveau
+  serrée (~25 % de marges en moins : `.consigne`, `.plan`, `.howto`, barre d'action) et, pendant la partie (≥ 1040 px), scène
+  resserrée (haut 14 px, compte à rebours 66 px, écarts 10 px, `.table3` 10 / 12 px) : **en 1366 × 768, toute la table tient
+  pendant la partie** (bas de `.table3` 789 → 751 px) ; avant de jouer, la table remonte de 40 px mais reste sous le bas de
+  l'écran (impossible sans déplacer la piste) ; 4. noms imprimés de la table plus clairs (`.table3{--t-serig:var(--t-serig-clair)}`,
+  `#ADB2BC` au lieu de `#8D929C`) et liseré `--t-lisere` (blanc .2) en haut du châssis ; 5. en-tête (≥ 761 px) : l'onglet affiché
+  sur une pastille `--onglet-actif` (blanc .08) au lieu du trait violet. Tout le CSS est le bloc « Lot 101 » à la fin de
+  `styles.css` (jetons en fin du premier `:root`). Tests : `consigne.spec.js` et `niveau-dabord.spec.js` adaptés (titres dans
+  « Comment faire ? »), `tests/niveau-net.spec.js` neuf (5 tests) ; **suite complète 1097 sur 1097** (`captures/lot101/suite-N.txt`). Captures et planche : `captures/lot101/` de la copie
+  (`captures.js` avant = copie du lot 100, `planche.js`, `inspecte.js` qui mesure les boîtes). Laissé pour un autre lot : les
+  ~7 traductions anglaises inutiles du lot 100 et le titre anglais de djingood.com (lot 98). **Gardien (port 9031) : feu
+  orange, aucun blocage, 1097 sur 1097** ; sa remarque corrigée : sur téléphone, « Jouer » passait de 15 à 19 px et « Mets ta
+  table en place » débordait de la barre (⚙ caché) → la taille du texte n'est changée qu'à partir de 1040 px (vérifié en 390 et
+  360 px : identique à la version en ligne, `captures/lot101/tel-texte.js`) ; tests touchés 81 sur 81. Vu par le gardien,
+  pendant la partie en 1366 × 768 : chapitres 5, 6, 7 tous mieux qu'avant, aucun pire (chapitre 5 : LANCE B encore coupé
+  d'environ 20 px ; chapitre 6 niveau 3 : 2 px). **Attend : son avis sur la planche, puis son accord pour publier.**
 - **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
   `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
   **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans
