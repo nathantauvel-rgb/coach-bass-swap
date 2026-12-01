@@ -32,6 +32,11 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 103 « La vitrine polie » : PUBLIÉ le 1er déc. 2026** (« publie les lots pas encore publiés » ; `f351346` puis cette
+  note = `origin/main` ; production vérifiée en 1366 × 768 sur djingood.fr/?accueil=page et djingood.com/?accueil=page, aucune
+  erreur). Publié **seul** : un essai 102 + 103 réunis (branche locale `essai-fusion-102-103`, 1102 tests sur 1102) a reçu un
+  feu rouge du gardien (badge de la série trop large sur téléphone ; une autre session corrigeait le 102 au même moment dans
+  sa copie). Le lot 102 reste à publier par sa propre session ; le 99 attend les réglages Brevo. Ci-dessous, l'entrée d'avant :
 - **Lot 103 « La vitrine polie » : FAIT (1er déc. 2026), NON PUBLIÉ.** Sa demande (texte collé) : un polish de la page
   d'accueil (`#vitrine`, `?accueil=page`), même structure en 2 colonnes, sans texte en plus. Copie `Documents\coach-dj-lot103`,
   branche `lot-103-vitrine-polie` depuis `3cbb2fd` (= `origin/main`) ; 101 (`lot-101-polish`, l'écran d'un niveau) et 102
