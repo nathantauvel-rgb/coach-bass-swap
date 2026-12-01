@@ -32,6 +32,14 @@ Hors du plan : refaire un logiciel de mix complet. rekordbox sert à mixer pour 
 - L'utilisateur valide chaque lot avant qu'il commence, et **rien ne part en ligne sans son accord explicite**.
 
 ## Pour reprendre (état au 28 oct. 2026)
+- **Lot 100 « Plus d'exercice en rythme » : PUBLIÉ le 1er déc. 2026** (« Oui, publie » ; `02e1843` puis cette note =
+  `origin/main`, aucune fusion à faire). Suite complète 1092 sur 1092 (deux fois : moi, puis le gardien sur le port 9021) ;
+  **gardien : feu orange, aucun blocage** (remarque laissée : ~7 traductions anglaises qui ne servent plus, dans
+  `js/anglais.js` : « Tape », « Pas sur le « 1 » », « Un peu tôt », « Écoute… », deux motifs « … temps sur 8 dans le
+  rythme… » ; sans effet, à retirer au prochain lot). **Production vérifiée** (`captures/lot100/prod.js`, stats bloquées) :
+  djingood.fr, djingood.fr/?lang=en et djingood.com passent du niveau à « Tu as une table DJ ? » / « Do you have a DJ
+  controller? », plus de rond à taper, la flèche ramène au niveau, aucune erreur ; Comprendre sur téléphone : 32 cartes, 0
+  carte `tape`. Ci-dessous, l'entrée d'avant la publication.
 - **Lot 100 « Plus d'exercice en rythme » : FAIT (30 nov. 2026), NON PUBLIÉ.** Sa demande (capture de « Ton oreille » sur
   djingood.fr) : « enlève cet exercice et ce type d'exercice où on doit taper en même temps que le bruit, ça sert à rien…
   ça fait perdre du temps ». Copie `Documents\coach-dj-lot100`, branche `lot-100-sans-rythme` depuis `72a8a5f` (=
